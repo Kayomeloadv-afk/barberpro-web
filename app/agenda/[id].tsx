@@ -1,0 +1,296 @@
+import { ScrollView, Text, View, TouchableOpacity, Alert } from "react-native";
+import { useLocalSearchParams, useRouter, Stack } from "expo-router";
+import { useMemo, useCallback } from "react";
+
+import { ScreenContainer } from "@/components/screen-container";
+import { IconSymbol } from "@/components/ui/icon-symbol";
+import { useColors } from "@/hooks/use-colors";
+import { useData, formatCurrency, generateId } from "@/lib/data-context";
+import { AppointmentStatus, FinancialRecord } from "@/types";
+
+const STATUS_COLORS: Record<AppointmentStatus, { bg: string; text: string; label: string }> = {
+  scheduled: { bg: '#FEF3C7', text: '#92400E', label: 'Agendado' },
+  confirmed: { bg: '#DBEAFE', text: '#1E40AF', label: 'Confirmado' },
+  completed: { bg: '#D1FAE5', text: '#065F46', label: 'Concluído' },
+  cancelled: { bg: '#FEE2E2', text: '#991B1B', label: 'Cancelado' },
+};
+
+export default function AgendamentoDetailScreen() {
+  const colors = useColors();
+  const router = useRouter();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { state, dispatch } = useData();
+
+  const appointment = useMemo(() => {
+    return state.appointments.find((a) => a.id === id);
+  }, [state.appointments, id]);
+
+  const client = useMemo(() => {
+    if (!appointment) return null;
+    return state.clients.find((c) => c.id === appointment.clientId);
+  }, [state.clients, appointment]);
+
+  const barber = useMemo(() => {
+    if (!appointment) return null;
+    return state.barbers.find((b) => b.id === appointment.barberId);
+  }, [state.barbers, appointment]);
+
+  const services = useMemo(() => {
+    if (!appointment) return [];
+    return appointment.serviceIds
+      .map((id) => state.services.find((s) => s.id === id))
+      .filter(Boolean);
+  }, [state.services, appointment]);
+
+  const updateStatus = useCallback(
+    (newStatus: AppointmentStatus) => {
+      if (!appointment) return;
+
+      dispatch({
+        type: 'UPDATE_APPOINTMENT',
+        payload: { ...appointment, status: newStatus },
+      });
+
+      // If completed, create financial record and commission
+      if (newStatus === 'completed' && barber) {
+        const financialRecord: FinancialRecord = {
+          id: generateId(),
+          type: 'income',
+          category: 'Atendimento',
+          amount: appointment.totalPrice,
+          description: `Atendimento - ${client?.name || 'Cliente'}`,
+          appointmentId: appointment.id,
+          barberId: barber.id,
+          date: appointment.date,
+          createdAt: new Date().toISOString(),
+        };
+
+        dispatch({ type: 'ADD_FINANCIAL_RECORD', payload: financialRecord });
+      }
+    },
+    [appointment, barber, client, dispatch]
+  );
+
+  const handleConfirm = () => {
+    Alert.alert('Confirmar Agendamento', 'Deseja confirmar este agendamento?', [
+      { text: 'Cancelar', style: 'cancel' },
+      { text: 'Confirmar', onPress: () => updateStatus('confirmed') },
+    ]);
+  };
+
+  const handleComplete = () => {
+    Alert.alert(
+      'Concluir Atendimento',
+      'Deseja marcar este atendimento como concluído? O valor será registrado no financeiro.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Concluir', onPress: () => updateStatus('completed') },
+      ]
+    );
+  };
+
+  const handleCancel = () => {
+    Alert.alert('Cancelar Agendamento', 'Deseja cancelar este agendamento?', [
+      { text: 'Não', style: 'cancel' },
+      {
+        text: 'Sim, Cancelar',
+        style: 'destructive',
+        onPress: () => updateStatus('cancelled'),
+      },
+    ]);
+  };
+
+  const handleDelete = () => {
+    Alert.alert('Excluir Agendamento', 'Deseja excluir permanentemente este agendamento?', [
+      { text: 'Não', style: 'cancel' },
+      {
+        text: 'Sim, Excluir',
+        style: 'destructive',
+        onPress: () => {
+          dispatch({ type: 'DELETE_APPOINTMENT', payload: id! });
+          router.back();
+        },
+      },
+    ]);
+  };
+
+  if (!appointment) {
+    return (
+      <>
+        <Stack.Screen
+          options={{
+            headerShown: true,
+            title: 'Agendamento',
+            headerStyle: { backgroundColor: colors.background },
+            headerTintColor: colors.foreground,
+          }}
+        />
+        <ScreenContainer className="items-center justify-center">
+          <Text className="text-muted">Agendamento não encontrado</Text>
+        </ScreenContainer>
+      </>
+    );
+  }
+
+  const statusStyle = STATUS_COLORS[appointment.status];
+
+  return (
+    <>
+      <Stack.Screen
+        options={{
+          headerShown: true,
+          title: 'Detalhes do Agendamento',
+          headerStyle: { backgroundColor: colors.background },
+          headerTintColor: colors.foreground,
+        }}
+      />
+      <ScreenContainer edges={['left', 'right', 'bottom']}>
+        <ScrollView className="flex-1 px-4" showsVerticalScrollIndicator={false}>
+          {/* Status Badge */}
+          <View className="items-center my-6">
+            <View
+              className="px-6 py-2 rounded-full"
+              style={{ backgroundColor: statusStyle.bg }}
+            >
+              <Text style={{ color: statusStyle.text }} className="font-semibold text-lg">
+                {statusStyle.label}
+              </Text>
+            </View>
+          </View>
+
+          {/* Date and Time */}
+          <View className="bg-surface rounded-2xl p-4 border border-border mb-4">
+            <View className="flex-row items-center">
+              <IconSymbol name="calendar" size={24} color={colors.primary} />
+              <View className="ml-4">
+                <Text className="text-foreground font-semibold text-lg">
+                  {new Date(appointment.date).toLocaleDateString('pt-BR', {
+                    weekday: 'long',
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                  })}
+                </Text>
+                <Text className="text-muted">às {appointment.time}</Text>
+              </View>
+            </View>
+          </View>
+
+          {/* Client */}
+          <View className="bg-surface rounded-2xl p-4 border border-border mb-4">
+            <Text className="text-muted text-sm mb-2">Cliente</Text>
+            <View className="flex-row items-center">
+              <View
+                className="w-12 h-12 rounded-full items-center justify-center mr-4"
+                style={{ backgroundColor: colors.primary + '20' }}
+              >
+                <Text className="text-primary text-lg font-bold">
+                  {client?.name.charAt(0).toUpperCase() || '?'}
+                </Text>
+              </View>
+              <View>
+                <Text className="text-foreground font-semibold text-lg">
+                  {client?.name || 'Cliente não encontrado'}
+                </Text>
+                {client?.phone && <Text className="text-muted">{client.phone}</Text>}
+              </View>
+            </View>
+          </View>
+
+          {/* Barber */}
+          <View className="bg-surface rounded-2xl p-4 border border-border mb-4">
+            <Text className="text-muted text-sm mb-2">Barbeiro</Text>
+            <View className="flex-row items-center">
+              <View
+                className="w-12 h-12 rounded-full items-center justify-center mr-4"
+                style={{ backgroundColor: colors.primary + '20' }}
+              >
+                <IconSymbol name="scissors" size={20} color={colors.primary} />
+              </View>
+              <Text className="text-foreground font-semibold text-lg">
+                {barber?.name || 'Barbeiro não encontrado'}
+              </Text>
+            </View>
+          </View>
+
+          {/* Services */}
+          <View className="bg-surface rounded-2xl p-4 border border-border mb-4">
+            <Text className="text-muted text-sm mb-3">Serviços</Text>
+            {services.map((service) => (
+              <View
+                key={service!.id}
+                className="flex-row justify-between items-center py-2 border-b border-border last:border-b-0"
+              >
+                <View>
+                  <Text className="text-foreground font-medium">{service!.name}</Text>
+                  <Text className="text-muted text-sm">{service!.duration} min</Text>
+                </View>
+                <Text className="text-foreground font-medium">
+                  {formatCurrency(service!.price)}
+                </Text>
+              </View>
+            ))}
+            <View className="flex-row justify-between items-center pt-3 mt-2 border-t border-border">
+              <Text className="text-foreground font-semibold">Total</Text>
+              <Text className="text-primary font-bold text-xl">
+                {formatCurrency(appointment.totalPrice)}
+              </Text>
+            </View>
+          </View>
+
+          {/* Notes */}
+          {appointment.notes && (
+            <View className="bg-surface rounded-2xl p-4 border border-border mb-4">
+              <Text className="text-muted text-sm mb-2">Observações</Text>
+              <Text className="text-foreground">{appointment.notes}</Text>
+            </View>
+          )}
+
+          {/* Actions */}
+          {appointment.status !== 'completed' && appointment.status !== 'cancelled' && (
+            <View className="gap-3 mb-6">
+              {appointment.status === 'scheduled' && (
+                <TouchableOpacity
+                  className="bg-primary rounded-xl py-4 items-center active:opacity-80"
+                  onPress={handleConfirm}
+                >
+                  <Text className="text-background font-semibold text-lg">
+                    Confirmar Agendamento
+                  </Text>
+                </TouchableOpacity>
+              )}
+
+              {(appointment.status === 'scheduled' || appointment.status === 'confirmed') && (
+                <TouchableOpacity
+                  className="bg-success rounded-xl py-4 items-center active:opacity-80"
+                  onPress={handleComplete}
+                >
+                  <Text className="text-white font-semibold text-lg">
+                    Concluir Atendimento
+                  </Text>
+                </TouchableOpacity>
+              )}
+
+              <TouchableOpacity
+                className="bg-error/10 rounded-xl py-4 items-center border border-error/30 active:opacity-80"
+                onPress={handleCancel}
+              >
+                <Text className="text-error font-semibold text-lg">
+                  Cancelar Agendamento
+                </Text>
+              </TouchableOpacity>
+            </View>
+          )}
+
+          {/* Delete Button */}
+          <TouchableOpacity
+            className="py-4 items-center mb-8 active:opacity-80"
+            onPress={handleDelete}
+          >
+            <Text className="text-error font-medium">Excluir Agendamento</Text>
+          </TouchableOpacity>
+        </ScrollView>
+      </ScreenContainer>
+    </>
+  );
+}

@@ -1,0 +1,140 @@
+import { ScrollView, Text, View, TouchableOpacity } from "react-native";
+import { useRouter } from "expo-router";
+
+import { ScreenContainer } from "@/components/screen-container";
+import { IconSymbol } from "@/components/ui/icon-symbol";
+import { useColors } from "@/hooks/use-colors";
+import { useData, formatCurrency } from "@/lib/data-context";
+
+interface MenuItemProps {
+  icon: any;
+  title: string;
+  subtitle?: string;
+  onPress: () => void;
+  badge?: string;
+  badgeColor?: string;
+}
+
+function MenuItem({ icon, title, subtitle, onPress, badge, badgeColor }: MenuItemProps) {
+  const colors = useColors();
+
+  return (
+    <TouchableOpacity
+      className="flex-row items-center py-4 border-b border-border active:opacity-80"
+      onPress={onPress}
+    >
+      <View
+        className="w-10 h-10 rounded-full items-center justify-center mr-4"
+        style={{ backgroundColor: colors.primary + '20' }}
+      >
+        <IconSymbol name={icon} size={20} color={colors.primary} />
+      </View>
+      <View className="flex-1">
+        <Text className="text-foreground font-medium text-base">{title}</Text>
+        {subtitle && <Text className="text-muted text-sm">{subtitle}</Text>}
+      </View>
+      {badge && (
+        <View
+          className="px-2 py-1 rounded-full mr-2"
+          style={{ backgroundColor: badgeColor || colors.primary }}
+        >
+          <Text className="text-background text-xs font-medium">{badge}</Text>
+        </View>
+      )}
+      <IconSymbol name="chevron.right" size={20} color={colors.muted} />
+    </TouchableOpacity>
+  );
+}
+
+export default function MaisScreen() {
+  const colors = useColors();
+  const router = useRouter();
+  const { state } = useData();
+
+  const activeServices = state.services.filter((s) => s.isActive).length;
+  const totalClients = state.clients.length;
+  const activePartners = state.partners.filter((p) => p.isActive).length;
+
+  return (
+    <ScreenContainer className="px-4 pt-4">
+      <ScrollView showsVerticalScrollIndicator={false}>
+        {/* Header */}
+        <Text className="text-2xl font-bold text-foreground mb-6">Mais</Text>
+
+        {/* Cadastros Section */}
+        <View className="mb-6">
+          <Text className="text-muted text-sm font-medium mb-2 uppercase">
+            Cadastros
+          </Text>
+          <View className="bg-surface rounded-2xl px-4 border border-border">
+            <MenuItem
+              icon="scissors"
+              title="Serviços"
+              subtitle={`${activeServices} serviço${activeServices !== 1 ? 's' : ''} ativo${activeServices !== 1 ? 's' : ''}`}
+              onPress={() => router.push('/mais/servicos' as any)}
+            />
+            <MenuItem
+              icon="person.fill"
+              title="Clientes"
+              subtitle={`${totalClients} cliente${totalClients !== 1 ? 's' : ''} cadastrado${totalClients !== 1 ? 's' : ''}`}
+              onPress={() => router.push('/mais/clientes' as any)}
+            />
+          </View>
+        </View>
+
+        {/* Gestão Financeira Section */}
+        <View className="mb-6">
+          <Text className="text-muted text-sm font-medium mb-2 uppercase">
+            Gestão Financeira
+          </Text>
+          <View className="bg-surface rounded-2xl px-4 border border-border">
+            <MenuItem
+              icon="person.2.fill"
+              title="Sócios"
+              subtitle={`${activePartners} sócio${activePartners !== 1 ? 's' : ''} ativo${activePartners !== 1 ? 's' : ''}`}
+              onPress={() => router.push('/mais/socios' as any)}
+            />
+            <MenuItem
+              icon="chart.bar.fill"
+              title="Distribuição de Lucros"
+              subtitle="Calcular e distribuir lucros"
+              onPress={() => router.push('/mais/distribuicao' as any)}
+            />
+            <MenuItem
+              icon="dollarsign.circle.fill"
+              title="Relatórios"
+              subtitle="Relatórios financeiros"
+              onPress={() => router.push('/mais/relatorios' as any)}
+            />
+          </View>
+        </View>
+
+        {/* Configurações Section */}
+        <View className="mb-6">
+          <Text className="text-muted text-sm font-medium mb-2 uppercase">
+            Configurações
+          </Text>
+          <View className="bg-surface rounded-2xl px-4 border border-border">
+            <MenuItem
+              icon="gearshape.fill"
+              title="Dados da Barbearia"
+              subtitle={state.settings.barbershopName}
+              onPress={() => router.push('/mais/configuracoes' as any)}
+            />
+          </View>
+        </View>
+
+        {/* App Info */}
+        <View className="items-center py-8">
+          <Text className="text-muted text-sm">BarberPro v1.0.0</Text>
+          <Text className="text-muted text-xs mt-1">
+            Gestão completa para barbearias
+          </Text>
+        </View>
+
+        {/* Spacer for tab bar */}
+        <View className="h-24" />
+      </ScrollView>
+    </ScreenContainer>
+  );
+}

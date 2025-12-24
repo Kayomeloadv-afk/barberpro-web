@@ -1,0 +1,204 @@
+import { ScrollView, Text, View, TouchableOpacity, TextInput, Alert, Switch } from "react-native";
+import { useState } from "react";
+import { Stack } from "expo-router";
+
+import { ScreenContainer } from "@/components/screen-container";
+import { IconSymbol } from "@/components/ui/icon-symbol";
+import { useColors } from "@/hooks/use-colors";
+import { useData } from "@/lib/data-context";
+
+export default function ConfiguracoesScreen() {
+  const colors = useColors();
+  const { state, dispatch } = useData();
+
+  const [barbershopName, setBarbershopName] = useState(state.settings.barbershopName);
+  const [openTime, setOpenTime] = useState(state.settings.openTime);
+  const [closeTime, setCloseTime] = useState(state.settings.closeTime);
+  const [slotDuration, setSlotDuration] = useState(state.settings.slotDuration.toString());
+  const [currency, setCurrency] = useState(state.settings.currency);
+
+  const handleSave = () => {
+    const duration = parseInt(slotDuration);
+    if (isNaN(duration) || duration < 15 || duration > 120) {
+      Alert.alert('Erro', 'A duração do slot deve ser entre 15 e 120 minutos');
+      return;
+    }
+
+    dispatch({
+      type: 'UPDATE_SETTINGS',
+      payload: {
+        barbershopName: barbershopName.trim() || 'Minha Barbearia',
+        openTime,
+        closeTime,
+        slotDuration: duration,
+        currency,
+        workDays: state.settings.workDays,
+      },
+    });
+
+    Alert.alert('Sucesso', 'Configurações salvas com sucesso!');
+  };
+
+  const handleClearData = () => {
+    Alert.alert(
+      'Limpar Dados',
+      'Esta ação irá apagar TODOS os dados do aplicativo (agendamentos, clientes, barbeiros, financeiro). Esta ação não pode ser desfeita. Deseja continuar?',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Limpar Tudo',
+          style: 'destructive',
+          onPress: () => {
+            dispatch({ type: 'CLEAR_ALL_DATA' });
+            Alert.alert('Dados Limpos', 'Todos os dados foram apagados.');
+          },
+        },
+      ]
+    );
+  };
+
+  return (
+    <>
+      <Stack.Screen
+        options={{
+          headerShown: true,
+          title: 'Configurações',
+          headerStyle: { backgroundColor: colors.background },
+          headerTintColor: colors.foreground,
+        }}
+      />
+      <ScreenContainer edges={['left', 'right', 'bottom']}>
+        <ScrollView className="flex-1 px-4" showsVerticalScrollIndicator={false}>
+          {/* Barbershop Info */}
+          <View className="mt-4 mb-6">
+            <Text className="text-lg font-semibold text-foreground mb-3">
+              Informações da Barbearia
+            </Text>
+            <View className="bg-surface rounded-2xl p-4 border border-border">
+              <Text className="text-muted text-sm mb-2">Nome da Barbearia</Text>
+              <TextInput
+                className="bg-background rounded-xl px-4 py-3 text-foreground border border-border"
+                placeholder="Nome da barbearia"
+                placeholderTextColor={colors.muted}
+                value={barbershopName}
+                onChangeText={setBarbershopName}
+              />
+            </View>
+          </View>
+
+          {/* Operating Hours */}
+          <View className="mb-6">
+            <Text className="text-lg font-semibold text-foreground mb-3">
+              Horário de Funcionamento
+            </Text>
+            <View className="bg-surface rounded-2xl p-4 border border-border">
+              <View className="flex-row gap-4">
+                <View className="flex-1">
+                  <Text className="text-muted text-sm mb-2">Abertura</Text>
+                  <TextInput
+                    className="bg-background rounded-xl px-4 py-3 text-foreground border border-border text-center"
+                    placeholder="08:00"
+                    placeholderTextColor={colors.muted}
+                    value={openTime}
+                    onChangeText={setOpenTime}
+                  />
+                </View>
+                <View className="flex-1">
+                  <Text className="text-muted text-sm mb-2">Fechamento</Text>
+                  <TextInput
+                    className="bg-background rounded-xl px-4 py-3 text-foreground border border-border text-center"
+                    placeholder="20:00"
+                    placeholderTextColor={colors.muted}
+                    value={closeTime}
+                    onChangeText={setCloseTime}
+                  />
+                </View>
+              </View>
+            </View>
+          </View>
+
+          {/* Scheduling */}
+          <View className="mb-6">
+            <Text className="text-lg font-semibold text-foreground mb-3">Agendamento</Text>
+            <View className="bg-surface rounded-2xl p-4 border border-border">
+              <Text className="text-muted text-sm mb-2">Duração do Slot (minutos)</Text>
+              <TextInput
+                className="bg-background rounded-xl px-4 py-3 text-foreground border border-border"
+                placeholder="30"
+                placeholderTextColor={colors.muted}
+                value={slotDuration}
+                onChangeText={setSlotDuration}
+                keyboardType="number-pad"
+              />
+              <Text className="text-muted text-xs mt-2">
+                Intervalo entre horários disponíveis (15-120 min)
+              </Text>
+            </View>
+          </View>
+
+          {/* Currency */}
+          <View className="mb-6">
+            <Text className="text-lg font-semibold text-foreground mb-3">Moeda</Text>
+            <View className="bg-surface rounded-2xl p-4 border border-border">
+              <View className="flex-row gap-2">
+                {['BRL', 'USD', 'EUR'].map((curr) => (
+                  <TouchableOpacity
+                    key={curr}
+                    className={`flex-1 rounded-xl py-3 items-center border ${
+                      currency === curr
+                        ? 'bg-primary/10 border-primary'
+                        : 'bg-background border-border'
+                    }`}
+                    onPress={() => setCurrency(curr)}
+                  >
+                    <Text
+                      className={`font-medium ${
+                        currency === curr ? 'text-primary' : 'text-foreground'
+                      }`}
+                    >
+                      {curr}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+          </View>
+
+          {/* Save Button */}
+          <TouchableOpacity
+            className="bg-primary rounded-xl py-4 items-center mb-6 active:opacity-80"
+            onPress={handleSave}
+          >
+            <Text className="text-background font-semibold text-lg">Salvar Configurações</Text>
+          </TouchableOpacity>
+
+          {/* Danger Zone */}
+          <View className="mb-8">
+            <Text className="text-lg font-semibold text-error mb-3">Zona de Perigo</Text>
+            <View className="bg-error/5 rounded-2xl p-4 border border-error/30">
+              <Text className="text-foreground font-medium mb-2">Limpar Todos os Dados</Text>
+              <Text className="text-muted text-sm mb-4">
+                Remove todos os agendamentos, clientes, barbeiros e registros financeiros.
+                Esta ação não pode ser desfeita.
+              </Text>
+              <TouchableOpacity
+                className="bg-error/10 rounded-xl py-3 items-center border border-error/30 active:opacity-80"
+                onPress={handleClearData}
+              >
+                <Text className="text-error font-semibold">Limpar Dados</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* App Info */}
+          <View className="items-center pb-8">
+            <Text className="text-muted text-sm">BarberPro v1.0.0</Text>
+            <Text className="text-muted text-xs mt-1">
+              Gestão completa para sua barbearia
+            </Text>
+          </View>
+        </ScrollView>
+      </ScreenContainer>
+    </>
+  );
+}

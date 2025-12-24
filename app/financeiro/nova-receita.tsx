@@ -1,0 +1,136 @@
+import { ScrollView, Text, View, TouchableOpacity, TextInput, Alert } from "react-native";
+import { useState } from "react";
+import { useRouter, Stack } from "expo-router";
+
+import { ScreenContainer } from "@/components/screen-container";
+import { useColors } from "@/hooks/use-colors";
+import { useData, generateId } from "@/lib/data-context";
+import { FinancialRecord } from "@/types";
+
+const INCOME_CATEGORIES = [
+  'Atendimento',
+  'Produto',
+  'Outros',
+];
+
+export default function NovaReceitaScreen() {
+  const colors = useColors();
+  const router = useRouter();
+  const { dispatch } = useData();
+
+  const [description, setDescription] = useState('');
+  const [amount, setAmount] = useState('');
+  const [category, setCategory] = useState('Atendimento');
+  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+
+  const handleSave = () => {
+    if (!description.trim()) {
+      Alert.alert('Erro', 'Digite uma descrição');
+      return;
+    }
+    if (!amount || parseFloat(amount) <= 0) {
+      Alert.alert('Erro', 'Digite um valor válido');
+      return;
+    }
+
+    const newRecord: FinancialRecord = {
+      id: generateId(),
+      type: 'income',
+      category,
+      amount: parseFloat(amount),
+      description: description.trim(),
+      date,
+      createdAt: new Date().toISOString(),
+    };
+
+    dispatch({ type: 'ADD_FINANCIAL_RECORD', payload: newRecord });
+    router.back();
+  };
+
+  return (
+    <>
+      <Stack.Screen
+        options={{
+          headerShown: true,
+          title: 'Nova Receita',
+          headerStyle: { backgroundColor: colors.background },
+          headerTintColor: colors.foreground,
+        }}
+      />
+      <ScreenContainer edges={['left', 'right', 'bottom']}>
+        <ScrollView className="flex-1 px-4" showsVerticalScrollIndicator={false}>
+          {/* Descrição */}
+          <View className="mb-6 mt-4">
+            <Text className="text-lg font-semibold text-foreground mb-3">Descrição</Text>
+            <TextInput
+              className="bg-surface rounded-xl px-4 py-3 text-foreground border border-border"
+              placeholder="Ex: Corte de cabelo"
+              placeholderTextColor={colors.muted}
+              value={description}
+              onChangeText={setDescription}
+            />
+          </View>
+
+          {/* Valor */}
+          <View className="mb-6">
+            <Text className="text-lg font-semibold text-foreground mb-3">Valor (R$)</Text>
+            <TextInput
+              className="bg-surface rounded-xl px-4 py-3 text-foreground border border-border text-2xl font-bold"
+              placeholder="0,00"
+              placeholderTextColor={colors.muted}
+              value={amount}
+              onChangeText={setAmount}
+              keyboardType="decimal-pad"
+            />
+          </View>
+
+          {/* Categoria */}
+          <View className="mb-6">
+            <Text className="text-lg font-semibold text-foreground mb-3">Categoria</Text>
+            <View className="flex-row flex-wrap gap-2">
+              {INCOME_CATEGORIES.map((cat) => (
+                <TouchableOpacity
+                  key={cat}
+                  className={`rounded-xl px-4 py-3 border ${
+                    category === cat
+                      ? 'bg-success/10 border-success'
+                      : 'bg-surface border-border'
+                  }`}
+                  onPress={() => setCategory(cat)}
+                >
+                  <Text
+                    className={`font-medium ${
+                      category === cat ? 'text-success' : 'text-foreground'
+                    }`}
+                  >
+                    {cat}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+
+          {/* Data */}
+          <View className="mb-6">
+            <Text className="text-lg font-semibold text-foreground mb-3">Data</Text>
+            <TextInput
+              className="bg-surface rounded-xl px-4 py-3 text-foreground border border-border"
+              value={date}
+              onChangeText={setDate}
+              placeholder="AAAA-MM-DD"
+              placeholderTextColor={colors.muted}
+            />
+          </View>
+
+          {/* Save Button */}
+          <TouchableOpacity
+            className="bg-success rounded-xl py-4 items-center mb-8 active:opacity-80"
+            onPress={handleSave}
+          >
+            <Text className="text-white font-semibold text-lg">Registrar Receita</Text>
+          </TouchableOpacity>
+        </ScrollView>
+      </ScreenContainer>
+    </>
+  );
+}

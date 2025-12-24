@@ -1,0 +1,268 @@
+import { Text, View, TouchableOpacity, FlatList, TextInput, Alert, Modal } from "react-native";
+import { useState, useMemo } from "react";
+import { Stack } from "expo-router";
+
+import { ScreenContainer } from "@/components/screen-container";
+import { IconSymbol } from "@/components/ui/icon-symbol";
+import { useColors } from "@/hooks/use-colors";
+import { useData, generateId } from "@/lib/data-context";
+import { Client } from "@/types";
+
+export default function ClientesScreen() {
+  const colors = useColors();
+  const { state, dispatch } = useData();
+
+  const [showModal, setShowModal] = useState(false);
+  const [editingClient, setEditingClient] = useState<Client | null>(null);
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [notes, setNotes] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredClients = useMemo(() => {
+    if (!searchQuery.trim()) return state.clients;
+    const query = searchQuery.toLowerCase();
+    return state.clients.filter(
+      (c) =>
+        c.name.toLowerCase().includes(query) ||
+        c.phone.toLowerCase().includes(query)
+    );
+  }, [state.clients, searchQuery]);
+
+  const openNewClientModal = () => {
+    setEditingClient(null);
+    setName('');
+    setPhone('');
+    setEmail('');
+    setNotes('');
+    setShowModal(true);
+  };
+
+  const openEditClientModal = (client: Client) => {
+    setEditingClient(client);
+    setName(client.name);
+    setPhone(client.phone);
+    setEmail(client.email || '');
+    setNotes(client.notes || '');
+    setShowModal(true);
+  };
+
+  const handleSave = () => {
+    if (!name.trim()) {
+      Alert.alert('Erro', 'Digite o nome do cliente');
+      return;
+    }
+
+    if (editingClient) {
+      dispatch({
+        type: 'UPDATE_CLIENT',
+        payload: {
+          ...editingClient,
+          name: name.trim(),
+          phone: phone.trim(),
+          email: email.trim() || undefined,
+          notes: notes.trim() || undefined,
+        },
+      });
+    } else {
+      const newClient: Client = {
+        id: generateId(),
+        name: name.trim(),
+        phone: phone.trim(),
+        email: email.trim() || undefined,
+        notes: notes.trim() || undefined,
+        createdAt: new Date().toISOString(),
+      };
+      dispatch({ type: 'ADD_CLIENT', payload: newClient });
+    }
+
+    setShowModal(false);
+  };
+
+  const handleDelete = (client: Client) => {
+    Alert.alert('Excluir Cliente', `Deseja excluir "${client.name}"?`, [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Excluir',
+        style: 'destructive',
+        onPress: () => dispatch({ type: 'DELETE_CLIENT', payload: client.id }),
+      },
+    ]);
+  };
+
+  const getClientAppointmentsCount = (clientId: string) => {
+    return state.appointments.filter((a) => a.clientId === clientId).length;
+  };
+
+  const renderClientItem = ({ item }: { item: Client }) => {
+    const appointmentsCount = getClientAppointmentsCount(item.id);
+
+    return (
+      <TouchableOpacity
+        className="bg-surface rounded-2xl p-4 border border-border mb-3 active:opacity-80"
+        onPress={() => openEditClientModal(item)}
+      >
+        <View className="flex-row items-center">
+          <View
+            className="w-12 h-12 rounded-full items-center justify-center mr-4"
+            style={{ backgroundColor: colors.primary + '20' }}
+          >
+            <Text className="text-primary text-lg font-bold">
+              {item.name.charAt(0).toUpperCase()}
+            </Text>
+          </View>
+          <View className="flex-1">
+            <Text className="text-foreground font-semibold text-base">{item.name}</Text>
+            {item.phone && <Text className="text-muted text-sm">{item.phone}</Text>}
+            <Text className="text-muted text-xs">
+              {appointmentsCount} agendamento{appointmentsCount !== 1 ? 's' : ''}
+            </Text>
+          </View>
+          <TouchableOpacity onPress={() => handleDelete(item)} className="p-2">
+            <IconSymbol name="trash.fill" size={18} color={colors.error} />
+          </TouchableOpacity>
+        </View>
+      </TouchableOpacity>
+    );
+  };
+
+  return (
+    <>
+      <Stack.Screen
+        options={{
+          headerShown: true,
+          title: 'Clientes',
+          headerStyle: { backgroundColor: colors.background },
+          headerTintColor: colors.foreground,
+        }}
+      />
+      <ScreenContainer edges={['left', 'right', 'bottom']} className="px-4">
+        {/* Search */}
+        <View className="my-4">
+          <TextInput
+            className="bg-surface rounded-xl px-4 py-3 text-foreground border border-border"
+            placeholder="Buscar cliente..."
+            placeholderTextColor={colors.muted}
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+          />
+        </View>
+
+        {/* Stats */}
+        <View className="bg-surface rounded-2xl p-4 border border-border mb-4">
+          <Text className="text-muted text-sm">Total de Clientes</Text>
+          <Text className="text-foreground text-2xl font-bold">{state.clients.length}</Text>
+        </View>
+
+        {/* Clients List */}
+        {filteredClients.length === 0 ? (
+          <View className="flex-1 items-center justify-center">
+            <IconSymbol name="person.fill" size={48} color={colors.muted} />
+            <Text className="text-muted text-center mt-4">
+              {searchQuery ? 'Nenhum cliente encontrado' : 'Nenhum cliente cadastrado'}
+            </Text>
+            {!searchQuery && (
+              <TouchableOpacity
+                className="mt-4 bg-primary px-6 py-3 rounded-full active:opacity-80"
+                onPress={openNewClientModal}
+              >
+                <Text className="text-background font-medium">Adicionar Cliente</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        ) : (
+          <FlatList
+            data={filteredClients}
+            renderItem={renderClientItem}
+            keyExtractor={(item) => item.id}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{ paddingBottom: 100 }}
+          />
+        )}
+
+        {/* FAB */}
+        <TouchableOpacity
+          className="absolute bottom-24 right-4 bg-primary w-14 h-14 rounded-full items-center justify-center shadow-lg active:opacity-80"
+          onPress={openNewClientModal}
+        >
+          <IconSymbol name="plus" size={28} color={colors.background} />
+        </TouchableOpacity>
+
+        {/* Modal */}
+        <Modal visible={showModal} animationType="slide" transparent>
+          <View className="flex-1 justify-end bg-black/50">
+            <View className="bg-background rounded-t-3xl p-6">
+              <View className="flex-row justify-between items-center mb-6">
+                <Text className="text-foreground text-xl font-bold">
+                  {editingClient ? 'Editar Cliente' : 'Novo Cliente'}
+                </Text>
+                <TouchableOpacity onPress={() => setShowModal(false)}>
+                  <IconSymbol name="xmark.circle.fill" size={28} color={colors.muted} />
+                </TouchableOpacity>
+              </View>
+
+              <View className="mb-4">
+                <Text className="text-foreground font-medium mb-2">Nome *</Text>
+                <TextInput
+                  className="bg-surface rounded-xl px-4 py-3 text-foreground border border-border"
+                  placeholder="Nome do cliente"
+                  placeholderTextColor={colors.muted}
+                  value={name}
+                  onChangeText={setName}
+                />
+              </View>
+
+              <View className="mb-4">
+                <Text className="text-foreground font-medium mb-2">Telefone</Text>
+                <TextInput
+                  className="bg-surface rounded-xl px-4 py-3 text-foreground border border-border"
+                  placeholder="(00) 00000-0000"
+                  placeholderTextColor={colors.muted}
+                  value={phone}
+                  onChangeText={setPhone}
+                  keyboardType="phone-pad"
+                />
+              </View>
+
+              <View className="mb-4">
+                <Text className="text-foreground font-medium mb-2">Email</Text>
+                <TextInput
+                  className="bg-surface rounded-xl px-4 py-3 text-foreground border border-border"
+                  placeholder="email@exemplo.com"
+                  placeholderTextColor={colors.muted}
+                  value={email}
+                  onChangeText={setEmail}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                />
+              </View>
+
+              <View className="mb-6">
+                <Text className="text-foreground font-medium mb-2">Observações</Text>
+                <TextInput
+                  className="bg-surface rounded-xl px-4 py-3 text-foreground border border-border min-h-[80px]"
+                  placeholder="Observações sobre o cliente..."
+                  placeholderTextColor={colors.muted}
+                  value={notes}
+                  onChangeText={setNotes}
+                  multiline
+                  textAlignVertical="top"
+                />
+              </View>
+
+              <TouchableOpacity
+                className="bg-primary rounded-xl py-4 items-center active:opacity-80"
+                onPress={handleSave}
+              >
+                <Text className="text-background font-semibold text-lg">
+                  {editingClient ? 'Salvar' : 'Adicionar'}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </Modal>
+      </ScreenContainer>
+    </>
+  );
+}

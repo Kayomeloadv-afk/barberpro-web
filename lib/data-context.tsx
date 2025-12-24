@@ -1,0 +1,243 @@
+import React, { createContext, useContext, useReducer, useEffect, ReactNode } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  Barber,
+  Service,
+  Client,
+  Appointment,
+  FinancialRecord,
+  Commission,
+  Partner,
+  ProfitDistribution,
+  ShopSettings,
+  AppState,
+} from '@/types';
+
+const STORAGE_KEY = '@barberpro_data';
+
+const initialSettings: ShopSettings = {
+  barbershopName: 'Minha Barbearia',
+  phone: '',
+  address: '',
+  openTime: '09:00',
+  closeTime: '19:00',
+  workDays: [1, 2, 3, 4, 5, 6], // Segunda a Sábado
+  slotDuration: 30,
+  currency: 'BRL',
+};
+
+const initialState: AppState = {
+  barbers: [],
+  services: [],
+  clients: [],
+  appointments: [],
+  financialRecords: [],
+  commissions: [],
+  partners: [],
+  profitDistributions: [],
+  settings: initialSettings,
+};
+
+type Action =
+  | { type: 'LOAD_DATA'; payload: AppState }
+  | { type: 'ADD_BARBER'; payload: Barber }
+  | { type: 'UPDATE_BARBER'; payload: Barber }
+  | { type: 'DELETE_BARBER'; payload: string }
+  | { type: 'ADD_SERVICE'; payload: Service }
+  | { type: 'UPDATE_SERVICE'; payload: Service }
+  | { type: 'DELETE_SERVICE'; payload: string }
+  | { type: 'ADD_CLIENT'; payload: Client }
+  | { type: 'UPDATE_CLIENT'; payload: Client }
+  | { type: 'DELETE_CLIENT'; payload: string }
+  | { type: 'ADD_APPOINTMENT'; payload: Appointment }
+  | { type: 'UPDATE_APPOINTMENT'; payload: Appointment }
+  | { type: 'DELETE_APPOINTMENT'; payload: string }
+  | { type: 'ADD_FINANCIAL_RECORD'; payload: FinancialRecord }
+  | { type: 'UPDATE_FINANCIAL_RECORD'; payload: FinancialRecord }
+  | { type: 'DELETE_FINANCIAL_RECORD'; payload: string }
+  | { type: 'ADD_COMMISSION'; payload: Commission }
+  | { type: 'UPDATE_COMMISSION'; payload: Commission }
+  | { type: 'ADD_PARTNER'; payload: Partner }
+  | { type: 'UPDATE_PARTNER'; payload: Partner }
+  | { type: 'DELETE_PARTNER'; payload: string }
+  | { type: 'ADD_PROFIT_DISTRIBUTION'; payload: ProfitDistribution }
+  | { type: 'UPDATE_PROFIT_DISTRIBUTION'; payload: ProfitDistribution }
+  | { type: 'UPDATE_SETTINGS'; payload: ShopSettings }
+  | { type: 'CLEAR_ALL_DATA' };
+
+function reducer(state: AppState, action: Action): AppState {
+  switch (action.type) {
+    case 'LOAD_DATA':
+      return action.payload;
+    case 'ADD_BARBER':
+      return { ...state, barbers: [...state.barbers, action.payload] };
+    case 'UPDATE_BARBER':
+      return {
+        ...state,
+        barbers: state.barbers.map((b) => (b.id === action.payload.id ? action.payload : b)),
+      };
+    case 'DELETE_BARBER':
+      return { ...state, barbers: state.barbers.filter((b) => b.id !== action.payload) };
+    case 'ADD_SERVICE':
+      return { ...state, services: [...state.services, action.payload] };
+    case 'UPDATE_SERVICE':
+      return {
+        ...state,
+        services: state.services.map((s) => (s.id === action.payload.id ? action.payload : s)),
+      };
+    case 'DELETE_SERVICE':
+      return { ...state, services: state.services.filter((s) => s.id !== action.payload) };
+    case 'ADD_CLIENT':
+      return { ...state, clients: [...state.clients, action.payload] };
+    case 'UPDATE_CLIENT':
+      return {
+        ...state,
+        clients: state.clients.map((c) => (c.id === action.payload.id ? action.payload : c)),
+      };
+    case 'DELETE_CLIENT':
+      return { ...state, clients: state.clients.filter((c) => c.id !== action.payload) };
+    case 'ADD_APPOINTMENT':
+      return { ...state, appointments: [...state.appointments, action.payload] };
+    case 'UPDATE_APPOINTMENT':
+      return {
+        ...state,
+        appointments: state.appointments.map((a) =>
+          a.id === action.payload.id ? action.payload : a
+        ),
+      };
+    case 'DELETE_APPOINTMENT':
+      return { ...state, appointments: state.appointments.filter((a) => a.id !== action.payload) };
+    case 'ADD_FINANCIAL_RECORD':
+      return { ...state, financialRecords: [...state.financialRecords, action.payload] };
+    case 'UPDATE_FINANCIAL_RECORD':
+      return {
+        ...state,
+        financialRecords: state.financialRecords.map((f) =>
+          f.id === action.payload.id ? action.payload : f
+        ),
+      };
+    case 'DELETE_FINANCIAL_RECORD':
+      return {
+        ...state,
+        financialRecords: state.financialRecords.filter((f) => f.id !== action.payload),
+      };
+    case 'ADD_COMMISSION':
+      return { ...state, commissions: [...state.commissions, action.payload] };
+    case 'UPDATE_COMMISSION':
+      return {
+        ...state,
+        commissions: state.commissions.map((c) =>
+          c.id === action.payload.id ? action.payload : c
+        ),
+      };
+    case 'ADD_PARTNER':
+      return { ...state, partners: [...state.partners, action.payload] };
+    case 'UPDATE_PARTNER':
+      return {
+        ...state,
+        partners: state.partners.map((p) => (p.id === action.payload.id ? action.payload : p)),
+      };
+    case 'DELETE_PARTNER':
+      return { ...state, partners: state.partners.filter((p) => p.id !== action.payload) };
+    case 'ADD_PROFIT_DISTRIBUTION':
+      return { ...state, profitDistributions: [...state.profitDistributions, action.payload] };
+    case 'UPDATE_PROFIT_DISTRIBUTION':
+      return {
+        ...state,
+        profitDistributions: state.profitDistributions.map((p) =>
+          p.id === action.payload.id ? action.payload : p
+        ),
+      };
+    case 'UPDATE_SETTINGS':
+      return { ...state, settings: { ...state.settings, ...action.payload } };
+    case 'CLEAR_ALL_DATA':
+      return initialState;
+    default:
+      return state;
+  }
+}
+
+interface DataContextType {
+  state: AppState;
+  dispatch: React.Dispatch<Action>;
+  isLoading: boolean;
+}
+
+const DataContext = createContext<DataContextType | undefined>(undefined);
+
+export function DataProvider({ children }: { children: ReactNode }) {
+  const [state, dispatch] = useReducer(reducer, initialState);
+  const [isLoading, setIsLoading] = React.useState(true);
+
+  // Load data from AsyncStorage on mount
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  // Save data to AsyncStorage whenever state changes
+  useEffect(() => {
+    if (!isLoading) {
+      saveData(state);
+    }
+  }, [state, isLoading]);
+
+  const loadData = async () => {
+    try {
+      const jsonData = await AsyncStorage.getItem(STORAGE_KEY);
+      if (jsonData) {
+        const data = JSON.parse(jsonData);
+        dispatch({ type: 'LOAD_DATA', payload: { ...initialState, ...data } });
+      }
+    } catch (error) {
+      console.error('Error loading data:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const saveData = async (data: AppState) => {
+    try {
+      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (error) {
+      console.error('Error saving data:', error);
+    }
+  };
+
+  return (
+    <DataContext.Provider value={{ state, dispatch, isLoading }}>
+      {children}
+    </DataContext.Provider>
+  );
+}
+
+export function useData() {
+  const context = useContext(DataContext);
+  if (context === undefined) {
+    throw new Error('useData must be used within a DataProvider');
+  }
+  return context;
+}
+
+// Helper function to generate unique IDs
+export function generateId(): string {
+  return Date.now().toString(36) + Math.random().toString(36).substr(2);
+}
+
+// Helper function to format currency
+export function formatCurrency(value: number): string {
+  return value.toLocaleString('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+  });
+}
+
+// Helper function to format date
+export function formatDate(dateString: string): string {
+  const date = new Date(dateString);
+  return date.toLocaleDateString('pt-BR');
+}
+
+// Helper function to format time
+export function formatTime(timeString: string): string {
+  return timeString;
+}

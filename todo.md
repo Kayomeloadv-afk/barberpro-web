@@ -1,0 +1,59 @@
+# BarberPro - TODO
+
+## Configuração Inicial
+- [x] Gerar logo do aplicativo
+- [x] Configurar tema de cores (azul escuro e dourado)
+- [x] Configurar navegação por tabs
+
+## Módulo de Barbeiros
+- [x] Tela de listagem de barbeiros
+- [x] Formulário de cadastro/edição de barbeiro
+- [x] Configuração de comissão individual
+- [x] Status ativo/inativo
+
+## Módulo de Serviços
+- [x] Tela de listagem de serviços
+- [x] Formulário de cadastro/edição de serviço
+- [x] Preço e duração do serviço
+
+## Módulo de Clientes
+- [x] Tela de listagem de clientes
+- [x] Formulário de cadastro/edição de cliente
+- [x] Histórico de atendimentos por cliente
+
+## Módulo de Agendamentos
+- [x] Calendário visual
+- [x] Lista de agendamentos por dia
+- [x] Formulário de novo agendamento
+- [x] Seleção de cliente, barbeiro e serviço
+- [x] Status do agendamento (agendado/confirmado/concluído/cancelado)
+
+## Módulo Financeiro
+- [x] Dashboard financeiro
+- [x] Registro de receitas (atendimentos)
+- [x] Registro de despesas
+- [x] Filtros por período
+- [x] Gráficos de faturamento
+
+## Módulo de Comissões
+- [x] Cálculo automático de comissões
+- [x] Listagem por barbeiro
+- [x] Status de pagamento (pendente/pago)
+- [x] Histórico de pagamentos
+
+## Módulo de Distribuição de Lucros
+- [x] Cadastro de sócios/participantes
+- [x] Configuração de percentuais
+- [x] Cálculo de lucro líquido
+- [x] Distribuição automática por percentual
+
+## Dashboard (Home)
+- [x] Resumo financeiro do dia/semana/mês
+- [x] Próximos agendamentos
+- [x] Métricas de desempenho
+- [x] Acesso rápido às funções principais
+
+## Configurações
+- [x] Dados da barbearia
+- [x] Horário de funcionamento
+- [x] Backup/restauração de dados (limpar dados)
