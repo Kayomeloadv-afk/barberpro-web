@@ -1,6 +1,6 @@
 import { Text, View, TouchableOpacity, FlatList, TextInput, Alert, Modal } from "react-native";
 import { useState, useMemo } from "react";
-import { Stack } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 
 import { ScreenContainer } from "@/components/screen-container";
 import { IconSymbol } from "@/components/ui/icon-symbol";
@@ -10,6 +10,7 @@ import { Client } from "@/types";
 
 export default function ClientesScreen() {
   const colors = useColors();
+  const router = useRouter();
   const { state, dispatch } = useData();
 
   const [showModal, setShowModal] = useState(false);
@@ -101,7 +102,8 @@ export default function ClientesScreen() {
     return (
       <TouchableOpacity
         className="bg-surface rounded-2xl p-4 border border-border mb-3 active:opacity-80"
-        onPress={() => openEditClientModal(item)}
+        onPress={() => router.push(`/mais/cliente/${item.id}` as any)}
+        onLongPress={() => openEditClientModal(item)}
       >
         <View className="flex-row items-center">
           <View

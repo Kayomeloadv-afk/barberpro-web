@@ -1,0 +1,434 @@
+import { ScrollView, Text, View, TouchableOpacity, TextInput, Alert, FlatList } from "react-native";
+import { useState, useMemo } from "react";
+import { useLocalSearchParams, useRouter, Stack } from "expo-router";
+
+import { ScreenContainer } from "@/components/screen-container";
+import { IconSymbol } from "@/components/ui/icon-symbol";
+import { useColors } from "@/hooks/use-colors";
+import { useData, formatCurrency, formatDate } from "@/lib/data-context";
+import { AppointmentStatus } from "@/types";
+
+const STATUS_COLORS: Record<AppointmentStatus, { bg: string; text: string; label: string }> = {
+  scheduled: { bg: '#FEF3C7', text: '#92400E', label: 'Agendado' },
+  confirmed: { bg: '#DBEAFE', text: '#1E40AF', label: 'Confirmado' },
+  completed: { bg: '#D1FAE5', text: '#065F46', label: 'Concluído' },
+  cancelled: { bg: '#FEE2E2', text: '#991B1B', label: 'Cancelado' },
+};
+
+export default function ClientePerfilScreen() {
+  const colors = useColors();
+  const router = useRouter();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { state, dispatch } = useData();
+
+  const client = useMemo(() => {
+    return state.clients.find((c) => c.id === id);
+  }, [state.clients, id]);
+
+  const [isEditing, setIsEditing] = useState(false);
+  const [editName, setEditName] = useState(client?.name || '');
+  const [editPhone, setEditPhone] = useState(client?.phone || '');
+  const [editEmail, setEditEmail] = useState(client?.email || '');
+  const [editNotes, setEditNotes] = useState(client?.notes || '');
+
+  // Get all appointments for this client
+  const clientAppointments = useMemo(() => {
+    if (!client) return [];
+    return state.appointments
+      .filter((a) => a.clientId === client.id)
+      .sort((a, b) => {
+        // Sort by date descending, then by time descending
+        if (a.date !== b.date) return b.date.localeCompare(a.date);
+        return b.time.localeCompare(a.time);
+      });
+  }, [state.appointments, client]);
+
+  // Calculate statistics
+  const stats = useMemo(() => {
+    const completed = clientAppointments.filter((a) => a.status === 'completed');
+    const totalSpent = completed.reduce((sum, a) => sum + a.totalPrice, 0);
+    const totalVisits = completed.length;
+    const cancelled = clientAppointments.filter((a) => a.status === 'cancelled').length;
+    const upcoming = clientAppointments.filter(
+      (a) => a.status === 'scheduled' || a.status === 'confirmed'
+    ).length;
+
+    // Most used services
+    const serviceCount: Record<string, number> = {};
+    completed.forEach((appointment) => {
+      appointment.serviceIds.forEach((serviceId) => {
+        serviceCount[serviceId] = (serviceCount[serviceId] || 0) + 1;
+      });
+    });
+
+    const favoriteServices = Object.entries(serviceCount)
+      .sort(([, a], [, b]) => b - a)
+      .slice(0, 3)
+      .map(([serviceId, count]) => {
+        const service = state.services.find((s) => s.id === serviceId);
+        return { service, count };
+      })
+      .filter((item) => item.service);
+
+    // Preferred barber
+    const barberCount: Record<string, number> = {};
+    completed.forEach((appointment) => {
+      barberCount[appointment.barberId] = (barberCount[appointment.barberId] || 0) + 1;
+    });
+
+    const preferredBarberId = Object.entries(barberCount).sort(([, a], [, b]) => b - a)[0]?.[0];
+    const preferredBarber = state.barbers.find((b) => b.id === preferredBarberId);
+
+    // Average ticket
+    const averageTicket = totalVisits > 0 ? totalSpent / totalVisits : 0;
+
+    // First and last visit
+    const firstVisit = completed.length > 0 ? completed[completed.length - 1].date : null;
+    const lastVisit = completed.length > 0 ? completed[0].date : null;
+
+    return {
+      totalSpent,
+      totalVisits,
+      cancelled,
+      upcoming,
+      averageTicket,
+      favoriteServices,
+      preferredBarber,
+      firstVisit,
+      lastVisit,
+    };
+  }, [clientAppointments, state.services, state.barbers]);
+
+  const handleSave = () => {
+    if (!client) return;
+
+    if (!editName.trim()) {
+      Alert.alert('Erro', 'O nome do cliente é obrigatório');
+      return;
+    }
+
+    dispatch({
+      type: 'UPDATE_CLIENT',
+      payload: {
+        ...client,
+        name: editName.trim(),
+        phone: editPhone.trim(),
+        email: editEmail.trim() || undefined,
+        notes: editNotes.trim() || undefined,
+      },
+    });
+
+    setIsEditing(false);
+    Alert.alert('Sucesso', 'Dados do cliente atualizados!');
+  };
+
+  const handleDelete = () => {
+    Alert.alert(
+      'Excluir Cliente',
+      'Deseja excluir este cliente? Os agendamentos associados serão mantidos.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Excluir',
+          style: 'destructive',
+          onPress: () => {
+            dispatch({ type: 'DELETE_CLIENT', payload: id! });
+            router.back();
+          },
+        },
+      ]
+    );
+  };
+
+  const getBarberName = (barberId: string) => {
+    const barber = state.barbers.find((b) => b.id === barberId);
+    return barber?.name || 'Barbeiro não encontrado';
+  };
+
+  const getServiceNames = (serviceIds: string[]) => {
+    return serviceIds
+      .map((id) => state.services.find((s) => s.id === id)?.name)
+      .filter(Boolean)
+      .join(', ');
+  };
+
+  if (!client) {
+    return (
+      <>
+        <Stack.Screen
+          options={{
+            headerShown: true,
+            title: 'Cliente',
+            headerStyle: { backgroundColor: colors.background },
+            headerTintColor: colors.foreground,
+          }}
+        />
+        <ScreenContainer className="items-center justify-center">
+          <Text className="text-muted text-lg">Cliente não encontrado</Text>
+        </ScreenContainer>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Stack.Screen
+        options={{
+          headerShown: true,
+          title: isEditing ? 'Editar Cliente' : 'Perfil do Cliente',
+          headerStyle: { backgroundColor: colors.background },
+          headerTintColor: colors.foreground,
+          headerRight: () =>
+            !isEditing ? (
+              <TouchableOpacity onPress={() => setIsEditing(true)} className="mr-4">
+                <IconSymbol name="pencil" size={22} color={colors.primary} />
+              </TouchableOpacity>
+            ) : null,
+        }}
+      />
+      <ScreenContainer edges={['left', 'right', 'bottom']}>
+        <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
+          {isEditing ? (
+            // Edit Form
+            <View className="px-4 py-4">
+              <View className="bg-surface rounded-2xl p-4 border border-border mb-4">
+                <Text className="text-muted text-sm mb-2">Nome *</Text>
+                <TextInput
+                  className="bg-background rounded-xl px-4 py-3 text-foreground border border-border mb-4"
+                  placeholder="Nome do cliente"
+                  placeholderTextColor={colors.muted}
+                  value={editName}
+                  onChangeText={setEditName}
+                />
+
+                <Text className="text-muted text-sm mb-2">Telefone</Text>
+                <TextInput
+                  className="bg-background rounded-xl px-4 py-3 text-foreground border border-border mb-4"
+                  placeholder="Telefone"
+                  placeholderTextColor={colors.muted}
+                  value={editPhone}
+                  onChangeText={setEditPhone}
+                  keyboardType="phone-pad"
+                />
+
+                <Text className="text-muted text-sm mb-2">Email</Text>
+                <TextInput
+                  className="bg-background rounded-xl px-4 py-3 text-foreground border border-border mb-4"
+                  placeholder="Email"
+                  placeholderTextColor={colors.muted}
+                  value={editEmail}
+                  onChangeText={setEditEmail}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                />
+
+                <Text className="text-muted text-sm mb-2">Observações</Text>
+                <TextInput
+                  className="bg-background rounded-xl px-4 py-3 text-foreground border border-border"
+                  placeholder="Observações sobre o cliente"
+                  placeholderTextColor={colors.muted}
+                  value={editNotes}
+                  onChangeText={setEditNotes}
+                  multiline
+                  numberOfLines={3}
+                  textAlignVertical="top"
+                />
+              </View>
+
+              <View className="flex-row gap-3">
+                <TouchableOpacity
+                  className="flex-1 bg-muted/20 rounded-xl py-4 items-center"
+                  onPress={() => {
+                    setIsEditing(false);
+                    setEditName(client.name);
+                    setEditPhone(client.phone);
+                    setEditEmail(client.email || '');
+                    setEditNotes(client.notes || '');
+                  }}
+                >
+                  <Text className="text-muted font-semibold">Cancelar</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  className="flex-1 bg-primary rounded-xl py-4 items-center"
+                  onPress={handleSave}
+                >
+                  <Text className="text-background font-semibold">Salvar</Text>
+                </TouchableOpacity>
+              </View>
+
+              <TouchableOpacity
+                className="mt-6 bg-error/10 rounded-xl py-4 items-center border border-error/30"
+                onPress={handleDelete}
+              >
+                <Text className="text-error font-semibold">Excluir Cliente</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            // Profile View
+            <>
+              {/* Client Info Header */}
+              <View className="px-4 py-6 items-center border-b border-border">
+                <View
+                  className="w-20 h-20 rounded-full items-center justify-center mb-3"
+                  style={{ backgroundColor: colors.primary + '20' }}
+                >
+                  <Text className="text-primary text-3xl font-bold">
+                    {client.name.charAt(0).toUpperCase()}
+                  </Text>
+                </View>
+                <Text className="text-foreground text-2xl font-bold">{client.name}</Text>
+                {client.phone && (
+                  <View className="flex-row items-center mt-2">
+                    <IconSymbol name="phone.fill" size={16} color={colors.muted} />
+                    <Text className="text-muted ml-2">{client.phone}</Text>
+                  </View>
+                )}
+                {client.email && (
+                  <View className="flex-row items-center mt-1">
+                    <IconSymbol name="envelope.fill" size={16} color={colors.muted} />
+                    <Text className="text-muted ml-2">{client.email}</Text>
+                  </View>
+                )}
+                <Text className="text-muted text-sm mt-2">
+                  Cliente desde {formatDate(client.createdAt)}
+                </Text>
+              </View>
+
+              {/* Statistics */}
+              <View className="px-4 py-4">
+                <Text className="text-lg font-semibold text-foreground mb-3">Resumo</Text>
+                <View className="flex-row flex-wrap gap-3">
+                  <View className="flex-1 min-w-[45%] bg-primary/10 rounded-2xl p-4 border border-primary/30">
+                    <Text className="text-muted text-sm">Total Gasto</Text>
+                    <Text className="text-primary text-xl font-bold">
+                      {formatCurrency(stats.totalSpent)}
+                    </Text>
+                  </View>
+                  <View className="flex-1 min-w-[45%] bg-success/10 rounded-2xl p-4 border border-success/30">
+                    <Text className="text-muted text-sm">Visitas</Text>
+                    <Text className="text-success text-xl font-bold">{stats.totalVisits}</Text>
+                  </View>
+                  <View className="flex-1 min-w-[45%] bg-surface rounded-2xl p-4 border border-border">
+                    <Text className="text-muted text-sm">Ticket Médio</Text>
+                    <Text className="text-foreground text-xl font-bold">
+                      {formatCurrency(stats.averageTicket)}
+                    </Text>
+                  </View>
+                  <View className="flex-1 min-w-[45%] bg-surface rounded-2xl p-4 border border-border">
+                    <Text className="text-muted text-sm">Agendados</Text>
+                    <Text className="text-foreground text-xl font-bold">{stats.upcoming}</Text>
+                  </View>
+                </View>
+              </View>
+
+              {/* Preferences */}
+              {(stats.preferredBarber || stats.favoriteServices.length > 0) && (
+                <View className="px-4 pb-4">
+                  <Text className="text-lg font-semibold text-foreground mb-3">Preferências</Text>
+                  <View className="bg-surface rounded-2xl p-4 border border-border">
+                    {stats.preferredBarber && (
+                      <View className="flex-row items-center justify-between py-2 border-b border-border">
+                        <Text className="text-muted">Barbeiro Preferido</Text>
+                        <Text className="text-foreground font-medium">
+                          {stats.preferredBarber.name}
+                        </Text>
+                      </View>
+                    )}
+                    {stats.favoriteServices.length > 0 && (
+                      <View className="py-2">
+                        <Text className="text-muted mb-2">Serviços Favoritos</Text>
+                        {stats.favoriteServices.map((item, index) => (
+                          <View
+                            key={item.service!.id}
+                            className="flex-row items-center justify-between py-1"
+                          >
+                            <Text className="text-foreground">{item.service!.name}</Text>
+                            <Text className="text-muted text-sm">{item.count}x</Text>
+                          </View>
+                        ))}
+                      </View>
+                    )}
+                  </View>
+                </View>
+              )}
+
+              {/* Notes */}
+              {client.notes && (
+                <View className="px-4 pb-4">
+                  <Text className="text-lg font-semibold text-foreground mb-3">Observações</Text>
+                  <View className="bg-surface rounded-2xl p-4 border border-border">
+                    <Text className="text-foreground">{client.notes}</Text>
+                  </View>
+                </View>
+              )}
+
+              {/* Appointment History */}
+              <View className="px-4 pb-8">
+                <Text className="text-lg font-semibold text-foreground mb-3">
+                  Histórico de Agendamentos ({clientAppointments.length})
+                </Text>
+                {clientAppointments.length === 0 ? (
+                  <View className="bg-surface rounded-2xl p-6 border border-border items-center">
+                    <IconSymbol name="calendar" size={32} color={colors.muted} />
+                    <Text className="text-muted mt-2">Nenhum agendamento encontrado</Text>
+                  </View>
+                ) : (
+                  <View className="gap-3">
+                    {clientAppointments.map((appointment) => {
+                      const statusInfo = STATUS_COLORS[appointment.status];
+                      return (
+                        <TouchableOpacity
+                          key={appointment.id}
+                          className="bg-surface rounded-2xl p-4 border border-border active:opacity-80"
+                          onPress={() => router.push(`/agenda/${appointment.id}` as any)}
+                        >
+                          <View className="flex-row items-start justify-between mb-2">
+                            <View className="flex-1">
+                              <Text className="text-foreground font-semibold">
+                                {formatDate(appointment.date)} às {appointment.time}
+                              </Text>
+                              <Text className="text-muted text-sm mt-1">
+                                {getBarberName(appointment.barberId)}
+                              </Text>
+                            </View>
+                            <View
+                              className="px-2 py-1 rounded-full"
+                              style={{ backgroundColor: statusInfo.bg }}
+                            >
+                              <Text style={{ color: statusInfo.text, fontSize: 12 }}>
+                                {statusInfo.label}
+                              </Text>
+                            </View>
+                          </View>
+                          <Text className="text-muted text-sm" numberOfLines={1}>
+                            {getServiceNames(appointment.serviceIds)}
+                          </Text>
+                          <View className="flex-row items-center justify-between mt-2 pt-2 border-t border-border">
+                            <Text className="text-muted text-sm">Total</Text>
+                            <Text className="text-primary font-bold">
+                              {formatCurrency(appointment.totalPrice)}
+                            </Text>
+                          </View>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                )}
+              </View>
+
+              {/* Quick Actions */}
+              <View className="px-4 pb-8">
+                <TouchableOpacity
+                  className="bg-primary rounded-xl py-4 items-center active:opacity-80"
+                  onPress={() => router.push('/agenda/novo' as any)}
+                >
+                  <Text className="text-background font-semibold text-lg">Novo Agendamento</Text>
+                </TouchableOpacity>
+              </View>
+            </>
+          )}
+        </ScrollView>
+      </ScreenContainer>
+    </>
+  );
+}

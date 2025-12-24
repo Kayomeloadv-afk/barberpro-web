@@ -65,3 +65,10 @@
 - [x] Adicionar configurações de lembretes nas settings
 - [x] Agendar notificações ao criar/atualizar agendamentos
 - [x] Cancelar notificações ao cancelar agendamentos
+
+## Perfil do Cliente
+- [x] Criar tela de perfil do cliente
+- [x] Exibir histórico completo de agendamentos
+- [x] Mostrar serviços realizados
+- [x] Adicionar estatísticas do cliente (total gasto, visitas, etc.)
+- [x] Permitir edição dos dados do cliente
