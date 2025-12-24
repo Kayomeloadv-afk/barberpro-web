@@ -6,7 +6,7 @@ import { ScreenContainer } from "@/components/screen-container";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { useColors } from "@/hooks/use-colors";
 import { useData, formatCurrency, formatDate, generateId } from "@/lib/data-context";
-import { AppointmentStatus, PointsTransaction, RewardRedemption } from "@/types";
+import { AppointmentStatus, PointsTransaction, RewardRedemption, Referral } from "@/types";
 import {
   getClientTier,
   getTotalPointsEarned,
@@ -16,6 +16,16 @@ import {
   canRedeemReward,
   getRedemptionExpirationDate,
 } from "@/lib/loyalty";
+import {
+  generateReferralCode,
+  formatReferralCode,
+  generateShareMessage,
+  getReferralStats,
+  findClientByReferralCode,
+  canUseReferralCode,
+} from "@/lib/referral";
+import { Share, Platform } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
 
 const STATUS_COLORS: Record<AppointmentStatus, { bg: string; text: string; label: string }> = {
   scheduled: { bg: '#FEF3C7', text: '#92400E', label: 'Agendado' },
@@ -381,6 +391,16 @@ export default function ClientePerfilScreen() {
                 />)
               }
 
+              {/* Referral Section */}
+              {state.settings.referralEnabled && (
+                <ReferralSection
+                  client={client}
+                  state={state}
+                  dispatch={dispatch}
+                  colors={colors}
+                />)
+              }
+
               {/* Appointment History */}
               <View className="px-4 pb-8">
                 <Text className="text-lg font-semibold text-foreground mb-3">
@@ -696,6 +716,267 @@ function LoyaltySection({
                 >
                   {transaction.points > 0 ? '+' : ''}{transaction.points}
                 </Text>
+              </View>
+            ))}
+          </View>
+        </View>
+      )}
+    </View>
+  );
+}
+
+// Referral Section Component
+function ReferralSection({
+  client,
+  state,
+  dispatch,
+  colors,
+}: {
+  client: any;
+  state: any;
+  dispatch: any;
+  colors: any;
+}) {
+  const [referralCodeInput, setReferralCodeInput] = useState('');
+
+  // Generate referral code if client doesn't have one
+  const handleGenerateCode = () => {
+    const code = generateReferralCode(client.name);
+    dispatch({
+      type: 'UPDATE_CLIENT',
+      payload: { ...client, referralCode: code },
+    });
+    Alert.alert('Sucesso!', `Código de indicação gerado: ${formatReferralCode(code)}`);
+  };
+
+  // Copy referral code
+  const handleCopyCode = async () => {
+    if (!client.referralCode) return;
+    try {
+      await Clipboard.setStringAsync(client.referralCode);
+      Alert.alert('Copiado!', 'Código copiado para a área de transferência.');
+    } catch (error) {
+      Alert.alert('Erro', 'Não foi possível copiar o código.');
+    }
+  };
+
+  // Share referral code
+  const handleShare = async () => {
+    if (!client.referralCode) return;
+    const message = generateShareMessage(
+      state.settings.barbershopName,
+      client.referralCode,
+      state.settings.referredBonusPoints || 50
+    );
+
+    try {
+      if (Platform.OS === 'web') {
+        await Clipboard.setStringAsync(message);
+        Alert.alert('Copiado!', 'Mensagem de indicação copiada para a área de transferência.');
+      } else {
+        await Share.share({ message });
+      }
+    } catch (error) {
+      console.error('Error sharing:', error);
+    }
+  };
+
+  // Apply referral code
+  const handleApplyReferralCode = () => {
+    if (!referralCodeInput.trim()) {
+      Alert.alert('Erro', 'Digite um código de indicação.');
+      return;
+    }
+
+    const referrer = findClientByReferralCode(state.clients, referralCodeInput.trim());
+    const { canUse, message } = canUseReferralCode(client, referrer);
+
+    if (!canUse) {
+      Alert.alert('Erro', message);
+      return;
+    }
+
+    // Update client with referrer
+    dispatch({
+      type: 'UPDATE_CLIENT',
+      payload: { ...client, referredBy: referrer!.id },
+    });
+
+    // Create referral record
+    const referral: Referral = {
+      id: generateId(),
+      referrerId: referrer!.id,
+      referredId: client.id,
+      status: 'pending',
+      referrerBonusAwarded: false,
+      referredBonusAwarded: false,
+      createdAt: new Date().toISOString(),
+    };
+    dispatch({ type: 'ADD_REFERRAL', payload: referral });
+
+    setReferralCodeInput('');
+    Alert.alert(
+      'Sucesso!',
+      `Você foi indicado por ${referrer!.name}! Complete seu primeiro atendimento para ganhar ${state.settings.referredBonusPoints || 50} pontos de bônus.`
+    );
+  };
+
+  // Get referral stats
+  const stats = getReferralStats(state.referrals, state.pointsTransactions, client.id);
+
+  // Get who referred this client
+  const referrer = client.referredBy
+    ? state.clients.find((c: any) => c.id === client.referredBy)
+    : null;
+
+  // Get clients this client referred
+  const referredClients = state.referrals
+    .filter((r: Referral) => r.referrerId === client.id)
+    .map((r: Referral) => ({
+      ...r,
+      referred: state.clients.find((c: any) => c.id === r.referredId),
+    }));
+
+  return (
+    <View className="px-4 pb-4">
+      <Text className="text-lg font-semibold text-foreground mb-3">Indicações</Text>
+
+      {/* Referral Code Card */}
+      <View className="bg-surface rounded-2xl p-4 border border-border mb-4">
+        {client.referralCode ? (
+          <>
+            <Text className="text-muted text-sm mb-2">Código de Indicação</Text>
+            <View className="flex-row items-center bg-background rounded-xl p-3 border border-border mb-3">
+              <Text className="flex-1 text-foreground font-mono text-xl font-bold text-center">
+                {formatReferralCode(client.referralCode)}
+              </Text>
+            </View>
+            <View className="flex-row gap-3">
+              <TouchableOpacity
+                className="flex-1 bg-muted/20 rounded-xl py-3 flex-row items-center justify-center"
+                onPress={handleCopyCode}
+              >
+                <IconSymbol name="doc.on.doc" size={18} color={colors.foreground} />
+                <Text className="text-foreground font-medium ml-2">Copiar</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                className="flex-1 bg-primary rounded-xl py-3 flex-row items-center justify-center"
+                onPress={handleShare}
+              >
+                <IconSymbol name="square.and.arrow.up" size={18} color={colors.background} />
+                <Text className="text-background font-medium ml-2">Compartilhar</Text>
+              </TouchableOpacity>
+            </View>
+          </>
+        ) : (
+          <TouchableOpacity
+            className="bg-primary rounded-xl py-4 items-center"
+            onPress={handleGenerateCode}
+          >
+            <Text className="text-background font-semibold">Gerar Código de Indicação</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+
+      {/* Stats */}
+      {client.referralCode && (
+        <View className="flex-row gap-3 mb-4">
+          <View className="flex-1 bg-success/10 rounded-xl p-3 border border-success/30 items-center">
+            <Text className="text-success text-2xl font-bold">{stats.successfulReferrals}</Text>
+            <Text className="text-muted text-xs">Concluídas</Text>
+          </View>
+          <View className="flex-1 bg-warning/10 rounded-xl p-3 border border-warning/30 items-center">
+            <Text className="text-warning text-2xl font-bold">{stats.pendingReferrals}</Text>
+            <Text className="text-muted text-xs">Pendentes</Text>
+          </View>
+          <View className="flex-1 bg-primary/10 rounded-xl p-3 border border-primary/30 items-center">
+            <Text className="text-primary text-2xl font-bold">{stats.totalPointsEarned}</Text>
+            <Text className="text-muted text-xs">Pontos</Text>
+          </View>
+        </View>
+      )}
+
+      {/* Apply Referral Code (if not already referred) */}
+      {!client.referredBy && (
+        <View className="bg-surface rounded-2xl p-4 border border-border mb-4">
+          <Text className="text-foreground font-medium mb-2">Foi indicado por alguém?</Text>
+          <Text className="text-muted text-sm mb-3">
+            Insira o código de indicação para ganhar{' '}
+            <Text className="text-primary font-bold">
+              {state.settings.referredBonusPoints || 50} pontos
+            </Text>{' '}
+            de bônus no seu primeiro atendimento!
+          </Text>
+          <View className="flex-row gap-2">
+            <TextInput
+              className="flex-1 bg-background rounded-xl px-4 py-3 text-foreground border border-border font-mono"
+              placeholder="XXXX-XXXX"
+              placeholderTextColor={colors.muted}
+              value={referralCodeInput}
+              onChangeText={(text) => setReferralCodeInput(text.toUpperCase())}
+              autoCapitalize="characters"
+              maxLength={9}
+            />
+            <TouchableOpacity
+              className="bg-primary rounded-xl px-4 items-center justify-center"
+              onPress={handleApplyReferralCode}
+            >
+              <Text className="text-background font-semibold">Aplicar</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
+
+      {/* Referred By */}
+      {referrer && (
+        <View className="bg-success/10 rounded-2xl p-4 border border-success/30 mb-4">
+          <View className="flex-row items-center">
+            <IconSymbol name="checkmark.circle.fill" size={20} color="#22C55E" />
+            <Text className="text-foreground font-medium ml-2">
+              Indicado por {referrer.name}
+            </Text>
+          </View>
+        </View>
+      )}
+
+      {/* Referred Clients List */}
+      {referredClients.length > 0 && (
+        <View>
+          <Text className="text-foreground font-medium mb-2">
+            Pessoas Indicadas ({referredClients.length})
+          </Text>
+          <View className="bg-surface rounded-xl border border-border overflow-hidden">
+            {referredClients.map((item: any, index: number) => (
+              <View
+                key={item.id}
+                className={`flex-row items-center justify-between p-3 ${
+                  index < referredClients.length - 1 ? 'border-b border-border' : ''
+                }`}
+              >
+                <View className="flex-1">
+                  <Text className="text-foreground font-medium">
+                    {item.referred?.name || 'Cliente'}
+                  </Text>
+                  <Text className="text-muted text-xs">
+                    {new Date(item.createdAt).toLocaleDateString('pt-BR')}
+                  </Text>
+                </View>
+                <View
+                  className="px-2 py-1 rounded-full"
+                  style={{
+                    backgroundColor:
+                      item.status === 'completed' ? '#D1FAE5' : '#FEF3C7',
+                  }}
+                >
+                  <Text
+                    style={{
+                      color: item.status === 'completed' ? '#065F46' : '#92400E',
+                      fontSize: 12,
+                    }}
+                  >
+                    {item.status === 'completed' ? 'Concluída' : 'Pendente'}
+                  </Text>
+                </View>
               </View>
             ))}
           </View>

@@ -26,6 +26,8 @@ export interface Client {
   email?: string;
   notes?: string;
   loyaltyPoints?: number; // pontos de fidelidade acumulados
+  referralCode?: string; // código único de indicação
+  referredBy?: string; // ID do cliente que indicou
   createdAt: string;
 }
 
@@ -116,6 +118,9 @@ export interface ShopSettings {
   currency: string; // BRL, USD, EUR
   loyaltyEnabled?: boolean; // programa de fidelidade ativo
   pointsPerReal?: number; // pontos ganhos por R$1 gasto (padrão: 1)
+  referralEnabled?: boolean; // programa de indicação ativo
+  referralBonusPoints?: number; // pontos de bônus por indicação bem-sucedida (padrão: 100)
+  referredBonusPoints?: number; // pontos de bônus para o indicado (padrão: 50)
 }
 
 // Nível de Fidelidade
@@ -146,7 +151,7 @@ export interface LoyaltyReward {
 }
 
 // Tipo de Transação de Pontos
-export type PointsTransactionType = 'earned' | 'redeemed' | 'expired' | 'bonus' | 'adjusted';
+export type PointsTransactionType = 'earned' | 'redeemed' | 'expired' | 'bonus' | 'adjusted' | 'referral';
 
 // Transação de Pontos
 export interface PointsTransaction {
@@ -157,6 +162,7 @@ export interface PointsTransaction {
   description: string;
   appointmentId?: string;
   rewardId?: string;
+  referralId?: string; // ID da indicação relacionada
   createdAt: string;
 }
 
@@ -169,6 +175,21 @@ export interface RewardRedemption {
   status: 'pending' | 'used' | 'expired';
   usedAt?: string;
   expiresAt: string;
+  createdAt: string;
+}
+
+// Status de Indicação
+export type ReferralStatus = 'pending' | 'completed' | 'expired';
+
+// Indicação
+export interface Referral {
+  id: string;
+  referrerId: string; // cliente que indicou
+  referredId: string; // cliente indicado
+  status: ReferralStatus;
+  referrerBonusAwarded: boolean; // bônus do indicador já foi dado
+  referredBonusAwarded: boolean; // bônus do indicado já foi dado
+  completedAt?: string; // quando o indicado fez o primeiro atendimento
   createdAt: string;
 }
 
@@ -185,5 +206,6 @@ export interface AppState {
   loyaltyRewards: LoyaltyReward[];
   pointsTransactions: PointsTransaction[];
   rewardRedemptions: RewardRedemption[];
+  referrals: Referral[];
   settings: ShopSettings;
 }

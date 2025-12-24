@@ -83,3 +83,13 @@
 - [x] Integrar pontos ao perfil do cliente
 - [x] Acumular pontos automaticamente ao concluir agendamentos
 - [x] Permitir resgate de recompensas
+
+## Sistema de Indicação de Amigos
+- [x] Criar tipos para indicações (Referral)
+- [x] Adicionar código de indicação ao cliente
+- [x] Implementar geração de códigos únicos
+- [x] Criar tela de indicação com código e compartilhamento
+- [x] Rastrear indicações (quem indicou quem)
+- [x] Bonificar indicador quando indicado completar primeiro atendimento
+- [x] Exibir histórico de indicações no perfil
+- [x] Configurar pontos de bônus por indicação

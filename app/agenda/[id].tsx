@@ -6,13 +6,14 @@ import { ScreenContainer } from "@/components/screen-container";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { useColors } from "@/hooks/use-colors";
 import { useData, formatCurrency, generateId } from "@/lib/data-context";
-import { AppointmentStatus, FinancialRecord, PointsTransaction } from "@/types";
+import { AppointmentStatus, FinancialRecord, PointsTransaction, Referral } from "@/types";
 import { cancelAppointmentNotifications } from "@/lib/notifications";
 import {
   getClientTier,
   getTotalPointsEarned,
   calculatePointsToEarn,
 } from "@/lib/loyalty";
+import { hasCompletedFirstAppointment } from "@/lib/referral";
 
 const STATUS_COLORS: Record<AppointmentStatus, { bg: string; text: string; label: string }> = {
   scheduled: { bg: '#FEF3C7', text: '#92400E', label: 'Agendado' },
@@ -98,9 +99,73 @@ export default function AgendamentoDetailScreen() {
             dispatch({ type: 'ADD_POINTS_TRANSACTION', payload: pointsTransaction });
           }
         }
+
+        // Process referral bonus if this is the first completed appointment
+        if (state.settings.referralEnabled && client) {
+          // Check if this is the client's first completed appointment
+          const completedAppointments = state.appointments.filter(
+            (a) => a.clientId === client.id && a.status === 'completed'
+          );
+          
+          // If this is the first (only the current one being completed), process referral
+          if (completedAppointments.length === 0) {
+            // Find pending referral where this client is the referred
+            const pendingReferral = state.referrals.find(
+              (r: Referral) => r.referredId === client.id && r.status === 'pending'
+            );
+
+            if (pendingReferral) {
+              const referrerBonusPoints = state.settings.referralBonusPoints || 100;
+              const referredBonusPoints = state.settings.referredBonusPoints || 50;
+
+              // Award bonus to referrer
+              if (!pendingReferral.referrerBonusAwarded) {
+                const referrer = state.clients.find((c) => c.id === pendingReferral.referrerId);
+                if (referrer) {
+                  const referrerTransaction: PointsTransaction = {
+                    id: generateId(),
+                    clientId: referrer.id,
+                    type: 'referral',
+                    points: referrerBonusPoints,
+                    description: `Bônus de indicação - ${client.name}`,
+                    referralId: pendingReferral.id,
+                    createdAt: new Date().toISOString(),
+                  };
+                  dispatch({ type: 'ADD_POINTS_TRANSACTION', payload: referrerTransaction });
+                }
+              }
+
+              // Award bonus to referred (this client)
+              if (!pendingReferral.referredBonusAwarded) {
+                const referredTransaction: PointsTransaction = {
+                  id: generateId(),
+                  clientId: client.id,
+                  type: 'referral',
+                  points: referredBonusPoints,
+                  description: 'Bônus de boas-vindas por indicação',
+                  referralId: pendingReferral.id,
+                  createdAt: new Date().toISOString(),
+                };
+                dispatch({ type: 'ADD_POINTS_TRANSACTION', payload: referredTransaction });
+              }
+
+              // Update referral status to completed
+              dispatch({
+                type: 'UPDATE_REFERRAL',
+                payload: {
+                  ...pendingReferral,
+                  status: 'completed',
+                  referrerBonusAwarded: true,
+                  referredBonusAwarded: true,
+                  completedAt: new Date().toISOString(),
+                },
+              });
+            }
+          }
+        }
       }
     },
-    [appointment, barber, client, dispatch, state.settings.loyaltyEnabled, state.settings.pointsPerReal, state.pointsTransactions, services]
+    [appointment, barber, client, dispatch, state.settings.loyaltyEnabled, state.settings.pointsPerReal, state.pointsTransactions, services, state.settings.referralEnabled, state.referrals, state.clients, state.appointments, state.settings.referralBonusPoints, state.settings.referredBonusPoints]
   );
 
   const handleConfirm = () => {

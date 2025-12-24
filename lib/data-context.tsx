@@ -14,6 +14,7 @@ import {
   LoyaltyReward,
   PointsTransaction,
   RewardRedemption,
+  Referral,
 } from '@/types';
 
 const STORAGE_KEY = '@barberpro_data';
@@ -29,6 +30,9 @@ const initialSettings: ShopSettings = {
   currency: 'BRL',
   loyaltyEnabled: true,
   pointsPerReal: 1,
+  referralEnabled: true,
+  referralBonusPoints: 100,
+  referredBonusPoints: 50,
 };
 
 const initialState: AppState = {
@@ -43,6 +47,7 @@ const initialState: AppState = {
   loyaltyRewards: [],
   pointsTransactions: [],
   rewardRedemptions: [],
+  referrals: [],
   settings: initialSettings,
 };
 
@@ -77,6 +82,8 @@ type Action =
   | { type: 'ADD_POINTS_TRANSACTION'; payload: PointsTransaction }
   | { type: 'ADD_REWARD_REDEMPTION'; payload: RewardRedemption }
   | { type: 'UPDATE_REWARD_REDEMPTION'; payload: RewardRedemption }
+  | { type: 'ADD_REFERRAL'; payload: Referral }
+  | { type: 'UPDATE_REFERRAL'; payload: Referral }
   | { type: 'CLEAR_ALL_DATA' };
 
 function reducer(state: AppState, action: Action): AppState {
@@ -192,6 +199,18 @@ function reducer(state: AppState, action: Action): AppState {
       return {
         ...state,
         rewardRedemptions: state.rewardRedemptions.map((r) =>
+          r.id === action.payload.id ? action.payload : r
+        ),
+      };
+    case 'ADD_REFERRAL':
+      return {
+        ...state,
+        referrals: [...state.referrals, action.payload],
+      };
+    case 'UPDATE_REFERRAL':
+      return {
+        ...state,
+        referrals: state.referrals.map((r) =>
           r.id === action.payload.id ? action.payload : r
         ),
       };

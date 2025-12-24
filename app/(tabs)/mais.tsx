@@ -85,6 +85,12 @@ export default function MaisScreen() {
               subtitle="Pontos e recompensas"
               onPress={() => router.push('/mais/fidelidade' as any)}
             />
+            <MenuItem
+              icon="person.2.fill"
+              title="Indicações"
+              subtitle="Indique amigos e ganhe pontos"
+              onPress={() => router.push('/mais/indicacoes' as any)}
+            />
           </View>
         </View>
 

@@ -47,6 +47,11 @@ const MAPPING = {
   "circle": "radio-button-unchecked",
   "arrow.up.circle.fill": "arrow-circle-up",
   "trophy.fill": "emoji-events",
+  "doc.on.doc": "content-copy",
+  "square.and.arrow.up": "share",
+  "person.fill.questionmark": "help-outline",
+  "link": "link",
+  "qrcode": "qr-code",
 } as IconMapping;
 
 /**
