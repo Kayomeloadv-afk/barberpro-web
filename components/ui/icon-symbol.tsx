@@ -41,6 +41,12 @@ const MAPPING = {
   "checkmark": "check",
   "speaker.wave.2.fill": "volume-up",
   "exclamationmark.triangle.fill": "warning",
+  "gift.fill": "card-giftcard",
+  "star.fill": "star",
+  "crown.fill": "workspace-premium",
+  "circle": "radio-button-unchecked",
+  "arrow.up.circle.fill": "arrow-circle-up",
+  "trophy.fill": "emoji-events",
 } as IconMapping;
 
 /**

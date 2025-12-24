@@ -11,6 +11,9 @@ import {
   ProfitDistribution,
   ShopSettings,
   AppState,
+  LoyaltyReward,
+  PointsTransaction,
+  RewardRedemption,
 } from '@/types';
 
 const STORAGE_KEY = '@barberpro_data';
@@ -24,6 +27,8 @@ const initialSettings: ShopSettings = {
   workDays: [1, 2, 3, 4, 5, 6], // Segunda a Sábado
   slotDuration: 30,
   currency: 'BRL',
+  loyaltyEnabled: true,
+  pointsPerReal: 1,
 };
 
 const initialState: AppState = {
@@ -35,6 +40,9 @@ const initialState: AppState = {
   commissions: [],
   partners: [],
   profitDistributions: [],
+  loyaltyRewards: [],
+  pointsTransactions: [],
+  rewardRedemptions: [],
   settings: initialSettings,
 };
 
@@ -63,6 +71,12 @@ type Action =
   | { type: 'ADD_PROFIT_DISTRIBUTION'; payload: ProfitDistribution }
   | { type: 'UPDATE_PROFIT_DISTRIBUTION'; payload: ProfitDistribution }
   | { type: 'UPDATE_SETTINGS'; payload: ShopSettings }
+  | { type: 'ADD_LOYALTY_REWARD'; payload: LoyaltyReward }
+  | { type: 'UPDATE_LOYALTY_REWARD'; payload: LoyaltyReward }
+  | { type: 'DELETE_LOYALTY_REWARD'; payload: string }
+  | { type: 'ADD_POINTS_TRANSACTION'; payload: PointsTransaction }
+  | { type: 'ADD_REWARD_REDEMPTION'; payload: RewardRedemption }
+  | { type: 'UPDATE_REWARD_REDEMPTION'; payload: RewardRedemption }
   | { type: 'CLEAR_ALL_DATA' };
 
 function reducer(state: AppState, action: Action): AppState {
@@ -150,6 +164,37 @@ function reducer(state: AppState, action: Action): AppState {
       };
     case 'UPDATE_SETTINGS':
       return { ...state, settings: { ...state.settings, ...action.payload } };
+    case 'ADD_LOYALTY_REWARD':
+      return { ...state, loyaltyRewards: [...state.loyaltyRewards, action.payload] };
+    case 'UPDATE_LOYALTY_REWARD':
+      return {
+        ...state,
+        loyaltyRewards: state.loyaltyRewards.map((r) =>
+          r.id === action.payload.id ? action.payload : r
+        ),
+      };
+    case 'DELETE_LOYALTY_REWARD':
+      return {
+        ...state,
+        loyaltyRewards: state.loyaltyRewards.filter((r) => r.id !== action.payload),
+      };
+    case 'ADD_POINTS_TRANSACTION':
+      return {
+        ...state,
+        pointsTransactions: [...state.pointsTransactions, action.payload],
+      };
+    case 'ADD_REWARD_REDEMPTION':
+      return {
+        ...state,
+        rewardRedemptions: [...state.rewardRedemptions, action.payload],
+      };
+    case 'UPDATE_REWARD_REDEMPTION':
+      return {
+        ...state,
+        rewardRedemptions: state.rewardRedemptions.map((r) =>
+          r.id === action.payload.id ? action.payload : r
+        ),
+      };
     case 'CLEAR_ALL_DATA':
       return initialState;
     default:

@@ -72,3 +72,14 @@
 - [x] Mostrar serviços realizados
 - [x] Adicionar estatísticas do cliente (total gasto, visitas, etc.)
 - [x] Permitir edição dos dados do cliente
+
+## Sistema de Fidelidade
+- [x] Criar tipos para pontos, níveis e recompensas
+- [x] Implementar lógica de acúmulo de pontos (R$1 = X pontos)
+- [x] Criar sistema de níveis de fidelidade (Bronze, Prata, Ouro, Diamante)
+- [x] Criar tela de programa de fidelidade
+- [x] Implementar cadastro de recompensas resgatáveis
+- [x] Criar histórico de transações de pontos
+- [x] Integrar pontos ao perfil do cliente
+- [x] Acumular pontos automaticamente ao concluir agendamentos
+- [x] Permitir resgate de recompensas

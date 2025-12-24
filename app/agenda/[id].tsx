@@ -6,8 +6,13 @@ import { ScreenContainer } from "@/components/screen-container";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { useColors } from "@/hooks/use-colors";
 import { useData, formatCurrency, generateId } from "@/lib/data-context";
-import { AppointmentStatus, FinancialRecord } from "@/types";
+import { AppointmentStatus, FinancialRecord, PointsTransaction } from "@/types";
 import { cancelAppointmentNotifications } from "@/lib/notifications";
+import {
+  getClientTier,
+  getTotalPointsEarned,
+  calculatePointsToEarn,
+} from "@/lib/loyalty";
 
 const STATUS_COLORS: Record<AppointmentStatus, { bg: string; text: string; label: string }> = {
   scheduled: { bg: '#FEF3C7', text: '#92400E', label: 'Agendado' },
@@ -67,9 +72,35 @@ export default function AgendamentoDetailScreen() {
         };
 
         dispatch({ type: 'ADD_FINANCIAL_RECORD', payload: financialRecord });
+
+        // Award loyalty points if enabled
+        if (state.settings.loyaltyEnabled && client) {
+          const totalEarned = getTotalPointsEarned(state.pointsTransactions, client.id);
+          const tier = getClientTier(totalEarned);
+          const pointsPerReal = state.settings.pointsPerReal || 1;
+          const pointsToAdd = calculatePointsToEarn(
+            appointment.totalPrice,
+            pointsPerReal,
+            tier.pointsMultiplier
+          );
+
+          if (pointsToAdd > 0) {
+            const serviceNames = services.map((s) => s?.name).filter(Boolean).join(', ');
+            const pointsTransaction: PointsTransaction = {
+              id: generateId(),
+              clientId: client.id,
+              type: 'earned',
+              points: pointsToAdd,
+              description: `Pontos ganhos - ${serviceNames || 'Atendimento'}`,
+              appointmentId: appointment.id,
+              createdAt: new Date().toISOString(),
+            };
+            dispatch({ type: 'ADD_POINTS_TRANSACTION', payload: pointsTransaction });
+          }
+        }
       }
     },
-    [appointment, barber, client, dispatch]
+    [appointment, barber, client, dispatch, state.settings.loyaltyEnabled, state.settings.pointsPerReal, state.pointsTransactions, services]
   );
 
   const handleConfirm = () => {

@@ -5,8 +5,17 @@ import { useLocalSearchParams, useRouter, Stack } from "expo-router";
 import { ScreenContainer } from "@/components/screen-container";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { useColors } from "@/hooks/use-colors";
-import { useData, formatCurrency, formatDate } from "@/lib/data-context";
-import { AppointmentStatus } from "@/types";
+import { useData, formatCurrency, formatDate, generateId } from "@/lib/data-context";
+import { AppointmentStatus, PointsTransaction, RewardRedemption } from "@/types";
+import {
+  getClientTier,
+  getTotalPointsEarned,
+  getPointsBalance,
+  getPointsToNextTier,
+  formatPoints,
+  canRedeemReward,
+  getRedemptionExpirationDate,
+} from "@/lib/loyalty";
 
 const STATUS_COLORS: Record<AppointmentStatus, { bg: string; text: string; label: string }> = {
   scheduled: { bg: '#FEF3C7', text: '#92400E', label: 'Agendado' },
@@ -362,6 +371,16 @@ export default function ClientePerfilScreen() {
                 </View>
               )}
 
+              {/* Loyalty Section */}
+              {state.settings.loyaltyEnabled && (
+                <LoyaltySection
+                  clientId={client.id}
+                  state={state}
+                  dispatch={dispatch}
+                  colors={colors}
+                />)
+              }
+
               {/* Appointment History */}
               <View className="px-4 pb-8">
                 <Text className="text-lg font-semibold text-foreground mb-3">
@@ -430,5 +449,258 @@ export default function ClientePerfilScreen() {
         </ScrollView>
       </ScreenContainer>
     </>
+  );
+}
+
+// Loyalty Section Component
+function LoyaltySection({
+  clientId,
+  state,
+  dispatch,
+  colors,
+}: {
+  clientId: string;
+  state: any;
+  dispatch: any;
+  colors: any;
+}) {
+  const totalEarned = getTotalPointsEarned(state.pointsTransactions, clientId);
+  const balance = getPointsBalance(state.pointsTransactions, clientId);
+  const tier = getClientTier(totalEarned);
+  const nextTierInfo = getPointsToNextTier(totalEarned);
+
+  // Get client's points transactions
+  const clientTransactions = state.pointsTransactions
+    .filter((t: PointsTransaction) => t.clientId === clientId)
+    .sort((a: PointsTransaction, b: PointsTransaction) =>
+      new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    )
+    .slice(0, 5);
+
+  // Get active redemptions
+  const activeRedemptions = state.rewardRedemptions.filter(
+    (r: RewardRedemption) => r.clientId === clientId && r.status === 'pending'
+  );
+
+  const handleRedeemReward = (rewardId: string) => {
+    const reward = state.loyaltyRewards.find((r: any) => r.id === rewardId);
+    if (!reward) return;
+
+    const { canRedeem, message } = canRedeemReward(balance, reward.pointsCost);
+    if (!canRedeem) {
+      Alert.alert('Pontos Insuficientes', message);
+      return;
+    }
+
+    Alert.alert(
+      'Resgatar Recompensa',
+      `Deseja resgatar "${reward.name}" por ${reward.pointsCost} pontos?`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Resgatar',
+          onPress: () => {
+            // Create points transaction
+            const transaction: PointsTransaction = {
+              id: generateId(),
+              clientId,
+              type: 'redeemed',
+              points: -reward.pointsCost,
+              description: `Resgate - ${reward.name}`,
+              rewardId: reward.id,
+              createdAt: new Date().toISOString(),
+            };
+            dispatch({ type: 'ADD_POINTS_TRANSACTION', payload: transaction });
+
+            // Create redemption record
+            const redemption: RewardRedemption = {
+              id: generateId(),
+              clientId,
+              rewardId: reward.id,
+              pointsUsed: reward.pointsCost,
+              status: 'pending',
+              expiresAt: getRedemptionExpirationDate(30),
+              createdAt: new Date().toISOString(),
+            };
+            dispatch({ type: 'ADD_REWARD_REDEMPTION', payload: redemption });
+
+            Alert.alert('Sucesso!', `Recompensa "${reward.name}" resgatada! Válida por 30 dias.`);
+          },
+        },
+      ]
+    );
+  };
+
+  const handleUseRedemption = (redemption: RewardRedemption) => {
+    const reward = state.loyaltyRewards.find((r: any) => r.id === redemption.rewardId);
+    Alert.alert(
+      'Usar Recompensa',
+      `Confirmar uso da recompensa "${reward?.name || 'Recompensa'}"?`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Confirmar Uso',
+          onPress: () => {
+            dispatch({
+              type: 'UPDATE_REWARD_REDEMPTION',
+              payload: {
+                ...redemption,
+                status: 'used',
+                usedAt: new Date().toISOString(),
+              },
+            });
+            Alert.alert('Sucesso!', 'Recompensa utilizada!');
+          },
+        },
+      ]
+    );
+  };
+
+  return (
+    <View className="px-4 pb-4">
+      <Text className="text-lg font-semibold text-foreground mb-3">Fidelidade</Text>
+
+      {/* Tier Card */}
+      <View
+        className="rounded-2xl p-4 mb-4 border"
+        style={{ backgroundColor: tier.color + '15', borderColor: tier.color + '40' }}
+      >
+        <View className="flex-row items-center justify-between mb-3">
+          <View className="flex-row items-center">
+            <View
+              className="w-12 h-12 rounded-full items-center justify-center mr-3"
+              style={{ backgroundColor: tier.color + '30' }}
+            >
+              <IconSymbol name="star.fill" size={24} color={tier.color} />
+            </View>
+            <View>
+              <Text className="text-foreground font-bold text-lg">{tier.name}</Text>
+              <Text className="text-muted text-sm">Nível atual</Text>
+            </View>
+          </View>
+          <View className="items-end">
+            <Text className="text-foreground text-2xl font-bold">{formatPoints(balance)}</Text>
+            <Text className="text-muted text-sm">pontos</Text>
+          </View>
+        </View>
+
+        {/* Progress to next tier */}
+        {nextTierInfo.nextTier && (
+          <View>
+            <View className="flex-row justify-between mb-1">
+              <Text className="text-muted text-xs">
+                Próximo: {nextTierInfo.nextTier.name}
+              </Text>
+              <Text className="text-muted text-xs">
+                Faltam {formatPoints(nextTierInfo.pointsNeeded)} pts
+              </Text>
+            </View>
+            <View className="h-2 bg-background rounded-full overflow-hidden">
+              <View
+                className="h-full rounded-full"
+                style={{
+                  width: `${nextTierInfo.progress}%`,
+                  backgroundColor: tier.color,
+                }}
+              />
+            </View>
+          </View>
+        )}
+      </View>
+
+      {/* Active Redemptions */}
+      {activeRedemptions.length > 0 && (
+        <View className="mb-4">
+          <Text className="text-foreground font-medium mb-2">Recompensas Disponíveis</Text>
+          <View className="gap-2">
+            {activeRedemptions.map((redemption: RewardRedemption) => {
+              const reward = state.loyaltyRewards.find((r: any) => r.id === redemption.rewardId);
+              if (!reward) return null;
+              return (
+                <TouchableOpacity
+                  key={redemption.id}
+                  className="bg-success/10 rounded-xl p-3 border border-success/30 flex-row items-center justify-between"
+                  onPress={() => handleUseRedemption(redemption)}
+                >
+                  <View className="flex-1">
+                    <Text className="text-foreground font-medium">{reward.name}</Text>
+                    <Text className="text-muted text-xs">
+                      Válido até {new Date(redemption.expiresAt).toLocaleDateString('pt-BR')}
+                    </Text>
+                  </View>
+                  <View className="bg-success px-3 py-1 rounded-full">
+                    <Text className="text-background text-sm font-medium">Usar</Text>
+                  </View>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        </View>
+      )}
+
+      {/* Available Rewards */}
+      {state.loyaltyRewards.filter((r: any) => r.isActive).length > 0 && (
+        <View className="mb-4">
+          <Text className="text-foreground font-medium mb-2">Resgatar Pontos</Text>
+          <View className="gap-2">
+            {state.loyaltyRewards
+              .filter((r: any) => r.isActive)
+              .map((reward: any) => {
+                const { canRedeem } = canRedeemReward(balance, reward.pointsCost);
+                return (
+                  <TouchableOpacity
+                    key={reward.id}
+                    className={`bg-surface rounded-xl p-3 border border-border flex-row items-center justify-between ${
+                      !canRedeem ? 'opacity-50' : ''
+                    }`}
+                    onPress={() => handleRedeemReward(reward.id)}
+                    disabled={!canRedeem}
+                  >
+                    <View className="flex-1">
+                      <Text className="text-foreground font-medium">{reward.name}</Text>
+                      <Text className="text-muted text-xs">{reward.description}</Text>
+                    </View>
+                    <View className="flex-row items-center">
+                      <IconSymbol name="star.fill" size={14} color={colors.warning} />
+                      <Text className="text-warning font-bold ml-1">{reward.pointsCost}</Text>
+                    </View>
+                  </TouchableOpacity>
+                );
+              })}
+          </View>
+        </View>
+      )}
+
+      {/* Recent Transactions */}
+      {clientTransactions.length > 0 && (
+        <View>
+          <Text className="text-foreground font-medium mb-2">Histórico de Pontos</Text>
+          <View className="bg-surface rounded-xl border border-border overflow-hidden">
+            {clientTransactions.map((transaction: PointsTransaction, index: number) => (
+              <View
+                key={transaction.id}
+                className={`flex-row items-center justify-between p-3 ${
+                  index < clientTransactions.length - 1 ? 'border-b border-border' : ''
+                }`}
+              >
+                <View className="flex-1">
+                  <Text className="text-foreground text-sm">{transaction.description}</Text>
+                  <Text className="text-muted text-xs">
+                    {new Date(transaction.createdAt).toLocaleDateString('pt-BR')}
+                  </Text>
+                </View>
+                <Text
+                  className={`font-bold ${
+                    transaction.points > 0 ? 'text-success' : 'text-error'
+                  }`}
+                >
+                  {transaction.points > 0 ? '+' : ''}{transaction.points}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </View>
+      )}
+    </View>
   );
 }

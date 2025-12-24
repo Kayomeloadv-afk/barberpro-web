@@ -25,6 +25,7 @@ export interface Client {
   phone: string;
   email?: string;
   notes?: string;
+  loyaltyPoints?: number; // pontos de fidelidade acumulados
   createdAt: string;
 }
 
@@ -113,6 +114,62 @@ export interface ShopSettings {
   workDays: number[]; // 0-6 (domingo-sábado)
   slotDuration: number; // minutos
   currency: string; // BRL, USD, EUR
+  loyaltyEnabled?: boolean; // programa de fidelidade ativo
+  pointsPerReal?: number; // pontos ganhos por R$1 gasto (padrão: 1)
+}
+
+// Nível de Fidelidade
+export type LoyaltyTier = 'bronze' | 'silver' | 'gold' | 'diamond';
+
+// Configuração de Nível de Fidelidade
+export interface LoyaltyTierConfig {
+  tier: LoyaltyTier;
+  name: string;
+  minPoints: number;
+  color: string;
+  icon: string;
+  benefits: string[];
+  pointsMultiplier: number; // multiplicador de pontos (ex: 1.5x para ouro)
+}
+
+// Recompensa de Fidelidade
+export interface LoyaltyReward {
+  id: string;
+  name: string;
+  description: string;
+  pointsCost: number;
+  type: 'discount' | 'free_service' | 'gift';
+  discountValue?: number; // valor do desconto em R$ ou %
+  discountType?: 'fixed' | 'percentage';
+  serviceId?: string; // serviço gratuito
+  isActive: boolean;
+}
+
+// Tipo de Transação de Pontos
+export type PointsTransactionType = 'earned' | 'redeemed' | 'expired' | 'bonus' | 'adjusted';
+
+// Transação de Pontos
+export interface PointsTransaction {
+  id: string;
+  clientId: string;
+  type: PointsTransactionType;
+  points: number; // positivo para ganho, negativo para resgate
+  description: string;
+  appointmentId?: string;
+  rewardId?: string;
+  createdAt: string;
+}
+
+// Resgate de Recompensa
+export interface RewardRedemption {
+  id: string;
+  clientId: string;
+  rewardId: string;
+  pointsUsed: number;
+  status: 'pending' | 'used' | 'expired';
+  usedAt?: string;
+  expiresAt: string;
+  createdAt: string;
 }
 
 // Estado Global do App
@@ -125,5 +182,8 @@ export interface AppState {
   commissions: Commission[];
   partners: Partner[];
   profitDistributions: ProfitDistribution[];
+  loyaltyRewards: LoyaltyReward[];
+  pointsTransactions: PointsTransaction[];
+  rewardRedemptions: RewardRedemption[];
   settings: ShopSettings;
 }

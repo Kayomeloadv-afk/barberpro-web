@@ -79,6 +79,12 @@ export default function MaisScreen() {
               subtitle={`${totalClients} cliente${totalClients !== 1 ? 's' : ''} cadastrado${totalClients !== 1 ? 's' : ''}`}
               onPress={() => router.push('/mais/clientes' as any)}
             />
+            <MenuItem
+              icon="star.fill"
+              title="Programa de Fidelidade"
+              subtitle="Pontos e recompensas"
+              onPress={() => router.push('/mais/fidelidade' as any)}
+            />
           </View>
         </View>
 
