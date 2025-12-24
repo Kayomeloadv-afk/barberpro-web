@@ -8,6 +8,7 @@ import { IconSymbol } from "@/components/ui/icon-symbol";
 import { useColors } from "@/hooks/use-colors";
 import { useData, generateId, formatCurrency } from "@/lib/data-context";
 import { Appointment, Client, Barber, Service } from "@/types";
+import { scheduleAppointmentNotification } from "@/lib/notifications";
 
 export default function NovoAgendamentoScreen() {
   const colors = useColors();
@@ -122,6 +123,16 @@ export default function NovoAgendamentoScreen() {
     };
 
     dispatch({ type: 'ADD_APPOINTMENT', payload: newAppointment });
+
+    // Schedule notification for the appointment
+    const serviceNames = selectedServices.map((s) => s.name).join(', ');
+    scheduleAppointmentNotification(
+      newAppointment,
+      selectedClient.name,
+      selectedBarber.name,
+      serviceNames
+    ).catch(console.error);
+
     router.back();
   };
 

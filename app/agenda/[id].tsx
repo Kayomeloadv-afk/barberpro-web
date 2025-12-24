@@ -7,6 +7,7 @@ import { IconSymbol } from "@/components/ui/icon-symbol";
 import { useColors } from "@/hooks/use-colors";
 import { useData, formatCurrency, generateId } from "@/lib/data-context";
 import { AppointmentStatus, FinancialRecord } from "@/types";
+import { cancelAppointmentNotifications } from "@/lib/notifications";
 
 const STATUS_COLORS: Record<AppointmentStatus, { bg: string; text: string; label: string }> = {
   scheduled: { bg: '#FEF3C7', text: '#92400E', label: 'Agendado' },
@@ -95,7 +96,13 @@ export default function AgendamentoDetailScreen() {
       {
         text: 'Sim, Cancelar',
         style: 'destructive',
-        onPress: () => updateStatus('cancelled'),
+        onPress: () => {
+          updateStatus('cancelled');
+          // Cancel scheduled notifications
+          if (appointment) {
+            cancelAppointmentNotifications(appointment.id).catch(console.error);
+          }
+        },
       },
     ]);
   };
@@ -107,6 +114,10 @@ export default function AgendamentoDetailScreen() {
         text: 'Sim, Excluir',
         style: 'destructive',
         onPress: () => {
+          // Cancel scheduled notifications before deleting
+          if (appointment) {
+            cancelAppointmentNotifications(appointment.id).catch(console.error);
+          }
           dispatch({ type: 'DELETE_APPOINTMENT', payload: id! });
           router.back();
         },

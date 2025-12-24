@@ -57,3 +57,11 @@
 - [x] Dados da barbearia
 - [x] Horário de funcionamento
 - [x] Backup/restauração de dados (limpar dados)
+
+
+## Notificações Push
+- [x] Configurar expo-notifications
+- [x] Criar serviço de agendamento de notificações
+- [x] Adicionar configurações de lembretes nas settings
+- [x] Agendar notificações ao criar/atualizar agendamentos
+- [x] Cancelar notificações ao cancelar agendamentos

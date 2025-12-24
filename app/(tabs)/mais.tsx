@@ -121,6 +121,12 @@ export default function MaisScreen() {
               subtitle={state.settings.barbershopName}
               onPress={() => router.push('/mais/configuracoes' as any)}
             />
+            <MenuItem
+              icon="bell.fill"
+              title="Notificações"
+              subtitle="Lembretes de agendamentos"
+              onPress={() => router.push('/mais/notificacoes' as any)}
+            />
           </View>
         </View>
 

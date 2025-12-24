@@ -36,6 +36,11 @@ const MAPPING = {
   "trash.fill": "delete",
   "arrow.left": "arrow-back",
   "percent": "percent",
+  "bell.fill": "notifications",
+  "bell.badge.fill": "notifications-active",
+  "checkmark": "check",
+  "speaker.wave.2.fill": "volume-up",
+  "exclamationmark.triangle.fill": "warning",
 } as IconMapping;
 
 /**
