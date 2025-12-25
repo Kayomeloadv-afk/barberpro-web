@@ -141,3 +141,9 @@
 - [x] Implementar geração de link compartilhável
 - [x] Adicionar QR Code para compartilhamento
 - [x] Criar configurações de agendamento online (ativar/desativar)
+
+## Correção de Bugs
+- [x] Corrigir botões de salvar ocultos em formulários de cadastro
+- [x] Adicionar KeyboardAvoidingView para evitar sobreposição do teclado
+- [x] Garantir que ScrollView permita rolar até o botão de salvar
+- [x] Adicionar padding inferior para compensar a tab bar

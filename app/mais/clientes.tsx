@@ -1,4 +1,4 @@
-import { Text, View, TouchableOpacity, FlatList, TextInput, Alert, Modal } from "react-native";
+import { Text, View, TouchableOpacity, FlatList, TextInput, Alert, Modal, KeyboardAvoidingView, Platform, ScrollView } from "react-native";
 import { useState, useMemo } from "react";
 import { Stack, useRouter } from "expo-router";
 
@@ -193,8 +193,12 @@ export default function ClientesScreen() {
 
         {/* Modal */}
         <Modal visible={showModal} animationType="slide" transparent>
-          <View className="flex-1 justify-end bg-black/50">
-            <View className="bg-background rounded-t-3xl p-6">
+          <KeyboardAvoidingView 
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            className="flex-1 justify-end bg-black/50"
+          >
+            <View className="bg-background rounded-t-3xl p-6 max-h-[90%]">
+              <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
               <View className="flex-row justify-between items-center mb-6">
                 <Text className="text-foreground text-xl font-bold">
                   {editingClient ? 'Editar Cliente' : 'Novo Cliente'}
@@ -254,15 +258,16 @@ export default function ClientesScreen() {
               </View>
 
               <TouchableOpacity
-                className="bg-primary rounded-xl py-4 items-center active:opacity-80"
-                onPress={handleSave}
-              >
-                <Text className="text-background font-semibold text-lg">
-                  {editingClient ? 'Salvar' : 'Adicionar'}
-                </Text>
-              </TouchableOpacity>
+                  className="bg-primary rounded-xl py-4 items-center active:opacity-80 mb-6"
+                  onPress={handleSave}
+                >
+                  <Text className="text-background font-semibold text-lg">
+                    {editingClient ? 'Salvar' : 'Adicionar'}
+                  </Text>
+                </TouchableOpacity>
+              </ScrollView>
             </View>
-          </View>
+          </KeyboardAvoidingView>
         </Modal>
       </ScreenContainer>
     </>

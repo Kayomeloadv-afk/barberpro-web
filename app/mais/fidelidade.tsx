@@ -1,4 +1,4 @@
-import { ScrollView, Text, View, TouchableOpacity, Alert, Modal, TextInput } from "react-native";
+import { ScrollView, Text, View, TouchableOpacity, Alert, Modal, TextInput, KeyboardAvoidingView, Platform } from "react-native";
 import { useState, useMemo } from "react";
 import { Stack, useRouter } from "expo-router";
 
@@ -394,9 +394,12 @@ export default function FidelidadeScreen() {
 
         {/* Modal */}
         <Modal visible={showRewardModal} animationType="slide" transparent>
-          <View className="flex-1 justify-end bg-black/50">
+          <KeyboardAvoidingView 
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            className="flex-1 justify-end bg-black/50"
+          >
             <View className="bg-background rounded-t-3xl p-6 max-h-[90%]">
-              <ScrollView showsVerticalScrollIndicator={false}>
+              <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
                 <View className="flex-row justify-between items-center mb-6">
                   <Text className="text-foreground text-xl font-bold">
                     {editingReward ? 'Editar Recompensa' : 'Nova Recompensa'}
@@ -525,7 +528,7 @@ export default function FidelidadeScreen() {
                 )}
 
                 <TouchableOpacity
-                  className="bg-primary rounded-xl py-4 items-center active:opacity-80 mb-4"
+                  className="bg-primary rounded-xl py-4 items-center active:opacity-80 mb-6"
                   onPress={handleSaveReward}
                 >
                   <Text className="text-background font-semibold text-lg">
@@ -534,7 +537,7 @@ export default function FidelidadeScreen() {
                 </TouchableOpacity>
               </ScrollView>
             </View>
-          </View>
+          </KeyboardAvoidingView>
         </Modal>
       </ScreenContainer>
     </>

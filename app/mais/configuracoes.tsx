@@ -1,4 +1,4 @@
-import { ScrollView, Text, View, TouchableOpacity, TextInput, Alert, Switch } from "react-native";
+import { ScrollView, Text, View, TouchableOpacity, TextInput, Alert, Switch, KeyboardAvoidingView, Platform } from "react-native";
 import { useState } from "react";
 import { Stack } from "expo-router";
 
@@ -74,7 +74,17 @@ export default function ConfiguracoesScreen() {
         }}
       />
       <ScreenContainer edges={['left', 'right', 'bottom']}>
-        <ScrollView className="flex-1 px-4" showsVerticalScrollIndicator={false}>
+        <KeyboardAvoidingView 
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          className="flex-1"
+          keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
+        >
+          <ScrollView 
+            className="flex-1 px-4" 
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{ paddingBottom: 120 }}
+            keyboardShouldPersistTaps="handled"
+          >
           {/* Barbershop Info */}
           <View className="mt-4 mb-6">
             <Text className="text-lg font-semibold text-foreground mb-3">
@@ -238,13 +248,14 @@ export default function ConfiguracoesScreen() {
           </View>
 
           {/* App Info */}
-          <View className="items-center pb-8">
-            <Text className="text-muted text-sm">BarberPro v1.0.0</Text>
-            <Text className="text-muted text-xs mt-1">
-              Gestão completa para sua barbearia
-            </Text>
-          </View>
-        </ScrollView>
+            <View className="items-center pb-8">
+              <Text className="text-muted text-sm">BarberPro v1.0.0</Text>
+              <Text className="text-muted text-xs mt-1">
+                Gestão completa para sua barbearia
+              </Text>
+            </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
       </ScreenContainer>
     </>
   );

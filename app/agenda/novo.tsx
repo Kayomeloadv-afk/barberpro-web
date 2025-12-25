@@ -1,4 +1,4 @@
-import { ScrollView, Text, View, TouchableOpacity, TextInput, Alert } from "react-native";
+import { ScrollView, Text, View, TouchableOpacity, TextInput, Alert, KeyboardAvoidingView, Platform } from "react-native";
 import { useState, useMemo } from "react";
 import { useRouter } from "expo-router";
 import { Stack } from "expo-router";
@@ -182,7 +182,17 @@ export default function NovoAgendamentoScreen() {
         }}
       />
       <ScreenContainer edges={['left', 'right', 'bottom']}>
-        <ScrollView className="flex-1 px-4" showsVerticalScrollIndicator={false}>
+        <KeyboardAvoidingView 
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          className="flex-1"
+          keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
+        >
+          <ScrollView 
+            className="flex-1 px-4" 
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{ paddingBottom: 120 }}
+            keyboardShouldPersistTaps="handled"
+          >
           {/* Cliente Section */}
           <View className="mb-6">
             <Text className="text-lg font-semibold text-foreground mb-3">Cliente</Text>
@@ -409,13 +419,14 @@ export default function NovoAgendamentoScreen() {
           )}
 
           {/* Save Button */}
-          <TouchableOpacity
-            className="bg-primary rounded-xl py-4 items-center mb-8 active:opacity-80"
-            onPress={handleSave}
-          >
-            <Text className="text-background font-semibold text-lg">Agendar</Text>
-          </TouchableOpacity>
-        </ScrollView>
+            <TouchableOpacity
+              className="bg-primary rounded-xl py-4 items-center mb-8 active:opacity-80"
+              onPress={handleSave}
+            >
+              <Text className="text-background font-semibold text-lg">Agendar</Text>
+            </TouchableOpacity>
+          </ScrollView>
+        </KeyboardAvoidingView>
       </ScreenContainer>
     </>
   );

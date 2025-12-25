@@ -172,7 +172,11 @@ export default function NotificacoesScreen() {
         }}
       />
       <ScreenContainer edges={['left', 'right', 'bottom']}>
-        <ScrollView className="flex-1 px-4" showsVerticalScrollIndicator={false}>
+        <ScrollView 
+          className="flex-1 px-4" 
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: 100 }}
+        >
           {/* Permission Status */}
           {!hasPermission && settings.enabled && (
             <View className="bg-warning/10 rounded-2xl p-4 border border-warning/30 my-4">

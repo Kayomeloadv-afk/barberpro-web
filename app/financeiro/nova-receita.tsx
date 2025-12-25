@@ -1,4 +1,4 @@
-import { ScrollView, Text, View, TouchableOpacity, TextInput, Alert } from "react-native";
+import { ScrollView, Text, View, TouchableOpacity, TextInput, Alert, KeyboardAvoidingView, Platform } from "react-native";
 import { useState } from "react";
 import { useRouter, Stack } from "expo-router";
 
@@ -58,7 +58,17 @@ export default function NovaReceitaScreen() {
         }}
       />
       <ScreenContainer edges={['left', 'right', 'bottom']}>
-        <ScrollView className="flex-1 px-4" showsVerticalScrollIndicator={false}>
+        <KeyboardAvoidingView 
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          className="flex-1"
+          keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
+        >
+          <ScrollView 
+            className="flex-1 px-4" 
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{ paddingBottom: 120 }}
+            keyboardShouldPersistTaps="handled"
+          >
           {/* Descrição */}
           <View className="mb-6 mt-4">
             <Text className="text-lg font-semibold text-foreground mb-3">Descrição</Text>
@@ -123,13 +133,14 @@ export default function NovaReceitaScreen() {
           </View>
 
           {/* Save Button */}
-          <TouchableOpacity
-            className="bg-success rounded-xl py-4 items-center mb-8 active:opacity-80"
-            onPress={handleSave}
-          >
-            <Text className="text-white font-semibold text-lg">Registrar Receita</Text>
-          </TouchableOpacity>
-        </ScrollView>
+            <TouchableOpacity
+              className="bg-success rounded-xl py-4 items-center mb-8 active:opacity-80"
+              onPress={handleSave}
+            >
+              <Text className="text-white font-semibold text-lg">Registrar Receita</Text>
+            </TouchableOpacity>
+          </ScrollView>
+        </KeyboardAvoidingView>
       </ScreenContainer>
     </>
   );

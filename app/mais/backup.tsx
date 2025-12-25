@@ -191,7 +191,11 @@ export default function BackupScreen() {
         }}
       />
       <ScreenContainer>
-        <ScrollView className="flex-1 px-4 py-4">
+        <ScrollView 
+          className="flex-1 px-4 py-4"
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: 100 }}
+        >
           {/* Último Backup */}
           <View className="bg-surface rounded-2xl p-4 border border-border mb-4">
             <View className="flex-row items-center mb-3">
