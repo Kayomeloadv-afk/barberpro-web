@@ -23,7 +23,15 @@ import {
   getReferralStats,
   findClientByReferralCode,
   canUseReferralCode,
-} from "@/lib/referral";
+} from '@/lib/referral';
+import {
+  isClientBirthdayMonth,
+  isClientBirthdayToday,
+  canReceiveBirthdayBonus,
+  getClientAge,
+  formatBirthday,
+  getDaysUntilBirthday,
+} from '@/lib/birthday';
 import { Share, Platform } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 
@@ -48,6 +56,7 @@ export default function ClientePerfilScreen() {
   const [editName, setEditName] = useState(client?.name || '');
   const [editPhone, setEditPhone] = useState(client?.phone || '');
   const [editEmail, setEditEmail] = useState(client?.email || '');
+  const [editBirthDate, setEditBirthDate] = useState(client?.birthDate || '');
   const [editNotes, setEditNotes] = useState(client?.notes || '');
 
   // Get all appointments for this client
@@ -133,6 +142,7 @@ export default function ClientePerfilScreen() {
         name: editName.trim(),
         phone: editPhone.trim(),
         email: editEmail.trim() || undefined,
+        birthDate: editBirthDate.trim() || undefined,
         notes: editNotes.trim() || undefined,
       },
     });
@@ -241,6 +251,15 @@ export default function ClientePerfilScreen() {
                   autoCapitalize="none"
                 />
 
+                <Text className="text-muted text-sm mb-2">Data de Nascimento</Text>
+                <TextInput
+                  className="bg-background rounded-xl px-4 py-3 text-foreground border border-border mb-4"
+                  placeholder="AAAA-MM-DD (ex: 1990-05-15)"
+                  placeholderTextColor={colors.muted}
+                  value={editBirthDate}
+                  onChangeText={setEditBirthDate}
+                />
+
                 <Text className="text-muted text-sm mb-2">Observações</Text>
                 <TextInput
                   className="bg-background rounded-xl px-4 py-3 text-foreground border border-border"
@@ -262,6 +281,7 @@ export default function ClientePerfilScreen() {
                     setEditName(client.name);
                     setEditPhone(client.phone);
                     setEditEmail(client.email || '');
+                    setEditBirthDate(client.birthDate || '');
                     setEditNotes(client.notes || '');
                   }}
                 >
@@ -306,6 +326,16 @@ export default function ClientePerfilScreen() {
                   <View className="flex-row items-center mt-1">
                     <IconSymbol name="envelope.fill" size={16} color={colors.muted} />
                     <Text className="text-muted ml-2">{client.email}</Text>
+                  </View>
+                )}
+                {client.birthDate && (
+                  <View className="flex-row items-center mt-1">
+                    <IconSymbol name="gift.fill" size={16} color={isClientBirthdayMonth(client) ? colors.warning : colors.muted} />
+                    <Text className={`ml-2 ${isClientBirthdayMonth(client) ? 'text-warning font-semibold' : 'text-muted'}`}>
+                      {formatBirthday(client.birthDate)}
+                      {isClientBirthdayToday(client) && ' 🎂 Hoje!'}
+                      {isClientBirthdayMonth(client) && !isClientBirthdayToday(client) && ' (Aniversário este mês!)'}
+                    </Text>
                   </View>
                 )}
                 <Text className="text-muted text-sm mt-2">
@@ -397,6 +427,15 @@ export default function ClientePerfilScreen() {
                   client={client}
                   state={state}
                   dispatch={dispatch}
+                  colors={colors}
+                />)
+              }
+
+              {/* Birthday Bonus Section */}
+              {state.settings.birthdayBonusEnabled && (
+                <BirthdaySection
+                  client={client}
+                  state={state}
                   colors={colors}
                 />)
               }
@@ -980,6 +1019,142 @@ function ReferralSection({
               </View>
             ))}
           </View>
+        </View>
+      )}
+    </View>
+  );
+}
+
+// Birthday Section Component
+function BirthdaySection({
+  client,
+  state,
+  colors,
+}: {
+  client: NonNullable<ReturnType<typeof useData>['state']['clients'][0]>;
+  state: ReturnType<typeof useData>['state'];
+  colors: ReturnType<typeof useColors>;
+}) {
+  const birthdayBonusPoints = state.settings.birthdayBonusPoints || 200;
+  const isBirthdayMonth = isClientBirthdayMonth(client);
+  const isBirthdayToday = isClientBirthdayToday(client);
+  const canReceiveBonus = canReceiveBirthdayBonus(client);
+  const age = client.birthDate ? getClientAge(client) : null;
+  const daysUntil = client.birthDate ? getDaysUntilBirthday(client) : null;
+
+  // Get birthday bonus transactions
+  const birthdayTransactions = state.pointsTransactions.filter(
+    (t) => t.clientId === client.id && t.type === 'birthday'
+  );
+
+  if (!client.birthDate) {
+    return (
+      <View className="px-4 py-4">
+        <Text className="text-lg font-semibold text-foreground mb-3">Bônus de Aniversário</Text>
+        <View className="bg-surface rounded-2xl p-4 border border-border">
+          <View className="flex-row items-center">
+            <IconSymbol name="gift.fill" size={24} color={colors.muted} />
+            <View className="ml-3 flex-1">
+              <Text className="text-foreground font-medium">Data de nascimento não cadastrada</Text>
+              <Text className="text-muted text-sm mt-1">
+                Cadastre a data de nascimento para receber {birthdayBonusPoints} pontos de bônus no mês do aniversário!
+              </Text>
+            </View>
+          </View>
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <View className="px-4 py-4">
+      <Text className="text-lg font-semibold text-foreground mb-3">Bônus de Aniversário</Text>
+      
+      {/* Birthday Status Card */}
+      <View 
+        className={`rounded-2xl p-4 border mb-3 ${
+          isBirthdayMonth 
+            ? 'bg-warning/10 border-warning/30' 
+            : 'bg-surface border-border'
+        }`}
+      >
+        <View className="flex-row items-center">
+          <View 
+            className={`w-12 h-12 rounded-full items-center justify-center ${
+              isBirthdayMonth ? 'bg-warning/20' : 'bg-muted/20'
+            }`}
+          >
+            <Text className="text-2xl">{isBirthdayToday ? '🎂' : '🎁'}</Text>
+          </View>
+          <View className="ml-3 flex-1">
+            <Text className={`font-semibold ${isBirthdayMonth ? 'text-warning' : 'text-foreground'}`}>
+              {isBirthdayToday 
+                ? 'Feliz Aniversário!' 
+                : isBirthdayMonth 
+                  ? 'Aniversário este mês!' 
+                  : 'Próximo Aniversário'}
+            </Text>
+            <Text className="text-muted text-sm">
+              {formatBirthday(client.birthDate)}
+              {age !== null && ` • ${age} anos`}
+            </Text>
+            {!isBirthdayMonth && daysUntil !== null && (
+              <Text className="text-muted text-sm">
+                Faltam {daysUntil} {daysUntil === 1 ? 'dia' : 'dias'}
+              </Text>
+            )}
+          </View>
+          {isBirthdayMonth && (
+            <View className="items-end">
+              <Text className="text-warning font-bold text-lg">+{birthdayBonusPoints}</Text>
+              <Text className="text-warning text-xs">pontos</Text>
+            </View>
+          )}
+        </View>
+
+        {/* Bonus Status */}
+        {isBirthdayMonth && (
+          <View className="mt-3 pt-3 border-t border-warning/20">
+            {canReceiveBonus ? (
+              <View className="flex-row items-center">
+                <IconSymbol name="checkmark.circle.fill" size={16} color={colors.success} />
+                <Text className="text-success ml-2 text-sm">
+                  Bônus disponível! Será creditado no próximo atendimento.
+                </Text>
+              </View>
+            ) : (
+              <View className="flex-row items-center">
+                <IconSymbol name="checkmark.circle.fill" size={16} color={colors.success} />
+                <Text className="text-success ml-2 text-sm">
+                  Bônus de aniversário já recebido este ano!
+                </Text>
+              </View>
+            )}
+          </View>
+        )}
+      </View>
+
+      {/* Birthday Bonus History */}
+      {birthdayTransactions.length > 0 && (
+        <View className="bg-surface rounded-2xl p-4 border border-border">
+          <Text className="text-muted text-sm mb-3">Histórico de Bônus de Aniversário</Text>
+          {birthdayTransactions.map((transaction) => (
+            <View 
+              key={transaction.id} 
+              className="flex-row items-center justify-between py-2 border-b border-border last:border-b-0"
+            >
+              <View className="flex-row items-center flex-1">
+                <Text className="text-lg mr-2">🎂</Text>
+                <View>
+                  <Text className="text-foreground text-sm">{transaction.description}</Text>
+                  <Text className="text-muted text-xs">
+                    {new Date(transaction.createdAt).toLocaleDateString('pt-BR')}
+                  </Text>
+                </View>
+              </View>
+              <Text className="text-success font-bold">+{transaction.points}</Text>
+            </View>
+          ))}
         </View>
       )}
     </View>

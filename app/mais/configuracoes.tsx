@@ -16,6 +16,8 @@ export default function ConfiguracoesScreen() {
   const [closeTime, setCloseTime] = useState(state.settings.closeTime);
   const [slotDuration, setSlotDuration] = useState(state.settings.slotDuration.toString());
   const [currency, setCurrency] = useState(state.settings.currency);
+  const [birthdayBonusEnabled, setBirthdayBonusEnabled] = useState(state.settings.birthdayBonusEnabled ?? true);
+  const [birthdayBonusPoints, setBirthdayBonusPoints] = useState((state.settings.birthdayBonusPoints || 200).toString());
 
   const handleSave = () => {
     const duration = parseInt(slotDuration);
@@ -23,6 +25,8 @@ export default function ConfiguracoesScreen() {
       Alert.alert('Erro', 'A duração do slot deve ser entre 15 e 120 minutos');
       return;
     }
+
+    const bonusPoints = parseInt(birthdayBonusPoints) || 200;
 
     dispatch({
       type: 'UPDATE_SETTINGS',
@@ -33,6 +37,8 @@ export default function ConfiguracoesScreen() {
         slotDuration: duration,
         currency,
         workDays: state.settings.workDays,
+        birthdayBonusEnabled,
+        birthdayBonusPoints: bonusPoints,
       },
     });
 
@@ -161,6 +167,47 @@ export default function ConfiguracoesScreen() {
                   </TouchableOpacity>
                 ))}
               </View>
+            </View>
+          </View>
+
+          {/* Birthday Bonus */}
+          <View className="mb-6">
+            <Text className="text-lg font-semibold text-foreground mb-3">Bônus de Aniversário</Text>
+            <View className="bg-surface rounded-2xl p-4 border border-border">
+              <TouchableOpacity
+                className="flex-row items-center justify-between mb-4"
+                onPress={() => setBirthdayBonusEnabled(!birthdayBonusEnabled)}
+              >
+                <View className="flex-row items-center flex-1">
+                  <IconSymbol name="gift.fill" size={24} color={colors.warning} />
+                  <View className="ml-3">
+                    <Text className="text-foreground font-medium">Ativar Bônus de Aniversário</Text>
+                    <Text className="text-muted text-sm">Concede pontos extras no mês de aniversário</Text>
+                  </View>
+                </View>
+                <View
+                  className={`w-12 h-7 rounded-full justify-center ${birthdayBonusEnabled ? 'bg-warning items-end' : 'bg-muted/30 items-start'}`}
+                >
+                  <View className="w-5 h-5 rounded-full bg-white m-1" />
+                </View>
+              </TouchableOpacity>
+              
+              {birthdayBonusEnabled && (
+                <>
+                  <Text className="text-muted text-sm mb-2">Pontos de Bônus</Text>
+                  <TextInput
+                    className="bg-background rounded-xl px-4 py-3 text-foreground border border-border"
+                    placeholder="200"
+                    placeholderTextColor={colors.muted}
+                    value={birthdayBonusPoints}
+                    onChangeText={setBirthdayBonusPoints}
+                    keyboardType="number-pad"
+                  />
+                  <Text className="text-muted text-xs mt-2">
+                    Pontos concedidos automaticamente no primeiro atendimento do mês de aniversário
+                  </Text>
+                </>
+              )}
             </View>
           </View>
 

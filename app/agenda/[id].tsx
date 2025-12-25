@@ -13,7 +13,8 @@ import {
   getTotalPointsEarned,
   calculatePointsToEarn,
 } from "@/lib/loyalty";
-import { hasCompletedFirstAppointment } from "@/lib/referral";
+import { hasCompletedFirstAppointment } from '@/lib/referral';
+import { canReceiveBirthdayBonus } from '@/lib/birthday';
 
 const STATUS_COLORS: Record<AppointmentStatus, { bg: string; text: string; label: string }> = {
   scheduled: { bg: '#FEF3C7', text: '#92400E', label: 'Agendado' },
@@ -162,6 +163,30 @@ export default function AgendamentoDetailScreen() {
               });
             }
           }
+        }
+
+        // Process birthday bonus if enabled and client is in birthday month
+        if (state.settings.birthdayBonusEnabled && client && canReceiveBirthdayBonus(client)) {
+          const birthdayBonusPoints = state.settings.birthdayBonusPoints || 200;
+          
+          const birthdayTransaction: PointsTransaction = {
+            id: generateId(),
+            clientId: client.id,
+            type: 'birthday',
+            points: birthdayBonusPoints,
+            description: 'Bônus de Aniversário 🎂',
+            createdAt: new Date().toISOString(),
+          };
+          dispatch({ type: 'ADD_POINTS_TRANSACTION', payload: birthdayTransaction });
+
+          // Mark client as having received birthday bonus this year
+          dispatch({
+            type: 'UPDATE_CLIENT',
+            payload: {
+              ...client,
+              birthdayBonusYear: new Date().getFullYear(),
+            },
+          });
         }
       }
     },

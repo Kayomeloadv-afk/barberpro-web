@@ -24,10 +24,12 @@ export interface Client {
   name: string;
   phone: string;
   email?: string;
+  birthDate?: string; // data de nascimento YYYY-MM-DD
   notes?: string;
   loyaltyPoints?: number; // pontos de fidelidade acumulados
   referralCode?: string; // código único de indicação
   referredBy?: string; // ID do cliente que indicou
+  birthdayBonusYear?: number; // ano em que recebeu o bônus de aniversário
   createdAt: string;
 }
 
@@ -121,6 +123,8 @@ export interface ShopSettings {
   referralEnabled?: boolean; // programa de indicação ativo
   referralBonusPoints?: number; // pontos de bônus por indicação bem-sucedida (padrão: 100)
   referredBonusPoints?: number; // pontos de bônus para o indicado (padrão: 50)
+  birthdayBonusEnabled?: boolean; // bônus de aniversário ativo
+  birthdayBonusPoints?: number; // pontos de bônus no mês de aniversário (padrão: 200)
 }
 
 // Nível de Fidelidade
@@ -151,7 +155,7 @@ export interface LoyaltyReward {
 }
 
 // Tipo de Transação de Pontos
-export type PointsTransactionType = 'earned' | 'redeemed' | 'expired' | 'bonus' | 'adjusted' | 'referral';
+export type PointsTransactionType = 'earned' | 'redeemed' | 'expired' | 'bonus' | 'adjusted' | 'referral' | 'birthday';
 
 // Transação de Pontos
 export interface PointsTransaction {

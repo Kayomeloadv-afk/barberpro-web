@@ -6,6 +6,7 @@ import { ScreenContainer } from "@/components/screen-container";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { useColors } from "@/hooks/use-colors";
 import { useData, formatCurrency } from "@/lib/data-context";
+import { getBirthdayClientsThisMonth, getBirthdayClientsToday, formatBirthday } from "@/lib/birthday";
 
 export default function HomeScreen() {
   const colors = useColors();
@@ -71,6 +72,16 @@ export default function HomeScreen() {
       })
       .slice(0, 5);
   }, [state.appointments]);
+
+  const birthdayClients = useMemo(() => {
+    if (!state.settings.birthdayBonusEnabled) return { today: [], thisMonth: [] };
+    return {
+      today: getBirthdayClientsToday(state.clients),
+      thisMonth: getBirthdayClientsThisMonth(state.clients).filter(
+        (c) => !getBirthdayClientsToday(state.clients).some((t) => t.id === c.id)
+      ),
+    };
+  }, [state.clients, state.settings.birthdayBonusEnabled]);
 
   const getClientName = useCallback(
     (clientId: string) => {
@@ -253,6 +264,73 @@ export default function HomeScreen() {
             </View>
           </View>
         </View>
+
+        {/* Birthday Clients */}
+        {state.settings.birthdayBonusEnabled && (birthdayClients.today.length > 0 || birthdayClients.thisMonth.length > 0) && (
+          <View className="mb-6">
+            <View className="flex-row justify-between items-center mb-3">
+              <Text className="text-lg font-semibold text-foreground">
+                🎂 Aniversários
+              </Text>
+              <TouchableOpacity onPress={() => router.push('/mais/clientes')}>
+                <Text style={{ color: colors.primary }} className="font-medium">
+                  Ver clientes
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            {birthdayClients.today.length > 0 && (
+              <View className="bg-warning/10 rounded-2xl p-4 border border-warning/30 mb-3">
+                <Text className="text-warning font-semibold mb-2">Hoje!</Text>
+                {birthdayClients.today.map((client) => (
+                  <TouchableOpacity
+                    key={client.id}
+                    className="flex-row items-center py-2"
+                    onPress={() => router.push(`/mais/cliente/${client.id}`)}
+                  >
+                    <View className="w-10 h-10 rounded-full bg-warning/20 items-center justify-center mr-3">
+                      <Text className="text-lg">🎂</Text>
+                    </View>
+                    <View className="flex-1">
+                      <Text className="text-foreground font-medium">{client.name}</Text>
+                      <Text className="text-warning text-sm">Feliz Aniversário!</Text>
+                    </View>
+                    <IconSymbol name="chevron.right" size={16} color={colors.muted} />
+                  </TouchableOpacity>
+                ))}
+              </View>
+            )}
+
+            {birthdayClients.thisMonth.length > 0 && (
+              <View className="bg-surface rounded-2xl p-4 border border-border">
+                <Text className="text-muted text-sm mb-2">Este mês</Text>
+                {birthdayClients.thisMonth.slice(0, 3).map((client) => (
+                  <TouchableOpacity
+                    key={client.id}
+                    className="flex-row items-center py-2"
+                    onPress={() => router.push(`/mais/cliente/${client.id}`)}
+                  >
+                    <View className="w-10 h-10 rounded-full bg-muted/20 items-center justify-center mr-3">
+                      <Text className="text-lg">🎁</Text>
+                    </View>
+                    <View className="flex-1">
+                      <Text className="text-foreground font-medium">{client.name}</Text>
+                      <Text className="text-muted text-sm">
+                        {client.birthDate && formatBirthday(client.birthDate)}
+                      </Text>
+                    </View>
+                    <IconSymbol name="chevron.right" size={16} color={colors.muted} />
+                  </TouchableOpacity>
+                ))}
+                {birthdayClients.thisMonth.length > 3 && (
+                  <Text className="text-muted text-sm text-center mt-2">
+                    +{birthdayClients.thisMonth.length - 3} mais
+                  </Text>
+                )}
+              </View>
+            )}
+          </View>
+        )}
 
         {/* Upcoming Appointments */}
         <View className="mb-6">

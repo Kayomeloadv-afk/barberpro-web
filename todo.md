@@ -102,3 +102,12 @@
 - [x] Adicionar botão de exportar na tela de relatórios
 - [x] Adicionar botão de exportar na tela de comissões
 - [x] Permitir compartilhar ou imprimir o PDF gerado
+
+## Sistema de Bônus de Aniversário
+- [x] Adicionar campo birthDate ao tipo Client
+- [x] Atualizar formulário de cadastro/edição de cliente com data de nascimento
+- [x] Adicionar configurações de bônus de aniversário (pontos, ativo/inativo)
+- [x] Implementar lógica de verificação se é mês de aniversário
+- [x] Conceder bônus automaticamente ao concluir atendimento no mês de aniversário
+- [x] Exibir indicador de aniversário no perfil do cliente
+- [x] Mostrar lista de aniversariantes do mês no dashboard
