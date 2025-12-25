@@ -93,3 +93,12 @@
 - [x] Bonificar indicador quando indicado completar primeiro atendimento
 - [x] Exibir histórico de indicações no perfil
 - [x] Configurar pontos de bônus por indicação
+
+## Exportação de Relatórios em PDF
+- [x] Instalar expo-print e expo-sharing
+- [x] Criar serviço de geração de PDF
+- [x] Implementar template de relatório financeiro
+- [x] Implementar template de relatório de comissões
+- [x] Adicionar botão de exportar na tela de relatórios
+- [x] Adicionar botão de exportar na tela de comissões
+- [x] Permitir compartilhar ou imprimir o PDF gerado

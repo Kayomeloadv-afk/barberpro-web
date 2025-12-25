@@ -1,11 +1,12 @@
-import { ScrollView, Text, View, TouchableOpacity } from "react-native";
-import { useState, useMemo } from "react";
+import { ScrollView, Text, View, TouchableOpacity, Alert, ActivityIndicator } from "react-native";
+import { useState, useMemo, useCallback } from "react";
 import { Stack } from "expo-router";
 
 import { ScreenContainer } from "@/components/screen-container";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { useColors } from "@/hooks/use-colors";
 import { useData, formatCurrency } from "@/lib/data-context";
+import { exportFinancialReport, exportCommissionReport } from "@/lib/pdf-reports";
 
 const MONTHS = [
   'Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun',
@@ -29,6 +30,64 @@ export default function RelatoriosScreen() {
   const [period, setPeriod] = useState<ReportPeriod>('month');
 
   const selectedPeriod = `${selectedYear}-${selectedMonth.toString().padStart(2, '0')}`;
+  const [isExporting, setIsExporting] = useState(false);
+
+  // Export handlers
+  const handleExportFinancial = useCallback(async (action: 'share' | 'print') => {
+    setIsExporting(true);
+    try {
+      const periodRecords = state.financialRecords.filter(
+        (r) => r.date.startsWith(selectedPeriod)
+      );
+      await exportFinancialReport(
+        state.settings,
+        periodRecords,
+        selectedPeriod,
+        state.barbers,
+        action
+      );
+    } catch (error) {
+      console.error('Export error:', error);
+    } finally {
+      setIsExporting(false);
+    }
+  }, [state.financialRecords, state.settings, state.barbers, selectedPeriod]);
+
+  const handleExportCommissions = useCallback(async (action: 'share' | 'print') => {
+    setIsExporting(true);
+    try {
+      await exportCommissionReport(
+        state.settings,
+        state.commissions.filter((c) => c.period === selectedPeriod),
+        state.barbers,
+        selectedPeriod,
+        state.financialRecords,
+        action
+      );
+    } catch (error) {
+      console.error('Export error:', error);
+    } finally {
+      setIsExporting(false);
+    }
+  }, [state.commissions, state.settings, state.barbers, selectedPeriod, state.financialRecords]);
+
+  const showExportOptions = useCallback((type: 'financial' | 'commissions') => {
+    Alert.alert(
+      'Exportar Relatório',
+      'Escolha como deseja exportar:',
+      [
+        {
+          text: 'Compartilhar PDF',
+          onPress: () => type === 'financial' ? handleExportFinancial('share') : handleExportCommissions('share'),
+        },
+        {
+          text: 'Imprimir',
+          onPress: () => type === 'financial' ? handleExportFinancial('print') : handleExportCommissions('print'),
+        },
+        { text: 'Cancelar', style: 'cancel' },
+      ]
+    );
+  }, [handleExportFinancial, handleExportCommissions]);
 
   // Calculate metrics based on selected period
   const metrics = useMemo(() => {
@@ -359,6 +418,41 @@ export default function RelatoriosScreen() {
                 </View>
               ))
             )}
+          </View>
+
+          {/* Export Buttons */}
+          <View className="flex-row gap-3 mb-4">
+            <TouchableOpacity
+              className="flex-1 bg-primary rounded-2xl p-4 flex-row items-center justify-center gap-2"
+              onPress={() => showExportOptions('financial')}
+              disabled={isExporting}
+            >
+              {isExporting ? (
+                <ActivityIndicator color="#fff" size="small" />
+              ) : (
+                <>
+                  <IconSymbol name="doc.text" size={20} color="#fff" />
+                  <Text className="text-background font-semibold">Exportar Financeiro</Text>
+                </>
+              )}
+            </TouchableOpacity>
+          </View>
+
+          <View className="flex-row gap-3 mb-4">
+            <TouchableOpacity
+              className="flex-1 bg-warning rounded-2xl p-4 flex-row items-center justify-center gap-2"
+              onPress={() => showExportOptions('commissions')}
+              disabled={isExporting}
+            >
+              {isExporting ? (
+                <ActivityIndicator color="#fff" size="small" />
+              ) : (
+                <>
+                  <IconSymbol name="doc.text" size={20} color="#fff" />
+                  <Text className="text-background font-semibold">Exportar Comissões</Text>
+                </>
+              )}
+            </TouchableOpacity>
           </View>
 
           {/* Service Popularity */}

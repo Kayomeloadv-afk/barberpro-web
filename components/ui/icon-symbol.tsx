@@ -52,6 +52,8 @@ const MAPPING = {
   "person.fill.questionmark": "help-outline",
   "link": "link",
   "qrcode": "qr-code",
+  "doc.text": "description",
+  "printer": "print",
 } as IconMapping;
 
 /**
