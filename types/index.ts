@@ -106,6 +106,9 @@ export interface Appointment {
 // Tipo de Registro Financeiro
 export type FinancialRecordType = 'income' | 'expense';
 
+// Método de Pagamento
+export type PaymentMethod = 'cash' | 'card' | 'pix' | 'stripe' | 'other';
+
 // Registro Financeiro
 export interface FinancialRecord {
   id: string;
@@ -115,6 +118,8 @@ export interface FinancialRecord {
   description: string;
   appointmentId?: string;
   barberId?: string;
+  paymentMethod?: PaymentMethod;
+  paymentLinkId?: string;
   date: string;
   createdAt: string;
 }

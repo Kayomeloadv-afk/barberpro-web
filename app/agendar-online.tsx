@@ -73,11 +73,13 @@ export default function AgendarOnlineScreen() {
       const dayOfWeek = date.getDay();
       // Check if it's a work day
       if (state.settings.workDays.includes(dayOfWeek)) {
+        const dayNames = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+        const monthNames = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
         dates.push({
           date: date.toISOString().split("T")[0],
-          dayName: date.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", ""),
-          dayNumber: date.getDate().toString(),
-          month: date.toLocaleDateString("pt-BR", { month: "short" }).replace(".", ""),
+          dayName: dayNames[date.getDay()],
+          dayNumber: date.getDate().toString().padStart(2, '0'),
+          month: monthNames[date.getMonth()],
         });
       }
     }
@@ -210,7 +212,13 @@ export default function AgendarOnlineScreen() {
 
     Alert.alert(
       "Agendamento Confirmado!",
-      `Seu horário foi reservado para ${new Date(selectedDate).toLocaleDateString("pt-BR")} às ${selectedTime}.\n\nVocê receberá uma confirmação em breve.`,
+      `Seu horário foi reservado para ${(() => {
+        const date = new Date(selectedDate + 'T00:00:00');
+        const day = date.getDate().toString().padStart(2, '0');
+        const month = (date.getMonth() + 1).toString().padStart(2, '0');
+        const year = date.getFullYear();
+        return `${day}/${month}/${year}`;
+      })()} às ${selectedTime}.\n\nVocê receberá uma confirmação em breve.`,
       [
         {
           text: "OK",
@@ -739,11 +747,14 @@ export default function AgendarOnlineScreen() {
             <View className="flex-1">
               <Text className="text-muted text-sm">Data e Horário</Text>
               <Text className="text-foreground font-semibold">
-                {new Date(selectedDate).toLocaleDateString("pt-BR", {
-                  weekday: "long",
-                  day: "numeric",
-                  month: "long",
-                })}{" "}
+                {(() => {
+                  const date = new Date(selectedDate + 'T00:00:00');
+                  const days = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+                  const day = date.getDate().toString().padStart(2, '0');
+                  const month = (date.getMonth() + 1).toString().padStart(2, '0');
+                  const year = date.getFullYear();
+                  return `${days[date.getDay()]}, ${day}/${month}/${year}`;
+                })()}{" "}
                 às {selectedTime}
               </Text>
             </View>

@@ -6,6 +6,7 @@ import { ScreenContainer } from "@/components/screen-container";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { useColors } from "@/hooks/use-colors";
 import { useData, formatCurrency, generateId } from "@/lib/data-context";
+import { formatDateTimeBR } from "@/lib/date-utils";
 import { ProfitDistribution } from "@/types";
 
 const MONTHS = [
@@ -251,13 +252,7 @@ export default function DistribuicaoScreen() {
                 <View className="ml-3">
                   <Text className="text-success font-semibold">Distribuição Registrada</Text>
                   <Text className="text-muted text-sm">
-                    {new Date(existingDistribution.distributedAt!).toLocaleDateString('pt-BR', {
-                      day: '2-digit',
-                      month: '2-digit',
-                      year: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
+                    {formatDateTimeBR(existingDistribution.distributedAt!)}
                   </Text>
                 </View>
               </View>

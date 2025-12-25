@@ -190,3 +190,39 @@
 - [x] Adicionar opção de compartilhar foto
 - [x] Marcar fotos como destaque no portfólio
 - [x] Adicionar botão de foto após concluir atendimento
+
+## Ajustes de Formato de Data
+- [x] Alterar formato de data para DD/MM/AAAA em todo o aplicativo
+- [x] Atualizar função formatDate no data-context
+- [x] Verificar todas as telas que exibem datas
+
+## Sistema de Pagamento com Stripe
+- [x] Configurar integração com Stripe
+- [x] Criar tela de pagamento após concluir atendimento
+- [x] Gerar link de pagamento para envio via WhatsApp
+- [x] Gerar QR Code de pagamento para leitura presencial
+- [x] Registrar pagamento automaticamente na gestão financeira
+- [x] Adicionar tipo PaymentMethod ao sist## Página Inicial por Perfil de Acesso
+- [x] Criar página inicial personalizada para Gestor
+- [x] Criar página inicial personalizada para Assistente
+- [x] Criar página inicial personalizada para Barbeiro
+- [x] Exibir informações relevantes conforme permissõesl
+
+## Correção de Navegação
+- [x] Corrigir botões de voltar em todas as telas
+- [x] Ajustar nomenclatura dos headers (headerBackTitle = 'Voltar')
+- [ ] Garantir navegação consistente
+
+## Site Web Responsivo
+- [x] Criar versão web do aplicativo
+- [x] Implementar dashboard com estatísticas
+- [x] Implementar gestão de agenda
+- [x] Implementar gestão de clientes
+- [x] Implementar gestão de equipe
+- [x] Implementar gestão de serviços
+- [x] Implementar controle financeiro
+- [x] Implementar tema claro/escuro
+- [x] Design responsivo para mobile e desktop
+- [ ] Implementar todas as funcionalidades do mobile
+- [ ] Design responsivo para desktop e tablet
+- [ ] Manter consistência visual com o app

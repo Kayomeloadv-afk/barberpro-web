@@ -15,6 +15,7 @@ import { ScreenContainer } from '@/components/screen-container';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { useColors } from '@/hooks/use-colors';
 import { useData } from '@/lib/data-context';
+import { formatDateBR } from '@/lib/date-utils';
 import {
   formatReferralCode,
   generateShareMessage,
@@ -376,12 +377,12 @@ export default function IndicacoesScreen() {
                         </Text>
                       </View>
                       <Text className="text-muted text-xs mt-2">
-                        {new Date(referral.createdAt).toLocaleDateString('pt-BR')}
+                        {formatDateBR(referral.createdAt)}
                         {referral.completedAt && (
                           <Text>
                             {' '}
                             • Concluída em{' '}
-                            {new Date(referral.completedAt).toLocaleDateString('pt-BR')}
+                            {formatDateBR(referral.completedAt)}
                           </Text>
                         )}
                       </Text>

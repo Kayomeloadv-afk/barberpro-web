@@ -113,7 +113,14 @@ export default function RecepcaoDashboardScreen() {
             <View>
               <Text className="text-foreground text-2xl font-bold">Recepção</Text>
               <Text className="text-muted">
-                {new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}
+                {(() => {
+                  const today = new Date();
+                  const days = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+                  const day = today.getDate().toString().padStart(2, '0');
+                  const month = (today.getMonth() + 1).toString().padStart(2, '0');
+                  const year = today.getFullYear();
+                  return `${days[today.getDay()]}, ${day}/${month}/${year}`;
+                })()}
               </Text>
             </View>
             {state.settings.logoUrl && (

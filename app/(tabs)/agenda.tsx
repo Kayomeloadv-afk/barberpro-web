@@ -247,11 +247,13 @@ export default function AgendaScreen() {
       {/* Selected Date Header */}
       <View className="flex-row justify-between items-center mb-3">
         <Text className="text-lg font-semibold text-foreground">
-          {selectedDate.toLocaleDateString('pt-BR', {
-            weekday: 'long',
-            day: 'numeric',
-            month: 'long',
-          })}
+          {(() => {
+            const days = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+            const day = selectedDate.getDate().toString().padStart(2, '0');
+            const month = (selectedDate.getMonth() + 1).toString().padStart(2, '0');
+            const year = selectedDate.getFullYear();
+            return `${days[selectedDate.getDay()]}, ${day}/${month}/${year}`;
+          })()}
         </Text>
         <Text className="text-muted">
           {appointmentsForDate.length} agendamento{appointmentsForDate.length !== 1 ? 's' : ''}

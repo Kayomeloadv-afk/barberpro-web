@@ -6,6 +6,7 @@ import { ScreenContainer } from "@/components/screen-container";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { useColors } from "@/hooks/use-colors";
 import { useData, formatCurrency, generateId } from "@/lib/data-context";
+import { formatDateBR } from "@/lib/date-utils";
 import { Commission } from "@/types";
 
 const MONTHS = [
@@ -279,8 +280,7 @@ export default function PagarComissoesScreen() {
                     <View className="flex-row items-center justify-center mt-3 py-2 bg-success/10 rounded-xl">
                       <IconSymbol name="checkmark.circle.fill" size={20} color={colors.success} />
                       <Text className="text-success font-medium ml-2">
-                        Pago em{' '}
-                        {new Date(bc.existingCommission!.paidAt!).toLocaleDateString('pt-BR')}
+                        Pago em {formatDateBR(bc.existingCommission!.paidAt!)}
                       </Text>
                     </View>
                   ) : (

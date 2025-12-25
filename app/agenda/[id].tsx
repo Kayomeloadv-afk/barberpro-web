@@ -321,12 +321,14 @@ export default function AgendamentoDetailScreen() {
               <IconSymbol name="calendar" size={24} color={colors.primary} />
               <View className="ml-4">
                 <Text className="text-foreground font-semibold text-lg">
-                  {new Date(appointment.date).toLocaleDateString('pt-BR', {
-                    weekday: 'long',
-                    day: 'numeric',
-                    month: 'long',
-                    year: 'numeric',
-                  })}
+                  {(() => {
+                    const date = new Date(appointment.date + 'T00:00:00');
+                    const days = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+                    const day = date.getDate().toString().padStart(2, '0');
+                    const month = (date.getMonth() + 1).toString().padStart(2, '0');
+                    const year = date.getFullYear();
+                    return `${days[date.getDay()]}, ${day}/${month}/${year}`;
+                  })()}
                 </Text>
                 <Text className="text-muted">às {appointment.time}</Text>
               </View>
@@ -480,17 +482,31 @@ export default function AgendamentoDetailScreen() {
             </View>
           )}
 
-          {/* Add Photo Button - Only for completed appointments */}
+          {/* Payment and Photo Buttons - Only for completed appointments */}
           {appointment.status === 'completed' && (
-            <TouchableOpacity
-              className="bg-primary/10 rounded-xl py-4 items-center border border-primary/30 active:opacity-80 mb-4 flex-row justify-center gap-2"
-              onPress={() => router.push(`/mais/galeria/nova?appointmentId=${appointment.id}&clientId=${appointment.clientId}&barberId=${appointment.barberId}` as any)}
-            >
-              <IconSymbol name="camera.fill" size={20} color={colors.primary} />
-              <Text style={{ color: colors.primary }} className="font-semibold text-lg">
-                Adicionar Foto do Corte
-              </Text>
-            </TouchableOpacity>
+            <View className="gap-3 mb-4">
+              {/* Payment Button */}
+              <TouchableOpacity
+                className="bg-success rounded-xl py-4 items-center active:opacity-80 flex-row justify-center gap-2"
+                onPress={() => router.push(`/agenda/pagamento?appointmentId=${appointment.id}` as any)}
+              >
+                <IconSymbol name="dollarsign.circle.fill" size={20} color="#FFF" />
+                <Text className="text-white font-semibold text-lg">
+                  Registrar Pagamento
+                </Text>
+              </TouchableOpacity>
+
+              {/* Add Photo Button */}
+              <TouchableOpacity
+                className="bg-primary/10 rounded-xl py-4 items-center border border-primary/30 active:opacity-80 flex-row justify-center gap-2"
+                onPress={() => router.push(`/mais/galeria/nova?appointmentId=${appointment.id}&clientId=${appointment.clientId}&barberId=${appointment.barberId}` as any)}
+              >
+                <IconSymbol name="camera.fill" size={20} color={colors.primary} />
+                <Text style={{ color: colors.primary }} className="font-semibold text-lg">
+                  Adicionar Foto do Corte
+                </Text>
+              </TouchableOpacity>
+            </View>
           )}
 
           {/* Delete Button */}

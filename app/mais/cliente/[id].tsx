@@ -6,6 +6,7 @@ import { ScreenContainer } from "@/components/screen-container";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { useColors } from "@/hooks/use-colors";
 import { useData, formatCurrency, formatDate, generateId } from "@/lib/data-context";
+import { formatDateBR, formatDateTimeBR } from "@/lib/date-utils";
 import { AppointmentStatus, PointsTransaction, RewardRedemption, Referral, HaircutPhoto } from "@/types";
 import {
   getClientTier,
@@ -736,7 +737,7 @@ function LoyaltySection({
                   <View className="flex-1">
                     <Text className="text-foreground font-medium">{reward.name}</Text>
                     <Text className="text-muted text-xs">
-                      Válido até {new Date(redemption.expiresAt).toLocaleDateString('pt-BR')}
+                      Válido até {formatDateBR(redemption.expiresAt)}
                     </Text>
                   </View>
                   <View className="bg-success px-3 py-1 rounded-full">
@@ -797,7 +798,7 @@ function LoyaltySection({
                 <View className="flex-1">
                   <Text className="text-foreground text-sm">{transaction.description}</Text>
                   <Text className="text-muted text-xs">
-                    {new Date(transaction.createdAt).toLocaleDateString('pt-BR')}
+                    {formatDateBR(transaction.createdAt)}
                   </Text>
                 </View>
                 <Text
@@ -1049,7 +1050,7 @@ function ReferralSection({
                     {item.referred?.name || 'Cliente'}
                   </Text>
                   <Text className="text-muted text-xs">
-                    {new Date(item.createdAt).toLocaleDateString('pt-BR')}
+                    {formatDateBR(item.createdAt)}
                   </Text>
                 </View>
                 <View
@@ -1200,7 +1201,7 @@ function BirthdaySection({
                 <View>
                   <Text className="text-foreground text-sm">{transaction.description}</Text>
                   <Text className="text-muted text-xs">
-                    {new Date(transaction.createdAt).toLocaleDateString('pt-BR')}
+                    {formatDateBR(transaction.createdAt)}
                   </Text>
                 </View>
               </View>
@@ -1330,7 +1331,7 @@ function InstagramSection({
             {/* Info da análise */}
             <View className="flex-row justify-between items-center">
               <Text className="text-muted text-xs">
-                Analisado em {new Date(analysis.analyzedAt).toLocaleDateString('pt-BR')}
+                Analisado em {formatDateBR(analysis.analyzedAt)}
                 {' • '}Confiança: {Math.round(analysis.confidence * 100)}%
               </Text>
               {needsUpdate && (
@@ -1417,11 +1418,10 @@ function ClientGallerySection({
 
   const formatPhotoDate = (dateStr: string) => {
     const date = new Date(dateStr);
-    return date.toLocaleDateString('pt-BR', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    });
+    const day = date.getDate().toString().padStart(2, '0');
+    const month = (date.getMonth() + 1).toString().padStart(2, '0');
+    const year = date.getFullYear();
+    return `${day}/${month}/${year}`;
   };
 
   if (clientPhotos.length === 0) {

@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BarberPro - Sistema de Gestão para Barbearias</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0a7ea4;
+      --background: #ffffff;
+      --surface: #f5f5f5;
+      --foreground: #11181C;
+      --muted: #687076;
+      --border: #E5E7EB;
+      --success: #22C55E;
+      --warning: #F59E0B;
+      --error: #EF4444;
+    }
+    
+    [data-theme="dark"] {
+      --primary: #0a7ea4;
+      --background: #151718;
+      --surface: #1e2022;
+      --foreground: #ECEDEE;
+      --muted: #9BA1A6;
+      --border: #334155;
+      --success: #4ADE80;
+      --warning: #FBBF24;
+      --error: #F87171;
+    }
+    
+    * {
+      font-family: 'Inter', sans-serif;
+    }
+    
+    body {
+      background-color: var(--background);
+      color: var(--foreground);
+      transition: background-color 0.3s, color 0.3s;
+    }
+    
+    .bg-surface { background-color: var(--surface); }
+    .bg-primary { background-color: var(--primary); }
+    .text-primary { color: var(--primary); }
+    .text-muted { color: var(--muted); }
+    .text-foreground { color: var(--foreground); }
+    .border-border { border-color: var(--border); }
+    .text-success { color: var(--success); }
+    .text-warning { color: var(--warning); }
+    .text-error { color: var(--error); }
+    .bg-success { background-color: var(--success); }
+    .bg-warning { background-color: var(--warning); }
+    .bg-error { background-color: var(--error); }
+    
+    .sidebar {
+      width: 280px;
+      min-height: 100vh;
+      background-color: var(--surface);
+      border-right: 1px solid var(--border);
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 40;
+      transition: transform 0.3s ease;
+    }
+    
+    .main-content {
+      margin-left: 280px;
+      min-height: 100vh;
+      background-color: var(--background);
+    }
+    
+    @media (max-width: 1024px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .main-content {
+        margin-left: 0;
+      }
+    }
+    
+    .nav-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin: 4px 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .nav-item:hover {
+      background-color: var(--border);
+    }
+    
+    .nav-item.active {
+      background-color: var(--primary);
+      color: white;
+    }
+    
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    
+    .stat-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    
+    .btn-primary {
+      background-color: var(--primary);
+      color: white;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+    
+    .btn-secondary {
+      background-color: var(--surface);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .btn-secondary:hover {
+      background-color: var(--border);
+    }
+    
+    .input-field {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background-color: var(--background);
+      color: var(--foreground);
+      font-size: 14px;
+    }
+    
+    .input-field:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    
+    .table-container {
+      overflow-x: auto;
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    th {
+      font-weight: 600;
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+    
+    tr:hover {
+      background-color: var(--surface);
+    }
+    
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    
+    .badge-success {
+      background-color: rgba(34, 197, 94, 0.1);
+      color: var(--success);
+    }
+    
+    .badge-warning {
+      background-color: rgba(245, 158, 11, 0.1);
+      color: var(--warning);
+    }
+    
+    .badge-error {
+      background-color: rgba(239, 68, 68, 0.1);
+      color: var(--error);
+    }
+    
+    .badge-primary {
+      background-color: rgba(10, 126, 164, 0.1);
+      color: var(--primary);
+    }
+    
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .modal.open {
+      display: flex;
+    }
+    
+    .modal-content {
+      background-color: var(--background);
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 500px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    
+    .overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 30;
+    }
+    
+    .overlay.open {
+      display: block;
+    }
+    
+    @media (min-width: 1025px) {
+      .overlay {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Overlay para mobile -->
+  <div id="overlay" class="overlay" onclick="toggleSidebar()"></div>
+  
+  <!-- Sidebar -->
+  <aside id="sidebar" class="sidebar">
+    <div class="p-6">
+      <div class="flex items-center gap-3 mb-8">
+        <div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-bold text-lg text-foreground">BarberPro</h1>
+          <p class="text-xs text-muted">Gestão de Barbearia</p>
+        </div>
+      </div>
+      
+      <nav>
+        <div class="nav-item active" onclick="showPage('dashboard')">
+          <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+          </svg>
+          <span>Início</span>
+        </div>
+        
+        <div class="nav-item" onclick="showPage('agenda')">
+          <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+          </svg>
+          <span>Agenda</span>
+        </div>
+        
+        <div class="nav-item" onclick="showPage('clientes')">
+          <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+          </svg>
+          <span>Clientes</span>
+        </div>
+        
+        <div class="nav-item" onclick="showPage('equipe')">
+          <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+          <span>Equipe</span>
+        </div>
+        
+        <div class="nav-item" onclick="showPage('servicos')">
+          <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z"/>
+          </svg>
+          <span>Serviços</span>
+        </div>
+        
+        <div class="nav-item" onclick="showPage('financeiro')">
+          <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span>Financeiro</span>
+        </div>
+        
+        <div class="nav-item" onclick="showPage('relatorios')">
+          <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+          </svg>
+          <span>Relatórios</span>
+        </div>
+        
+        <div class="nav-item" onclick="showPage('configuracoes')">
+          <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          <span>Configurações</span>
+        </div>
+      </nav>
+    </div>
+    
+    <div class="absolute bottom-0 left-0 right-0 p-4 border-t border-border">
+      <div class="flex items-center gap-3">
+        <div class="avatar bg-primary text-white">G</div>
+        <div class="flex-1">
+          <p class="text-sm font-medium text-foreground">Gestor</p>
+          <p class="text-xs text-muted">Administrador</p>
+        </div>
+        <button onclick="toggleTheme()" class="p-2 rounded-lg hover:bg-surface">
+          <svg id="themeIcon" class="w-5 h-5 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </aside>
+  
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Header Mobile -->
+    <header class="lg:hidden sticky top-0 bg-surface border-b border-border p-4 flex items-center justify-between z-20">
+      <button onclick="toggleSidebar()" class="p-2 rounded-lg hover:bg-border">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+      <h1 class="font-bold text-lg">BarberPro</h1>
+      <button onclick="toggleTheme()" class="p-2 rounded-lg hover:bg-border">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+        </svg>
+      </button>
+    </header>
+    
+    <!-- Page Content -->
+    <div class="p-4 lg:p-8">
+      <!-- Dashboard Page -->
+      <div id="page-dashboard" class="page">
+        <div class="mb-6">
+          <h1 class="text-2xl lg:text-3xl font-bold text-foreground">Barbearia Premium</h1>
+          <p class="text-muted" id="currentDate"></p>
+        </div>
+        
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <div class="stat-card">
+            <div class="flex items-center mb-2">
+              <div class="w-10 h-10 rounded-full flex items-center justify-center mr-3" style="background-color: rgba(10, 126, 164, 0.2);">
+                <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+              </div>
+              <span class="text-muted text-sm">Hoje</span>
+            </div>
+            <p class="text-2xl font-bold text-foreground" id="todayAppointments">12</p>
+            <p class="text-xs text-muted">8 concluídos</p>
+          </div>
+          
+          <div class="stat-card">
+            <div class="flex items-center mb-2">
+              <div class="w-10 h-10 rounded-full flex items-center justify-center mr-3" style="background-color: rgba(34, 197, 94, 0.2);">
+                <svg class="w-5 h-5 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+              </div>
+              <span class="text-muted text-sm">Faturamento Hoje</span>
+            </div>
+            <p class="text-2xl font-bold text-foreground" id="todayRevenue">R$ 1.250,00</p>
+          </div>
+          
+          <div class="stat-card">
+            <div class="flex items-center mb-2">
+              <div class="w-10 h-10 rounded-full flex items-center justify-center mr-3" style="background-color: rgba(139, 92, 246, 0.2);">
+                <svg class="w-5 h-5" style="color: #8B5CF6;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                </svg>
+              </div>
+              <span class="text-muted text-sm">Receita do Mês</span>
+            </div>
+            <p class="text-2xl font-bold text-foreground" id="monthRevenue">R$ 18.500,00</p>
+          </div>
+          
+          <div class="stat-card">
+            <div class="flex items-center mb-2">
+              <div class="w-10 h-10 rounded-full flex items-center justify-center mr-3" style="background-color: rgba(245, 158, 11, 0.2);">
+                <svg class="w-5 h-5 text-warning" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
+                </svg>
+              </div>
+              <span class="text-muted text-sm">Comissões Pendentes</span>
+            </div>
+            <p class="text-2xl font-bold text-foreground" id="pendingCommissions">R$ 3.200,00</p>
+          </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="mb-6">
+          <h2 class="text-lg font-semibold text-foreground mb-3">Ações Rápidas</h2>
+          <div class="flex flex-wrap gap-3">
+            <button class="btn-primary flex items-center gap-2" onclick="openModal('newAppointment')">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+              </svg>
+              Novo Agendamento
+            </button>
+            <button class="btn-secondary flex items-center gap-2" onclick="showPage('financeiro')">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              Nova Despesa
+            </button>
+          </div>
+        </div>
+        
+        <!-- Upcoming Appointments -->
+        <div class="card">
+          <div class="flex justify-between items-center mb-4">
+            <h2 class="text-lg font-semibold text-foreground">Próximos Agendamentos</h2>
+            <button class="text-primary text-sm font-medium" onclick="showPage('agenda')">Ver agenda</button>
+          </div>
+          
+          <div class="space-y-3" id="upcomingAppointments">
+            <!-- Appointments will be rendered here -->
+          </div>
+        </div>
+      </div>
+      
+      <!-- Agenda Page -->
+      <div id="page-agenda" class="page hidden">
+        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
+          <div>
+            <h1 class="text-2xl lg:text-3xl font-bold text-foreground">Agenda</h1>
+            <p class="text-muted">Gerencie os agendamentos da barbearia</p>
+          </div>
+          <button class="btn-primary flex items-center gap-2" onclick="openModal('newAppointment')">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+            </svg>
+            Novo Agendamento
+          </button>
+        </div>
+        
+        <!-- Date Filter -->
+        <div class="card mb-6">
+          <div class="flex flex-wrap items-center gap-4">
+            <div>
+              <label class="text-sm text-muted block mb-1">Data</label>
+              <input type="date" id="filterDate" class="input-field" onchange="filterAppointments()">
+            </div>
+            <div>
+              <label class="text-sm text-muted block mb-1">Barbeiro</label>
+              <select id="filterBarber" class="input-field" onchange="filterAppointments()">
+                <option value="">Todos</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-sm text-muted block mb-1">Status</label>
+              <select id="filterStatus" class="input-field" onchange="filterAppointments()">
+                <option value="">Todos</option>
+                <option value="scheduled">Agendado</option>
+                <option value="confirmed">Confirmado</option>
+                <option value="completed">Concluído</option>
+                <option value="cancelled">Cancelado</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Appointments Table -->
+        <div class="card">
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Horário</th>
+                  <th>Cliente</th>
+                  <th>Serviço</th>
+                  <th>Barbeiro</th>
+                  <th>Valor</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="appointmentsTable">
+                <!-- Appointments will be rendered here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Clientes Page -->
+      <div id="page-clientes" class="page hidden">
+        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
+          <div>
+            <h1 class="text-2xl lg:text-3xl font-bold text-foreground">Clientes</h1>
+            <p class="text-muted">Gerencie sua base de clientes</p>
+          </div>
+          <button class="btn-primary flex items-center gap-2" onclick="openModal('newClient')">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+            </svg>
+            Novo Cliente
+          </button>
+        </div>
+        
+        <!-- Search -->
+        <div class="card mb-6">
+          <div class="flex gap-4">
+            <input type="text" id="searchClient" class="input-field flex-1" placeholder="Buscar cliente por nome ou telefone..." oninput="searchClients()">
+          </div>
+        </div>
+        
+        <!-- Clients Table -->
+        <div class="card">
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Cliente</th>
+                  <th>Telefone</th>
+                  <th>Última Visita</th>
+                  <th>Total Visitas</th>
+                  <th>Pontos</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="clientsTable">
+                <!-- Clients will be rendered here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Equipe Page -->
+      <div id="page-equipe" class="page hidden">
+        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
+          <div>
+            <h1 class="text-2xl lg:text-3xl font-bold text-foreground">Equipe</h1>
+            <p class="text-muted">Gerencie os barbeiros da sua equipe</p>
+          </div>
+          <button class="btn-primary flex items-center gap-2" onclick="openModal('newBarber')">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+            </svg>
+            Novo Barbeiro
+          </button>
+        </div>
+        
+        <!-- Barbers Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="barbersGrid">
+          <!-- Barbers will be rendered here -->
+        </div>
+      </div>
+      
+      <!-- Serviços Page -->
+      <div id="page-servicos" class="page hidden">
+        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
+          <div>
+            <h1 class="text-2xl lg:text-3xl font-bold text-foreground">Serviços</h1>
+            <p class="text-muted">Gerencie os serviços oferecidos</p>
+          </div>
+          <button class="btn-primary flex items-center gap-2" onclick="openModal('newService')">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+            </svg>
+            Novo Serviço
+          </button>
+        </div>
+        
+        <!-- Services Table -->
+        <div class="card">
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Serviço</th>
+                  <th>Preço</th>
+                  <th>Duração</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="servicesTable">
+                <!-- Services will be rendered here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Financeiro Page -->
+      <div id="page-financeiro" class="page hidden">
+        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
+          <div>
+            <h1 class="text-2xl lg:text-3xl font-bold text-foreground">Financeiro</h1>
+            <p class="text-muted">Controle financeiro da barbearia</p>
+          </div>
+          <div class="flex gap-2">
+            <button class="btn-primary flex items-center gap-2" onclick="openModal('newIncome')">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+              </svg>
+              Nova Receita
+            </button>
+            <button class="btn-secondary flex items-center gap-2" onclick="openModal('newExpense')">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/>
+              </svg>
+              Nova Despesa
+            </button>
+          </div>
+        </div>
+        
+        <!-- Financial Summary -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          <div class="stat-card">
+            <p class="text-muted text-sm mb-1">Receitas do Mês</p>
+            <p class="text-2xl font-bold text-success" id="monthIncome">R$ 18.500,00</p>
+          </div>
+          <div class="stat-card">
+            <p class="text-muted text-sm mb-1">Despesas do Mês</p>
+            <p class="text-2xl font-bold text-error" id="monthExpenses">R$ 5.200,00</p>
+          </div>
+          <div class="stat-card">
+            <p class="text-muted text-sm mb-1">Lucro do Mês</p>
+            <p class="text-2xl font-bold text-foreground" id="monthProfit">R$ 13.300,00</p>
+          </div>
+        </div>
+        
+        <!-- Financial Records -->
+        <div class="card">
+          <h2 class="text-lg font-semibold text-foreground mb-4">Movimentações</h2>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Descrição</th>
+                  <th>Categoria</th>
+                  <th>Valor</th>
+                  <th>Tipo</th>
+                </tr>
+              </thead>
+              <tbody id="financialTable">
+                <!-- Financial records will be rendered here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Relatórios Page -->
+      <div id="page-relatorios" class="page hidden">
+        <div class="mb-6">
+          <h1 class="text-2xl lg:text-3xl font-bold text-foreground">Relatórios</h1>
+          <p class="text-muted">Análise de desempenho da barbearia</p>
+        </div>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="card">
+            <h2 class="text-lg font-semibold text-foreground mb-4">Faturamento por Período</h2>
+            <div class="h-64 flex items-center justify-center text-muted">
+              Gráfico de faturamento
+            </div>
+          </div>
+          
+          <div class="card">
+            <h2 class="text-lg font-semibold text-foreground mb-4">Serviços Mais Populares</h2>
+            <div class="h-64 flex items-center justify-center text-muted">
+              Gráfico de serviços
+            </div>
+          </div>
+          
+          <div class="card">
+            <h2 class="text-lg font-semibold text-foreground mb-4">Desempenho por Barbeiro</h2>
+            <div class="h-64 flex items-center justify-center text-muted">
+              Gráfico de barbeiros
+            </div>
+          </div>
+          
+          <div class="card">
+            <h2 class="text-lg font-semibold text-foreground mb-4">Horários de Pico</h2>
+            <div class="h-64 flex items-center justify-center text-muted">
+              Gráfico de horários
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Configurações Page -->
+      <div id="page-configuracoes" class="page hidden">
+        <div class="mb-6">
+          <h1 class="text-2xl lg:text-3xl font-bold text-foreground">Configurações</h1>
+          <p class="text-muted">Configure sua barbearia</p>
+        </div>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="card">
+            <h2 class="text-lg font-semibold text-foreground mb-4">Informações da Barbearia</h2>
+            <div class="space-y-4">
+              <div>
+                <label class="text-sm text-muted block mb-1">Nome da Barbearia</label>
+                <input type="text" class="input-field" value="Barbearia Premium" id="barbershopName">
+              </div>
+              <div>
+                <label class="text-sm text-muted block mb-1">Telefone</label>
+                <input type="text" class="input-field" value="(11) 99999-9999" id="barbershopPhone">
+              </div>
+              <div>
+                <label class="text-sm text-muted block mb-1">Endereço</label>
+                <input type="text" class="input-field" value="Rua das Flores, 123" id="barbershopAddress">
+              </div>
+              <button class="btn-primary">Salvar Alterações</button>
+            </div>
+          </div>
+          
+          <div class="card">
+            <h2 class="text-lg font-semibold text-foreground mb-4">Horário de Funcionamento</h2>
+            <div class="space-y-4">
+              <div class="flex gap-4">
+                <div class="flex-1">
+                  <label class="text-sm text-muted block mb-1">Abertura</label>
+                  <input type="time" class="input-field" value="09:00" id="openTime">
+                </div>
+                <div class="flex-1">
+                  <label class="text-sm text-muted block mb-1">Fechamento</label>
+                  <input type="time" class="input-field" value="19:00" id="closeTime">
+                </div>
+              </div>
+              <div>
+                <label class="text-sm text-muted block mb-2">Dias de Funcionamento</label>
+                <div class="flex flex-wrap gap-2">
+                  <label class="flex items-center gap-2">
+                    <input type="checkbox" checked> Seg
+                  </label>
+                  <label class="flex items-center gap-2">
+                    <input type="checkbox" checked> Ter
+                  </label>
+                  <label class="flex items-center gap-2">
+                    <input type="checkbox" checked> Qua
+                  </label>
+                  <label class="flex items-center gap-2">
+                    <input type="checkbox" checked> Qui
+                  </label>
+                  <label class="flex items-center gap-2">
+                    <input type="checkbox" checked> Sex
+                  </label>
+                  <label class="flex items-center gap-2">
+                    <input type="checkbox" checked> Sáb
+                  </label>
+                  <label class="flex items-center gap-2">
+                    <input type="checkbox"> Dom
+                  </label>
+                </div>
+              </div>
+              <button class="btn-primary">Salvar Alterações</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  
+  <!-- Modal: Novo Agendamento -->
+  <div id="modal-newAppointment" class="modal">
+    <div class="modal-content">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-bold text-foreground">Novo Agendamento</h2>
+        <button onclick="closeModal('newAppointment')" class="p-2 hover:bg-surface rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <form onsubmit="saveAppointment(event)" class="space-y-4">
+        <div>
+          <label class="text-sm text-muted block mb-1">Cliente</label>
+          <select class="input-field" id="appointmentClient" required>
+            <option value="">Selecione um cliente</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-sm text-muted block mb-1">Serviço</label>
+          <select class="input-field" id="appointmentService" required>
+            <option value="">Selecione um serviço</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-sm text-muted block mb-1">Barbeiro</label>
+          <select class="input-field" id="appointmentBarber" required>
+            <option value="">Selecione um barbeiro</option>
+          </select>
+        </div>
+        <div class="flex gap-4">
+          <div class="flex-1">
+            <label class="text-sm text-muted block mb-1">Data</label>
+            <input type="date" class="input-field" id="appointmentDate" required>
+          </div>
+          <div class="flex-1">
+            <label class="text-sm text-muted block mb-1">Horário</label>
+            <input type="time" class="input-field" id="appointmentTime" required>
+          </div>
+        </div>
+        <div>
+          <label class="text-sm text-muted block mb-1">Observações</label>
+          <textarea class="input-field" id="appointmentNotes" rows="2"></textarea>
+        </div>
+        <div class="flex gap-3 pt-4">
+          <button type="button" class="btn-secondary flex-1" onclick="closeModal('newAppointment')">Cancelar</button>
+          <button type="submit" class="btn-primary flex-1">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <!-- Modal: Novo Cliente -->
+  <div id="modal-newClient" class="modal">
+    <div class="modal-content">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-bold text-foreground">Novo Cliente</h2>
+        <button onclick="closeModal('newClient')" class="p-2 hover:bg-surface rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <form onsubmit="saveClient(event)" class="space-y-4">
+        <div>
+          <label class="text-sm text-muted block mb-1">Nome</label>
+          <input type="text" class="input-field" id="clientName" required>
+        </div>
+        <div>
+          <label class="text-sm text-muted block mb-1">Telefone</label>
+          <input type="tel" class="input-field" id="clientPhone" required>
+        </div>
+        <div>
+          <label class="text-sm text-muted block mb-1">Email</label>
+          <input type="email" class="input-field" id="clientEmail">
+        </div>
+        <div>
+          <label class="text-sm text-muted block mb-1">Data de Nascimento</label>
+          <input type="date" class="input-field" id="clientBirthdate">
+        </div>
+        <div class="flex gap-3 pt-4">
+          <button type="button" class="btn-secondary flex-1" onclick="closeModal('newClient')">Cancelar</button>
+          <button type="submit" class="btn-primary flex-1">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <script src="app.js"></script>
+</body>
+</html>

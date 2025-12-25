@@ -344,10 +344,23 @@ export function formatCurrency(value: number): string {
   });
 }
 
-// Helper function to format date
+// Helper function to format date (DD/MM/AAAA)
 export function formatDate(dateString: string): string {
-  const date = new Date(dateString);
-  return date.toLocaleDateString('pt-BR');
+  const date = new Date(dateString + 'T00:00:00');
+  const day = date.getDate().toString().padStart(2, '0');
+  const month = (date.getMonth() + 1).toString().padStart(2, '0');
+  const year = date.getFullYear();
+  return `${day}/${month}/${year}`;
+}
+
+// Helper function to format date with day of week
+export function formatDateWithDay(dateString: string): string {
+  const date = new Date(dateString + 'T00:00:00');
+  const days = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+  const day = date.getDate().toString().padStart(2, '0');
+  const month = (date.getMonth() + 1).toString().padStart(2, '0');
+  const year = date.getFullYear();
+  return `${days[date.getDay()]}, ${day}/${month}/${year}`;
 }
 
 // Helper function to format time
