@@ -16,6 +16,7 @@ import {
   PointsTransaction,
   RewardRedemption,
   Referral,
+  HaircutPhoto,
 } from '@/types';
 
 const STORAGE_KEY = '@barberpro_data';
@@ -51,6 +52,7 @@ const initialState: AppState = {
   pointsTransactions: [],
   rewardRedemptions: [],
   referrals: [],
+  haircutPhotos: [],
   settings: initialSettings,
 };
 
@@ -91,6 +93,9 @@ type Action =
   | { type: 'UPDATE_REWARD_REDEMPTION'; payload: RewardRedemption }
   | { type: 'ADD_REFERRAL'; payload: Referral }
   | { type: 'UPDATE_REFERRAL'; payload: Referral }
+  | { type: 'ADD_HAIRCUT_PHOTO'; payload: HaircutPhoto }
+  | { type: 'UPDATE_HAIRCUT_PHOTO'; payload: HaircutPhoto }
+  | { type: 'DELETE_HAIRCUT_PHOTO'; payload: string }
   | { type: 'RESTORE_BACKUP'; payload: Partial<AppState> }
   | { type: 'CLEAR_ALL_DATA' };
 
@@ -233,12 +238,30 @@ function reducer(state: AppState, action: Action): AppState {
           r.id === action.payload.id ? action.payload : r
         ),
       };
+    case 'ADD_HAIRCUT_PHOTO':
+      return {
+        ...state,
+        haircutPhotos: [...state.haircutPhotos, action.payload],
+      };
+    case 'UPDATE_HAIRCUT_PHOTO':
+      return {
+        ...state,
+        haircutPhotos: state.haircutPhotos.map((p) =>
+          p.id === action.payload.id ? action.payload : p
+        ),
+      };
+    case 'DELETE_HAIRCUT_PHOTO':
+      return {
+        ...state,
+        haircutPhotos: state.haircutPhotos.filter((p) => p.id !== action.payload),
+      };
     case 'RESTORE_BACKUP':
       return {
         ...initialState,
         ...action.payload,
         // Mapeia rewards para loyaltyRewards se necessário (compatibilidade de backup)
         loyaltyRewards: action.payload.loyaltyRewards || (action.payload as any).rewards || [],
+        haircutPhotos: action.payload.haircutPhotos || [],
       };
     case 'CLEAR_ALL_DATA':
       return initialState;

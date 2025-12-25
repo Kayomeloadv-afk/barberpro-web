@@ -91,6 +91,12 @@ export default function MaisScreen() {
               subtitle="Indique amigos e ganhe pontos"
               onPress={() => router.push('/mais/indicacoes' as any)}
             />
+            <MenuItem
+              icon="photo"
+              title="Galeria de Cortes"
+              subtitle="Portfólio de trabalhos"
+              onPress={() => router.push('/mais/galeria' as any)}
+            />
           </View>
         </View>
 

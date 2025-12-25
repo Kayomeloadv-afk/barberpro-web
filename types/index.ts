@@ -69,6 +69,23 @@ export interface InstagramAnalysis {
   confidence: number; // 0-1 confiança da análise
 }
 
+// Categoria de Corte
+export type HaircutCategory = 'degradê' | 'undercut' | 'pompadour' | 'fade' | 'clássico' | 'moderno' | 'barba' | 'outro';
+
+// Foto de Corte / Portfólio
+export interface HaircutPhoto {
+  id: string;
+  photoUrl: string; // URL da foto em base64 ou arquivo local
+  clientId?: string; // cliente associado (opcional)
+  barberId: string; // barbeiro que fez o corte
+  appointmentId?: string; // agendamento associado (opcional)
+  category: HaircutCategory;
+  tags: string[]; // tags adicionais
+  description?: string; // descrição do corte
+  isFeatured: boolean; // destaque no portfólio
+  createdAt: string;
+}
+
 // Status do Agendamento
 export type AppointmentStatus = 'scheduled' | 'confirmed' | 'completed' | 'cancelled';
 
@@ -250,5 +267,6 @@ export interface AppState {
   pointsTransactions: PointsTransaction[];
   rewardRedemptions: RewardRedemption[];
   referrals: Referral[];
+  haircutPhotos: HaircutPhoto[];
   settings: ShopSettings;
 }

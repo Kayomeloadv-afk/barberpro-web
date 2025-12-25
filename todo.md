@@ -176,3 +176,17 @@
 - [x] Buscar foto do perfil do Instagram automaticamente
 - [x] Implementar análise de perfil por IA para identificar estilo/preferências
 - [x] Exibir sugestões de estilo baseadas na análise do perfil
+
+## Galeria de Cortes / Portfólio
+- [x] Criar tipos para fotos de cortes (HaircutPhoto)
+- [x] Adicionar galeria ao estado do aplicativo
+- [x] Implementar tela de galeria com grid de fotos
+- [x] Permitir upload de fotos com câmera ou galeria
+- [x] Associar foto ao cliente, barbeiro e agendamento
+- [x] Adicionar tags/categorias aos cortes
+- [x] Exibir galeria no perfil do cliente
+- [x] Exibir portfólio no perfil do barbeiro
+- [x] Permitir visualização em tela cheia
+- [x] Adicionar opção de compartilhar foto
+- [x] Marcar fotos como destaque no portfólio
+- [x] Adicionar botão de foto após concluir atendimento

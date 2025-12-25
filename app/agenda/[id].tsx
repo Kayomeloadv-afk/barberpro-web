@@ -480,6 +480,19 @@ export default function AgendamentoDetailScreen() {
             </View>
           )}
 
+          {/* Add Photo Button - Only for completed appointments */}
+          {appointment.status === 'completed' && (
+            <TouchableOpacity
+              className="bg-primary/10 rounded-xl py-4 items-center border border-primary/30 active:opacity-80 mb-4 flex-row justify-center gap-2"
+              onPress={() => router.push(`/mais/galeria/nova?appointmentId=${appointment.id}&clientId=${appointment.clientId}&barberId=${appointment.barberId}` as any)}
+            >
+              <IconSymbol name="camera.fill" size={20} color={colors.primary} />
+              <Text style={{ color: colors.primary }} className="font-semibold text-lg">
+                Adicionar Foto do Corte
+              </Text>
+            </TouchableOpacity>
+          )}
+
           {/* Delete Button */}
           <TouchableOpacity
             className="py-4 items-center mb-8 active:opacity-80"

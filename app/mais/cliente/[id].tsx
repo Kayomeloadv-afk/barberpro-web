@@ -1,4 +1,4 @@
-import { ScrollView, Text, View, TouchableOpacity, TextInput, Alert, FlatList } from "react-native";
+import { ScrollView, Text, View, TouchableOpacity, TextInput, Alert, FlatList, Image, Modal, Dimensions } from "react-native";
 import { useState, useMemo } from "react";
 import { useLocalSearchParams, useRouter, Stack } from "expo-router";
 
@@ -6,7 +6,7 @@ import { ScreenContainer } from "@/components/screen-container";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { useColors } from "@/hooks/use-colors";
 import { useData, formatCurrency, formatDate, generateId } from "@/lib/data-context";
-import { AppointmentStatus, PointsTransaction, RewardRedemption, Referral } from "@/types";
+import { AppointmentStatus, PointsTransaction, RewardRedemption, Referral, HaircutPhoto } from "@/types";
 import {
   getClientTier,
   getTotalPointsEarned,
@@ -483,6 +483,14 @@ export default function ClientePerfilScreen() {
                   colors={colors}
                 />)
               }
+
+              {/* Client Haircut Gallery */}
+              <ClientGallerySection
+                clientId={client.id}
+                state={state}
+                colors={colors}
+                router={router}
+              />
 
               {/* Appointment History */}
               <View className="px-4 pb-8">
@@ -1366,6 +1374,166 @@ function InstagramSection({
           </>
         )}
       </View>
+    </View>
+  );
+}
+
+// Client Gallery Section Component
+function ClientGallerySection({
+  clientId,
+  state,
+  colors,
+  router,
+}: {
+  clientId: string;
+  state: any;
+  colors: any;
+  router: any;
+}) {
+  const [selectedPhoto, setSelectedPhoto] = useState<HaircutPhoto | null>(null);
+  const screenWidth = Dimensions.get('window').width;
+  const photoSize = (screenWidth - 48) / 3; // 3 columns with padding
+
+  // Get all photos for this client
+  const clientPhotos = useMemo(() => {
+    return (state.haircutPhotos || [])
+      .filter((photo: HaircutPhoto) => photo.clientId === clientId)
+      .sort((a: HaircutPhoto, b: HaircutPhoto) => 
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
+  }, [state.haircutPhotos, clientId]);
+
+  const getBarberName = (barberId: string) => {
+    const barber = state.barbers.find((b: any) => b.id === barberId);
+    return barber?.name || 'Barbeiro';
+  };
+
+  const getServiceNames = (serviceIds: string[]) => {
+    return serviceIds
+      .map((id: string) => state.services.find((s: any) => s.id === id)?.name)
+      .filter(Boolean)
+      .join(', ');
+  };
+
+  const formatPhotoDate = (dateStr: string) => {
+    const date = new Date(dateStr);
+    return date.toLocaleDateString('pt-BR', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
+  };
+
+  if (clientPhotos.length === 0) {
+    return null;
+  }
+
+  return (
+    <View className="px-4 pb-6">
+      <View className="flex-row items-center justify-between mb-3">
+        <Text className="text-lg font-semibold text-foreground">
+          Galeria de Cortes ({clientPhotos.length})
+        </Text>
+        <TouchableOpacity
+          onPress={() => router.push(`/mais/galeria?clientId=${clientId}` as any)}
+          className="active:opacity-70"
+        >
+          <Text className="text-primary text-sm font-medium">Ver Todos</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Photo Grid - Show up to 6 photos */}
+      <View className="flex-row flex-wrap" style={{ marginHorizontal: -4 }}>
+        {clientPhotos.slice(0, 6).map((photo: HaircutPhoto) => (
+          <TouchableOpacity
+            key={photo.id}
+            onPress={() => setSelectedPhoto(photo)}
+            className="active:opacity-80"
+            style={{
+              width: photoSize,
+              height: photoSize,
+              padding: 4,
+            }}
+          >
+            <Image
+              source={{ uri: photo.photoUrl }}
+              style={{
+                width: '100%',
+                height: '100%',
+                borderRadius: 12,
+              }}
+              resizeMode="cover"
+            />
+            {photo.isFeatured && (
+              <View
+                className="absolute top-2 right-2 rounded-full p-1"
+                style={{ backgroundColor: colors.warning }}
+              >
+                <IconSymbol name="star.fill" size={12} color="#FFF" />
+              </View>
+            )}
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      {clientPhotos.length > 6 && (
+        <TouchableOpacity
+          className="mt-3 py-2 items-center"
+          onPress={() => router.push(`/mais/galeria?clientId=${clientId}` as any)}
+        >
+          <Text className="text-primary font-medium">
+            Ver mais {clientPhotos.length - 6} fotos
+          </Text>
+        </TouchableOpacity>
+      )}
+
+      {/* Photo Detail Modal */}
+      <Modal
+        visible={selectedPhoto !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setSelectedPhoto(null)}
+      >
+        <View className="flex-1 bg-black/90 justify-center">
+          <TouchableOpacity
+            className="absolute top-12 right-4 z-10 p-2"
+            onPress={() => setSelectedPhoto(null)}
+          >
+            <IconSymbol name="xmark.circle.fill" size={32} color="#FFF" />
+          </TouchableOpacity>
+
+          {selectedPhoto && (
+            <View className="flex-1 justify-center">
+              <Image
+                source={{ uri: selectedPhoto.photoUrl }}
+                style={{
+                  width: screenWidth,
+                  height: screenWidth,
+                }}
+                resizeMode="contain"
+              />
+              <View className="px-6 py-4">
+                <Text className="text-white text-lg font-semibold mb-1">
+                  {getBarberName(selectedPhoto.barberId)}
+                </Text>
+                <Text className="text-white/70 text-sm mb-2">
+                  {formatPhotoDate(selectedPhoto.createdAt)}
+                </Text>
+                {selectedPhoto.category && (
+                  <Text className="text-white/60 text-sm">
+                    {selectedPhoto.category.charAt(0).toUpperCase() + selectedPhoto.category.slice(1)}
+                  </Text>
+                )}
+                {selectedPhoto.description && (
+                  <Text className="text-white/80 text-sm mt-2 italic">
+                    "{selectedPhoto.description}"
+                  </Text>
+                )}
+              </View>
+            </View>
+          )}
+        </View>
+      </Modal>
     </View>
   );
 }

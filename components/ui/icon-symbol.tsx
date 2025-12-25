@@ -72,6 +72,10 @@ const MAPPING = {
   
   "lock.fill": "lock",
   "key.fill": "vpn-key",
+  "camera.fill": "photo-camera",
+  "xmark": "close",
+  "chevron.left": "chevron-left",
+  "trash": "delete",
 } as IconMapping;
 
 /**

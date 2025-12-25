@@ -1,4 +1,4 @@
-import { ScrollView, Text, View, TouchableOpacity, TextInput, Alert, Switch } from "react-native";
+import { ScrollView, Text, View, TouchableOpacity, TextInput, Alert, Switch, Image, Modal, Dimensions } from "react-native";
 import { useState, useMemo } from "react";
 import { useLocalSearchParams, useRouter, Stack } from "expo-router";
 
@@ -6,6 +6,7 @@ import { ScreenContainer } from "@/components/screen-container";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { useColors } from "@/hooks/use-colors";
 import { useData, formatCurrency } from "@/lib/data-context";
+import { HaircutPhoto } from "@/types";
 
 export default function BarbeiroDetailScreen() {
   const colors = useColors();
@@ -209,6 +210,14 @@ export default function BarbeiroDetailScreen() {
                 )}
               </View>
 
+              {/* Barber Portfolio Gallery */}
+              <BarberGallerySection
+                barberId={barber.id}
+                state={state}
+                colors={colors}
+                router={router}
+              />
+
               {/* Delete Button */}
               <TouchableOpacity
                 className="py-4 items-center mb-8 active:opacity-80"
@@ -309,5 +318,192 @@ export default function BarbeiroDetailScreen() {
         </ScrollView>
       </ScreenContainer>
     </>
+  );
+}
+
+// Barber Gallery Section Component
+function BarberGallerySection({
+  barberId,
+  state,
+  colors,
+  router,
+}: {
+  barberId: string;
+  state: any;
+  colors: any;
+  router: any;
+}) {
+  const [selectedPhoto, setSelectedPhoto] = useState<HaircutPhoto | null>(null);
+  const screenWidth = Dimensions.get('window').width;
+  const photoSize = (screenWidth - 48) / 3; // 3 columns with padding
+
+  // Get all photos for this barber
+  const barberPhotos = useMemo(() => {
+    return (state.haircutPhotos || [])
+      .filter((photo: HaircutPhoto) => photo.barberId === barberId)
+      .sort((a: HaircutPhoto, b: HaircutPhoto) => {
+        // Featured photos first, then by date
+        if (a.isFeatured !== b.isFeatured) return a.isFeatured ? -1 : 1;
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      });
+  }, [state.haircutPhotos, barberId]);
+
+  const featuredCount = barberPhotos.filter((p: HaircutPhoto) => p.isFeatured).length;
+
+  const getClientName = (clientId?: string) => {
+    if (!clientId) return 'Cliente não identificado';
+    const client = state.clients.find((c: any) => c.id === clientId);
+    return client?.name || 'Cliente';
+  };
+
+  const formatPhotoDate = (dateStr: string) => {
+    const date = new Date(dateStr);
+    return date.toLocaleDateString('pt-BR', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
+  };
+
+  if (barberPhotos.length === 0) {
+    return (
+      <View className="bg-surface rounded-2xl p-4 border border-border mb-6">
+        <Text className="text-foreground font-semibold mb-2">Portfólio</Text>
+        <View className="items-center py-6">
+          <IconSymbol name="photo" size={32} color={colors.muted} />
+          <Text className="text-muted mt-2 text-center">
+            Nenhuma foto no portfólio ainda
+          </Text>
+          <TouchableOpacity
+            className="mt-3 bg-primary/10 px-4 py-2 rounded-full"
+            onPress={() => router.push(`/mais/galeria?barberId=${barberId}` as any)}
+          >
+            <Text className="text-primary font-medium">Adicionar Fotos</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <View className="mb-6">
+      <View className="flex-row items-center justify-between mb-3">
+        <View>
+          <Text className="text-foreground font-semibold text-lg">Portfólio</Text>
+          <Text className="text-muted text-sm">
+            {barberPhotos.length} foto{barberPhotos.length !== 1 ? 's' : ''} • {featuredCount} destaque{featuredCount !== 1 ? 's' : ''}
+          </Text>
+        </View>
+        <TouchableOpacity
+          onPress={() => router.push(`/mais/galeria?barberId=${barberId}` as any)}
+          className="active:opacity-70"
+        >
+          <Text className="text-primary font-medium">Ver Todos</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Photo Grid - Show up to 6 photos */}
+      <View className="flex-row flex-wrap bg-surface rounded-2xl border border-border overflow-hidden">
+        {barberPhotos.slice(0, 6).map((photo: HaircutPhoto, index: number) => (
+          <TouchableOpacity
+            key={photo.id}
+            onPress={() => setSelectedPhoto(photo)}
+            className="active:opacity-80"
+            style={{
+              width: '33.33%',
+              aspectRatio: 1,
+            }}
+          >
+            <Image
+              source={{ uri: photo.photoUrl }}
+              style={{
+                width: '100%',
+                height: '100%',
+              }}
+              resizeMode="cover"
+            />
+            {photo.isFeatured && (
+              <View
+                className="absolute top-2 right-2 rounded-full p-1"
+                style={{ backgroundColor: colors.warning }}
+              >
+                <IconSymbol name="star.fill" size={10} color="#FFF" />
+              </View>
+            )}
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      {barberPhotos.length > 6 && (
+        <TouchableOpacity
+          className="mt-3 py-2 items-center"
+          onPress={() => router.push(`/mais/galeria?barberId=${barberId}` as any)}
+        >
+          <Text className="text-primary font-medium">
+            Ver mais {barberPhotos.length - 6} fotos
+          </Text>
+        </TouchableOpacity>
+      )}
+
+      {/* Photo Detail Modal */}
+      <Modal
+        visible={selectedPhoto !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setSelectedPhoto(null)}
+      >
+        <View className="flex-1 bg-black/90 justify-center">
+          <TouchableOpacity
+            className="absolute top-12 right-4 z-10 p-2"
+            onPress={() => setSelectedPhoto(null)}
+          >
+            <IconSymbol name="xmark.circle.fill" size={32} color="#FFF" />
+          </TouchableOpacity>
+
+          {selectedPhoto && (
+            <View className="flex-1 justify-center">
+              <Image
+                source={{ uri: selectedPhoto.photoUrl }}
+                style={{
+                  width: screenWidth,
+                  height: screenWidth,
+                }}
+                resizeMode="contain"
+              />
+              <View className="px-6 py-4">
+                {selectedPhoto.clientId && (
+                  <Text className="text-white text-lg font-semibold mb-1">
+                    {getClientName(selectedPhoto.clientId)}
+                  </Text>
+                )}
+                <Text className="text-white/70 text-sm mb-2">
+                  {formatPhotoDate(selectedPhoto.createdAt)}
+                </Text>
+                {selectedPhoto.category && (
+                  <View className="flex-row items-center mb-2">
+                    <View className="bg-white/20 px-2 py-1 rounded-full">
+                      <Text className="text-white text-xs">
+                        {selectedPhoto.category.charAt(0).toUpperCase() + selectedPhoto.category.slice(1)}
+                      </Text>
+                    </View>
+                    {selectedPhoto.isFeatured && (
+                      <View className="bg-warning/80 px-2 py-1 rounded-full ml-2 flex-row items-center">
+                        <IconSymbol name="star.fill" size={10} color="#FFF" />
+                        <Text className="text-white text-xs ml-1">Destaque</Text>
+                      </View>
+                    )}
+                  </View>
+                )}
+                {selectedPhoto.description && (
+                  <Text className="text-white/80 text-sm mt-2 italic">
+                    "{selectedPhoto.description}"
+                  </Text>
+                )}
+              </View>
+            </View>
+          )}
+        </View>
+      </Modal>
+    </View>
   );
 }
