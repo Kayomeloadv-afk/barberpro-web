@@ -130,3 +130,14 @@
 - [x] Implementar backup automático opcional
 - [x] Adicionar compartilhamento de arquivo de backup
 - [x] Exibir informações do último backup
+
+## Agendamento Online para Clientes
+- [x] Criar tela de agendamento online com fluxo guiado
+- [x] Implementar seleção de serviços com preços e duração
+- [x] Adicionar seleção de barbeiro (opcional ou obrigatório)
+- [x] Implementar calendário com horários disponíveis
+- [x] Criar formulário de dados do cliente (nome, telefone)
+- [x] Adicionar tela de confirmação e resumo
+- [x] Implementar geração de link compartilhável
+- [x] Adicionar QR Code para compartilhamento
+- [x] Criar configurações de agendamento online (ativar/desativar)

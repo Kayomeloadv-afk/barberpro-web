@@ -121,6 +121,21 @@ export default function MaisScreen() {
           </View>
         </View>
 
+        {/* Agendamento Online Section */}
+        <View className="mb-6">
+          <Text className="text-muted text-sm font-medium mb-2 uppercase">
+            Agendamento Online
+          </Text>
+          <View className="bg-surface rounded-2xl px-4 border border-border">
+            <MenuItem
+              icon="link"
+              title="Link de Agendamento"
+              subtitle="QR Code e compartilhamento"
+              onPress={() => router.push('/mais/agendamento-online' as any)}
+            />
+          </View>
+        </View>
+
         {/* Configurações Section */}
         <View className="mb-6">
           <Text className="text-muted text-sm font-medium mb-2 uppercase">

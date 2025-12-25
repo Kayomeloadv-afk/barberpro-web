@@ -60,6 +60,10 @@ const MAPPING = {
   "clock.arrow.circlepath": "history",
   "externaldrive.fill": "storage",
   "icloud.fill": "cloud",
+  "eye.fill": "visibility",
+  "doc.on.doc.fill": "content-copy",
+  "lightbulb.fill": "lightbulb",
+  "calendar.badge.exclamationmark": "event-busy",
 } as IconMapping;
 
 /**
