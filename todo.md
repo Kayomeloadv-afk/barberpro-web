@@ -147,3 +147,10 @@
 - [x] Adicionar KeyboardAvoidingView para evitar sobreposição do teclado
 - [x] Garantir que ScrollView permita rolar até o botão de salvar
 - [x] Adicionar padding inferior para compensar a tab bar
+
+## Modo Escuro
+- [x] Implementar lógica de alternância de tema no ThemeProvider
+- [x] Criar opção de tema nas configurações (Claro/Escuro/Sistema)
+- [x] Persistir preferência de tema com AsyncStorage
+- [x] Atualizar cores automaticamente ao trocar tema
+- [x] Testar todas as telas em modo escuro

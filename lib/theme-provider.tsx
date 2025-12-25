@@ -1,19 +1,34 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { Appearance, View, useColorScheme as useSystemColorScheme } from "react-native";
 import { colorScheme as nativewindColorScheme, vars } from "nativewind";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { SchemeColors, type ColorScheme } from "@/constants/theme";
 
+export type ThemeMode = 'light' | 'dark' | 'system';
+
+const THEME_STORAGE_KEY = '@barberpro_theme_mode';
+
 type ThemeContextValue = {
   colorScheme: ColorScheme;
-  setColorScheme: (scheme: ColorScheme) => void;
+  themeMode: ThemeMode;
+  setThemeMode: (mode: ThemeMode) => void;
 };
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const systemScheme = useSystemColorScheme() ?? "light";
-  const [colorScheme, setColorSchemeState] = useState<ColorScheme>(systemScheme);
+  const [themeMode, setThemeModeState] = useState<ThemeMode>('system');
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  // Calcula o colorScheme baseado no themeMode
+  const colorScheme: ColorScheme = useMemo(() => {
+    if (themeMode === 'system') {
+      return systemScheme;
+    }
+    return themeMode;
+  }, [themeMode, systemScheme]);
 
   const applyScheme = useCallback((scheme: ColorScheme) => {
     nativewindColorScheme.set(scheme);
@@ -29,14 +44,28 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const setColorScheme = useCallback((scheme: ColorScheme) => {
-    setColorSchemeState(scheme);
-    applyScheme(scheme);
-  }, [applyScheme]);
+  // Carrega preferência salva
+  useEffect(() => {
+    AsyncStorage.getItem(THEME_STORAGE_KEY).then((savedMode) => {
+      if (savedMode && ['light', 'dark', 'system'].includes(savedMode)) {
+        setThemeModeState(savedMode as ThemeMode);
+      }
+      setIsLoaded(true);
+    }).catch(() => {
+      setIsLoaded(true);
+    });
+  }, []);
+
+  const setThemeMode = useCallback((mode: ThemeMode) => {
+    setThemeModeState(mode);
+    AsyncStorage.setItem(THEME_STORAGE_KEY, mode).catch(console.error);
+  }, []);
 
   useEffect(() => {
-    applyScheme(colorScheme);
-  }, [applyScheme, colorScheme]);
+    if (isLoaded) {
+      applyScheme(colorScheme);
+    }
+  }, [applyScheme, colorScheme, isLoaded]);
 
   const themeVariables = useMemo(
     () =>
@@ -57,11 +86,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo(
     () => ({
       colorScheme,
-      setColorScheme,
+      themeMode,
+      setThemeMode,
     }),
-    [colorScheme, setColorScheme],
+    [colorScheme, themeMode, setThemeMode],
   );
-  console.log(value, themeVariables)
 
   return (
     <ThemeContext.Provider value={value}>

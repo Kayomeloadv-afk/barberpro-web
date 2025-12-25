@@ -64,6 +64,9 @@ const MAPPING = {
   "doc.on.doc.fill": "content-copy",
   "lightbulb.fill": "lightbulb",
   "calendar.badge.exclamationmark": "event-busy",
+  "sun.max.fill": "light-mode",
+  "moon.fill": "dark-mode",
+  "gear": "settings",
 } as IconMapping;
 
 /**

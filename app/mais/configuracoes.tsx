@@ -6,10 +6,12 @@ import { ScreenContainer } from "@/components/screen-container";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { useColors } from "@/hooks/use-colors";
 import { useData } from "@/lib/data-context";
+import { useThemeContext, type ThemeMode } from "@/lib/theme-provider";
 
 export default function ConfiguracoesScreen() {
   const colors = useColors();
   const { state, dispatch } = useData();
+  const { themeMode, setThemeMode } = useThemeContext();
 
   const [barbershopName, setBarbershopName] = useState(state.settings.barbershopName);
   const [openTime, setOpenTime] = useState(state.settings.openTime);
@@ -85,8 +87,54 @@ export default function ConfiguracoesScreen() {
             contentContainerStyle={{ paddingBottom: 120 }}
             keyboardShouldPersistTaps="handled"
           >
-          {/* Barbershop Info */}
+          {/* Aparência */}
           <View className="mt-4 mb-6">
+            <Text className="text-lg font-semibold text-foreground mb-3">
+              Aparência
+            </Text>
+            <View className="bg-surface rounded-2xl p-4 border border-border">
+              <View className="flex-row items-center mb-3">
+                <IconSymbol name="moon.fill" size={24} color={colors.primary} />
+                <Text className="text-foreground font-medium ml-3">Tema do Aplicativo</Text>
+              </View>
+              <View className="flex-row gap-2">
+                {[
+                  { mode: 'light' as ThemeMode, label: 'Claro', icon: 'sun.max.fill' },
+                  { mode: 'dark' as ThemeMode, label: 'Escuro', icon: 'moon.fill' },
+                  { mode: 'system' as ThemeMode, label: 'Sistema', icon: 'gear' },
+                ].map(({ mode, label, icon }) => (
+                  <TouchableOpacity
+                    key={mode}
+                    className={`flex-1 rounded-xl py-3 items-center border ${
+                      themeMode === mode
+                        ? 'bg-primary/10 border-primary'
+                        : 'bg-background border-border'
+                    }`}
+                    onPress={() => setThemeMode(mode)}
+                  >
+                    <IconSymbol 
+                      name={icon as any} 
+                      size={20} 
+                      color={themeMode === mode ? colors.primary : colors.muted} 
+                    />
+                    <Text
+                      className={`font-medium mt-1 text-sm ${
+                        themeMode === mode ? 'text-primary' : 'text-foreground'
+                      }`}
+                    >
+                      {label}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+              <Text className="text-muted text-xs mt-3">
+                Escolha entre tema claro, escuro ou siga a configuração do sistema
+              </Text>
+            </View>
+          </View>
+
+          {/* Barbershop Info */}
+          <View className="mb-6">
             <Text className="text-lg font-semibold text-foreground mb-3">
               Informações da Barbearia
             </Text>
