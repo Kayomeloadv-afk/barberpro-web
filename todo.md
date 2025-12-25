@@ -120,3 +120,13 @@
 - [x] Adicionar botão de WhatsApp no perfil do cliente
 - [x] Adicionar opção de envio automático ao criar agendamento
 - [x] Formatar número de telefone para padrão internacional
+
+## Backup e Restauração de Dados
+- [x] Criar serviço de serialização/deserialização de dados
+- [x] Implementar exportação de backup para arquivo JSON
+- [x] Implementar importação de backup de arquivo JSON
+- [x] Criar tela de gerenciamento de backup
+- [x] Adicionar validação de integridade dos dados
+- [x] Implementar backup automático opcional
+- [x] Adicionar compartilhamento de arquivo de backup
+- [x] Exibir informações do último backup

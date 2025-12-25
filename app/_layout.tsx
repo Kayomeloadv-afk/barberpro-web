@@ -17,8 +17,15 @@ import {
 import type { EdgeInsets, Metrics, Rect } from "react-native-safe-area-context";
 
 import { trpc, createTRPCClient } from "@/lib/trpc";
-import { DataProvider } from "@/lib/data-context";
+import { DataProvider, useData } from "@/lib/data-context";
 import { initManusRuntime, subscribeSafeAreaInsets } from "@/lib/_core/manus-runtime";
+import {
+  isAutoBackupEnabled,
+  getLastBackupInfo,
+  createBackupData,
+  exportBackup,
+} from "@/lib/backup";
+import { Alert } from "react-native";
 
 const DEFAULT_WEB_INSETS: EdgeInsets = { top: 0, right: 0, bottom: 0, left: 0 };
 const DEFAULT_WEB_FRAME: Rect = { x: 0, y: 0, width: 0, height: 0 };
@@ -79,9 +86,52 @@ export default function RootLayout() {
     };
   }, [initialInsets, initialFrame]);
 
+  // Componente para verificar backup automático
+  function AutoBackupChecker() {
+    const { state } = useData();
+
+    useEffect(() => {
+      const checkAutoBackup = async () => {
+        try {
+          const autoEnabled = await isAutoBackupEnabled();
+          if (!autoEnabled) return;
+
+          const lastBackup = await getLastBackupInfo();
+          const now = new Date();
+          
+          // Se nunca fez backup ou faz mais de 7 dias
+          const shouldBackup = !lastBackup || 
+            (now.getTime() - new Date(lastBackup.date).getTime()) > 7 * 24 * 60 * 60 * 1000;
+
+          if (shouldBackup && state.clients.length > 0) {
+            // Aguarda um pouco para o app carregar completamente
+            setTimeout(async () => {
+              const backupData = createBackupData(state);
+              const success = await exportBackup(backupData);
+              if (success) {
+                Alert.alert(
+                  'Backup Automático',
+                  'Um backup automático foi criado. Guarde o arquivo em um local seguro.',
+                  [{ text: 'OK' }]
+                );
+              }
+            }, 3000);
+          }
+        } catch (error) {
+          console.error('Erro ao verificar backup automático:', error);
+        }
+      };
+
+      checkAutoBackup();
+    }, [state]);
+
+    return null;
+  }
+
   const content = (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <DataProvider>
+        <AutoBackupChecker />
         <trpc.Provider client={trpcClient} queryClient={queryClient}>
           <QueryClientProvider client={queryClient}>
           {/* Default to hiding native headers so raw route segments don't appear (e.g. "(tabs)", "products/[id]"). */}

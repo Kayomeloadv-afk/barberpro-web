@@ -84,6 +84,7 @@ type Action =
   | { type: 'UPDATE_REWARD_REDEMPTION'; payload: RewardRedemption }
   | { type: 'ADD_REFERRAL'; payload: Referral }
   | { type: 'UPDATE_REFERRAL'; payload: Referral }
+  | { type: 'RESTORE_BACKUP'; payload: Partial<AppState> }
   | { type: 'CLEAR_ALL_DATA' };
 
 function reducer(state: AppState, action: Action): AppState {
@@ -213,6 +214,13 @@ function reducer(state: AppState, action: Action): AppState {
         referrals: state.referrals.map((r) =>
           r.id === action.payload.id ? action.payload : r
         ),
+      };
+    case 'RESTORE_BACKUP':
+      return {
+        ...initialState,
+        ...action.payload,
+        // Mapeia rewards para loyaltyRewards se necessário (compatibilidade de backup)
+        loyaltyRewards: action.payload.loyaltyRewards || (action.payload as any).rewards || [],
       };
     case 'CLEAR_ALL_DATA':
       return initialState;

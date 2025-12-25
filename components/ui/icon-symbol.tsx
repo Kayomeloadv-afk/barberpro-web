@@ -54,6 +54,12 @@ const MAPPING = {
   "qrcode": "qr-code",
   "doc.text": "description",
   "printer": "print",
+  "doc.text.fill": "description",
+  "square.and.arrow.up.fill": "upload",
+  "square.and.arrow.down.fill": "download",
+  "clock.arrow.circlepath": "history",
+  "externaldrive.fill": "storage",
+  "icloud.fill": "cloud",
 } as IconMapping;
 
 /**

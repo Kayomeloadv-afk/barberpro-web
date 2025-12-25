@@ -139,6 +139,12 @@ export default function MaisScreen() {
               subtitle="Lembretes de agendamentos"
               onPress={() => router.push('/mais/notificacoes' as any)}
             />
+            <MenuItem
+              icon="externaldrive.fill"
+              title="Backup e Restauração"
+              subtitle="Exportar e importar dados"
+              onPress={() => router.push('/mais/backup' as any)}
+            />
           </View>
         </View>
 
