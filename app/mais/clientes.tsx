@@ -1,12 +1,14 @@
-import { Text, View, TouchableOpacity, FlatList, TextInput, Alert, Modal, KeyboardAvoidingView, Platform, ScrollView } from "react-native";
 import { useState, useMemo } from "react";
+import { View, Text, TextInput, TouchableOpacity, FlatList, Modal, Alert, Image, KeyboardAvoidingView, Platform, ScrollView, Linking } from "react-native";
 import { Stack, useRouter } from "expo-router";
+import * as Haptics from 'expo-haptics';
 
 import { ScreenContainer } from "@/components/screen-container";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { useColors } from "@/hooks/use-colors";
 import { useData, generateId } from "@/lib/data-context";
 import { Client } from "@/types";
+import { pickImage, showImagePickerOptions, type ImageSource } from "@/lib/image-upload";
 
 export default function ClientesScreen() {
   const colors = useColors();
@@ -20,6 +22,38 @@ export default function ClientesScreen() {
   const [email, setEmail] = useState('');
   const [notes, setNotes] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+  const [instagramHandle, setInstagramHandle] = useState('');
+  const [photoUrl, setPhotoUrl] = useState('');
+
+  const handlePickPhoto = () => {
+    showImagePickerOptions(async (source: ImageSource) => {
+      const uri = await pickImage(source);
+      if (uri) {
+        setPhotoUrl(uri);
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      }
+    });
+  };
+
+  const handleFetchInstagramPhoto = async () => {
+    if (!instagramHandle.trim()) {
+      Alert.alert('Erro', 'Digite o @ do Instagram primeiro');
+      return;
+    }
+    // Abrir perfil do Instagram para o usuário copiar a foto manualmente
+    const handle = instagramHandle.replace('@', '').trim();
+    const url = `https://instagram.com/${handle}`;
+    const canOpen = await Linking.canOpenURL(url);
+    if (canOpen) {
+      Linking.openURL(url);
+      Alert.alert(
+        'Dica',
+        'Abra o perfil do Instagram, salve a foto de perfil e depois use "Adicionar Foto" para selecionar da galeria.'
+      );
+    } else {
+      Alert.alert('Erro', 'Não foi possível abrir o Instagram');
+    }
+  };
 
   const filteredClients = useMemo(() => {
     if (!searchQuery.trim()) return state.clients;
@@ -37,6 +71,8 @@ export default function ClientesScreen() {
     setPhone('');
     setEmail('');
     setNotes('');
+    setInstagramHandle('');
+    setPhotoUrl('');
     setShowModal(true);
   };
 
@@ -46,6 +82,8 @@ export default function ClientesScreen() {
     setPhone(client.phone);
     setEmail(client.email || '');
     setNotes(client.notes || '');
+    setInstagramHandle(client.instagramHandle || '');
+    setPhotoUrl(client.photoUrl || '');
     setShowModal(true);
   };
 
@@ -64,6 +102,8 @@ export default function ClientesScreen() {
           phone: phone.trim(),
           email: email.trim() || undefined,
           notes: notes.trim() || undefined,
+          instagramHandle: instagramHandle.trim() || undefined,
+          photoUrl: photoUrl || undefined,
         },
       });
     } else {
@@ -73,6 +113,8 @@ export default function ClientesScreen() {
         phone: phone.trim(),
         email: email.trim() || undefined,
         notes: notes.trim() || undefined,
+        instagramHandle: instagramHandle.trim() || undefined,
+        photoUrl: photoUrl || undefined,
         createdAt: new Date().toISOString(),
       };
       dispatch({ type: 'ADD_CLIENT', payload: newClient });
@@ -208,6 +250,35 @@ export default function ClientesScreen() {
                 </TouchableOpacity>
               </View>
 
+              {/* Foto do Cliente */}
+              <View className="mb-4 items-center">
+                {photoUrl ? (
+                  <View className="items-center">
+                    <Image
+                      source={{ uri: photoUrl }}
+                      className="w-24 h-24 rounded-full mb-3"
+                    />
+                    <TouchableOpacity
+                      className="bg-primary/10 rounded-xl px-4 py-2 flex-row items-center"
+                      onPress={handlePickPhoto}
+                    >
+                      <IconSymbol name="photo" size={16} color={colors.primary} />
+                      <Text className="text-primary font-medium ml-2">Alterar Foto</Text>
+                    </TouchableOpacity>
+                  </View>
+                ) : (
+                  <TouchableOpacity
+                    className="items-center"
+                    onPress={handlePickPhoto}
+                  >
+                    <View className="w-24 h-24 rounded-full bg-primary/10 items-center justify-center mb-2">
+                      <IconSymbol name="person.fill" size={36} color={colors.primary} />
+                    </View>
+                    <Text className="text-primary font-medium">Adicionar Foto</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+
               <View className="mb-4">
                 <Text className="text-foreground font-medium mb-2">Nome *</Text>
                 <TextInput
@@ -242,6 +313,27 @@ export default function ClientesScreen() {
                   keyboardType="email-address"
                   autoCapitalize="none"
                 />
+              </View>
+
+              <View className="mb-4">
+                <Text className="text-foreground font-medium mb-2">Instagram</Text>
+                <View className="flex-row gap-2">
+                  <TextInput
+                    className="flex-1 bg-surface rounded-xl px-4 py-3 text-foreground border border-border"
+                    placeholder="@usuario"
+                    placeholderTextColor={colors.muted}
+                    value={instagramHandle}
+                    onChangeText={setInstagramHandle}
+                    autoCapitalize="none"
+                  />
+                  <TouchableOpacity
+                    className="bg-primary/10 rounded-xl px-4 items-center justify-center"
+                    onPress={handleFetchInstagramPhoto}
+                  >
+                    <IconSymbol name="link" size={20} color={colors.primary} />
+                  </TouchableOpacity>
+                </View>
+                <Text className="text-muted text-xs mt-1">Toque no ícone para abrir o perfil</Text>
               </View>
 
               <View className="mb-6">

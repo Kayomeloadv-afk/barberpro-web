@@ -36,6 +36,13 @@ import {
   openWhatsApp,
   generateContactMessage,
 } from '@/lib/whatsapp';
+import {
+  extractInstagramUsername,
+  getInstagramProfileUrl,
+  generateMockAnalysis,
+  formatAnalysisForDisplay,
+  isAnalysisOutdated,
+} from '@/lib/instagram-analysis';
 import { Share, Platform, Linking } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 
@@ -463,6 +470,16 @@ export default function ClientePerfilScreen() {
                 <BirthdaySection
                   client={client}
                   state={state}
+                  colors={colors}
+                />)
+              }
+
+              {/* Instagram Analysis Section */}
+              {client.instagramHandle && (
+                <InstagramSection
+                  client={client}
+                  state={state}
+                  dispatch={dispatch}
                   colors={colors}
                 />)
               }
@@ -1184,6 +1201,171 @@ function BirthdaySection({
           ))}
         </View>
       )}
+    </View>
+  );
+}
+
+
+// Instagram Analysis Section Component
+function InstagramSection({
+  client,
+  state,
+  dispatch,
+  colors,
+}: {
+  client: any;
+  state: any;
+  dispatch: any;
+  colors: any;
+}) {
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+
+  const handleAnalyze = async () => {
+    if (!client.instagramHandle) return;
+
+    setIsAnalyzing(true);
+
+    // Simular delay de análise
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+
+    const username = extractInstagramUsername(client.instagramHandle);
+    if (username) {
+      const analysis = generateMockAnalysis(username);
+
+      dispatch({
+        type: 'UPDATE_CLIENT',
+        payload: {
+          ...client,
+          instagramAnalysis: analysis,
+        },
+      });
+    }
+
+    setIsAnalyzing(false);
+  };
+
+  const handleOpenProfile = () => {
+    if (client.instagramHandle) {
+      const username = extractInstagramUsername(client.instagramHandle);
+      if (username) {
+        Linking.openURL(getInstagramProfileUrl(username));
+      }
+    }
+  };
+
+  const analysis = client.instagramAnalysis;
+  const needsUpdate = analysis && isAnalysisOutdated(analysis);
+
+  return (
+    <View className="px-4 mb-6">
+      <View className="bg-surface rounded-2xl p-4 border border-border">
+        <View className="flex-row items-center mb-4">
+          <View
+            className="w-10 h-10 rounded-full items-center justify-center mr-3"
+            style={{ backgroundColor: '#E1306C20' }}
+          >
+            <Text className="text-lg">📸</Text>
+          </View>
+          <View className="flex-1">
+            <Text className="text-foreground font-semibold">Análise de Estilo</Text>
+            <Text className="text-muted text-sm">
+              @{extractInstagramUsername(client.instagramHandle)}
+            </Text>
+          </View>
+          <TouchableOpacity
+            className="px-3 py-2 rounded-lg active:opacity-80"
+            style={{ backgroundColor: '#E1306C' }}
+            onPress={handleOpenProfile}
+          >
+            <Text className="text-white text-sm font-medium">Ver Perfil</Text>
+          </TouchableOpacity>
+        </View>
+
+        {analysis ? (
+          <>
+            {/* Estilos identificados */}
+            <View className="mb-4">
+              <Text className="text-muted text-sm mb-2">Estilos identificados:</Text>
+              <View className="flex-row flex-wrap gap-2">
+                {analysis.styles.map((style: string, index: number) => (
+                  <View
+                    key={index}
+                    className="px-3 py-1 rounded-full"
+                    style={{ backgroundColor: colors.primary + '20' }}
+                  >
+                    <Text className="text-primary text-sm">{style}</Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+
+            {/* Cortes sugeridos */}
+            <View className="mb-4">
+              <Text className="text-muted text-sm mb-2">Cortes sugeridos:</Text>
+              <View className="flex-row flex-wrap gap-2">
+                {analysis.suggestedHaircuts.map((cut: string, index: number) => (
+                  <View
+                    key={index}
+                    className="px-3 py-1 rounded-full bg-success/10"
+                  >
+                    <Text className="text-success text-sm">{cut}</Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+
+            {/* Observações */}
+            <View className="mb-4 p-3 rounded-xl bg-background">
+              <Text className="text-foreground text-sm">{analysis.notes}</Text>
+            </View>
+
+            {/* Info da análise */}
+            <View className="flex-row justify-between items-center">
+              <Text className="text-muted text-xs">
+                Analisado em {new Date(analysis.analyzedAt).toLocaleDateString('pt-BR')}
+                {' • '}Confiança: {Math.round(analysis.confidence * 100)}%
+              </Text>
+              {needsUpdate && (
+                <Text className="text-warning text-xs">Atualização recomendada</Text>
+              )}
+            </View>
+
+            {/* Botão de reanálise */}
+            <TouchableOpacity
+              className="mt-4 py-3 rounded-xl items-center border border-border active:opacity-80"
+              onPress={handleAnalyze}
+              disabled={isAnalyzing}
+            >
+              {isAnalyzing ? (
+                <Text className="text-muted font-medium">Analisando...</Text>
+              ) : (
+                <Text className="text-primary font-medium">
+                  {needsUpdate ? 'Atualizar Análise' : 'Reanalisar Perfil'}
+                </Text>
+              )}
+            </TouchableOpacity>
+          </>
+        ) : (
+          <>
+            <Text className="text-muted text-sm mb-4">
+              Analise o perfil do Instagram deste cliente para identificar seu estilo
+              e receber sugestões de cortes personalizadas.
+            </Text>
+            <TouchableOpacity
+              className="py-3 rounded-xl items-center active:opacity-80"
+              style={{ backgroundColor: '#E1306C' }}
+              onPress={handleAnalyze}
+              disabled={isAnalyzing}
+            >
+              {isAnalyzing ? (
+                <Text className="text-white font-medium">Analisando perfil...</Text>
+              ) : (
+                <Text className="text-white font-medium">Analisar Perfil com IA</Text>
+              )}
+            </TouchableOpacity>
+          </>
+        )}
+      </View>
     </View>
   );
 }

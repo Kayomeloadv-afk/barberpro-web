@@ -1,9 +1,24 @@
+// Tipos de Perfil de Acesso
+export type UserRole = 'manager' | 'assistant' | 'barber';
+
+// Usuário do Sistema
+export interface User {
+  id: string;
+  name: string;
+  role: UserRole;
+  pin: string; // PIN de 4 dígitos para acesso
+  barberId?: string; // vinculado ao barbeiro (se role === 'barber')
+  isActive: boolean;
+  createdAt: string;
+}
+
 // Barbeiro
 export interface Barber {
   id: string;
   name: string;
   phone: string;
   email?: string;
+  photoUrl?: string; // URL da foto do barbeiro
   commissionRate: number; // percentual 0-100
   isActive: boolean;
   createdAt: string;
@@ -25,12 +40,33 @@ export interface Client {
   phone: string;
   email?: string;
   birthDate?: string; // data de nascimento YYYY-MM-DD
+  photoUrl?: string; // URL da foto do cliente
+  instagramHandle?: string; // @usuario do Instagram
+  instagramPhotoUrl?: string; // foto do perfil do Instagram
+  instagramAnalysis?: InstagramAnalysis; // análise do perfil por IA
+  otherSocialMedia?: SocialMediaLink[]; // outras redes sociais
   notes?: string;
   loyaltyPoints?: number; // pontos de fidelidade acumulados
   referralCode?: string; // código único de indicação
   referredBy?: string; // ID do cliente que indicou
   birthdayBonusYear?: number; // ano em que recebeu o bônus de aniversário
   createdAt: string;
+}
+
+// Link de Rede Social
+export interface SocialMediaLink {
+  platform: 'facebook' | 'twitter' | 'tiktok' | 'youtube' | 'other';
+  handle: string;
+  url?: string;
+}
+
+// Análise do Perfil Instagram por IA
+export interface InstagramAnalysis {
+  analyzedAt: string;
+  styles: string[]; // ex: ['moderno', 'clássico', 'ousado']
+  suggestedHaircuts: string[]; // cortes sugeridos
+  notes: string; // observações da análise
+  confidence: number; // 0-1 confiança da análise
 }
 
 // Status do Agendamento
@@ -111,6 +147,7 @@ export interface ProfitDistribution {
 // Configurações da Barbearia
 export interface ShopSettings {
   barbershopName: string;
+  logoUrl?: string; // URL da logomarca da barbearia
   phone?: string;
   address?: string;
   openTime: string; // HH:mm
@@ -199,6 +236,8 @@ export interface Referral {
 
 // Estado Global do App
 export interface AppState {
+  users: User[];
+  currentUser?: User; // usuário logado atualmente
   barbers: Barber[];
   services: Service[];
   clients: Client[];

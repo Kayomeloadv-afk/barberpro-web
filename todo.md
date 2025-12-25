@@ -154,3 +154,25 @@
 - [x] Persistir preferência de tema com AsyncStorage
 - [x] Atualizar cores automaticamente ao trocar tema
 - [x] Testar todas as telas em modo escuro
+
+## Sistema de Acesso Multi-Perfil
+- [x] Criar tipos para perfis de acesso (Gestor, Assistente, Barbeiro)
+- [x] Implementar tela de login com seleção de perfil
+- [x] Criar sistema de PIN/senha para cada perfil
+- [x] Implementar permissões por perfil
+- [x] Criar dashboard específico para Gestor (acesso total)
+- [x] Criar dashboard específico para Assistente/Recepção (agendamentos e clientes)
+- [x] Criar dashboard específico para Barbeiro (produção individual, comissões, faturamento)
+
+## Upload de Imagens
+- [x] Implementar upload de logomarca da barbearia nas configurações
+- [x] Adicionar campo de foto no cadastro de barbeiros
+- [x] Exibir logomarca no header do aplicativo
+- [x] Exibir fotos dos barbeiros nas listagens e detalhes
+
+## Redes Sociais dos Clientes
+- [x] Adicionar campo de Instagram no cadastro de clientes
+- [x] Adicionar campo de outras redes sociais (opcional)
+- [x] Buscar foto do perfil do Instagram automaticamente
+- [x] Implementar análise de perfil por IA para identificar estilo/preferências
+- [x] Exibir sugestões de estilo baseadas na análise do perfil

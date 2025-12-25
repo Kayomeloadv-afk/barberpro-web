@@ -160,6 +160,12 @@ export default function MaisScreen() {
               subtitle="Exportar e importar dados"
               onPress={() => router.push('/mais/backup' as any)}
             />
+            <MenuItem
+              icon="person.2.fill"
+              title="Usuários e Acessos"
+              subtitle="Gerenciar perfis de acesso"
+              onPress={() => router.push('/mais/usuarios' as any)}
+            />
           </View>
         </View>
 

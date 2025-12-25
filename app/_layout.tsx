@@ -18,6 +18,7 @@ import type { EdgeInsets, Metrics, Rect } from "react-native-safe-area-context";
 
 import { trpc, createTRPCClient } from "@/lib/trpc";
 import { DataProvider, useData } from "@/lib/data-context";
+import { AuthProvider } from "@/lib/auth-context";
 import { initManusRuntime, subscribeSafeAreaInsets } from "@/lib/_core/manus-runtime";
 import {
   isAutoBackupEnabled,
@@ -131,6 +132,7 @@ export default function RootLayout() {
   const content = (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <DataProvider>
+        <AuthProvider>
         <AutoBackupChecker />
         <trpc.Provider client={trpcClient} queryClient={queryClient}>
           <QueryClientProvider client={queryClient}>
@@ -143,6 +145,7 @@ export default function RootLayout() {
           <StatusBar style="auto" />
           </QueryClientProvider>
         </trpc.Provider>
+        </AuthProvider>
       </DataProvider>
     </GestureHandlerRootView>
   );

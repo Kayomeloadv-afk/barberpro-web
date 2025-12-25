@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useReducer, useEffect, ReactNode } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
+  User,
   Barber,
   Service,
   Client,
@@ -36,6 +37,8 @@ const initialSettings: ShopSettings = {
 };
 
 const initialState: AppState = {
+  users: [],
+  currentUser: undefined,
   barbers: [],
   services: [],
   clients: [],
@@ -53,6 +56,10 @@ const initialState: AppState = {
 
 type Action =
   | { type: 'LOAD_DATA'; payload: AppState }
+  | { type: 'ADD_USER'; payload: User }
+  | { type: 'UPDATE_USER'; payload: User }
+  | { type: 'DELETE_USER'; payload: string }
+  | { type: 'SET_CURRENT_USER'; payload: User | undefined }
   | { type: 'ADD_BARBER'; payload: Barber }
   | { type: 'UPDATE_BARBER'; payload: Barber }
   | { type: 'DELETE_BARBER'; payload: string }
@@ -91,6 +98,17 @@ function reducer(state: AppState, action: Action): AppState {
   switch (action.type) {
     case 'LOAD_DATA':
       return action.payload;
+    case 'ADD_USER':
+      return { ...state, users: [...state.users, action.payload] };
+    case 'UPDATE_USER':
+      return {
+        ...state,
+        users: state.users.map((u) => (u.id === action.payload.id ? action.payload : u)),
+      };
+    case 'DELETE_USER':
+      return { ...state, users: state.users.filter((u) => u.id !== action.payload) };
+    case 'SET_CURRENT_USER':
+      return { ...state, currentUser: action.payload };
     case 'ADD_BARBER':
       return { ...state, barbers: [...state.barbers, action.payload] };
     case 'UPDATE_BARBER':

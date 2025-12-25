@@ -1,11 +1,14 @@
-import { ScrollView, Text, View, TouchableOpacity, TextInput, Alert, Switch, KeyboardAvoidingView, Platform } from "react-native";
 import { useState } from "react";
+import { View, Text, TextInput, TouchableOpacity, ScrollView, Alert, Switch, Image, KeyboardAvoidingView, Platform } from "react-native";
 import { useRouter, Stack } from "expo-router";
+import * as Haptics from 'expo-haptics';
 
 import { ScreenContainer } from "@/components/screen-container";
+import { IconSymbol } from "@/components/ui/icon-symbol";
 import { useColors } from "@/hooks/use-colors";
 import { useData, generateId } from "@/lib/data-context";
 import { Barber } from "@/types";
+import { pickImage, showImagePickerOptions, type ImageSource } from "@/lib/image-upload";
 
 export default function NovoBarbeiroScreen() {
   const colors = useColors();
@@ -17,6 +20,17 @@ export default function NovoBarbeiroScreen() {
   const [email, setEmail] = useState('');
   const [commissionRate, setCommissionRate] = useState('50');
   const [isActive, setIsActive] = useState(true);
+  const [photoUrl, setPhotoUrl] = useState('');
+
+  const handlePickPhoto = () => {
+    showImagePickerOptions(async (source: ImageSource) => {
+      const uri = await pickImage(source);
+      if (uri) {
+        setPhotoUrl(uri);
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      }
+    });
+  };
 
   const handleSave = () => {
     if (!name.trim()) {
@@ -35,6 +49,7 @@ export default function NovoBarbeiroScreen() {
       name: name.trim(),
       phone: phone.trim(),
       email: email.trim() || undefined,
+      photoUrl: photoUrl || undefined,
       commissionRate: rate,
       isActive,
       createdAt: new Date().toISOString(),
@@ -66,8 +81,37 @@ export default function NovoBarbeiroScreen() {
             contentContainerStyle={{ paddingBottom: 120 }}
             keyboardShouldPersistTaps="handled"
           >
+          {/* Foto */}
+          <View className="mb-6 mt-4 items-center">
+            {photoUrl ? (
+              <View className="items-center">
+                <Image
+                  source={{ uri: photoUrl }}
+                  className="w-28 h-28 rounded-full mb-3"
+                />
+                <TouchableOpacity
+                  className="bg-primary/10 rounded-xl px-4 py-2 flex-row items-center"
+                  onPress={handlePickPhoto}
+                >
+                  <IconSymbol name="photo" size={18} color={colors.primary} />
+                  <Text className="text-primary font-medium ml-2">Alterar Foto</Text>
+                </TouchableOpacity>
+              </View>
+            ) : (
+              <TouchableOpacity
+                className="items-center"
+                onPress={handlePickPhoto}
+              >
+                <View className="w-28 h-28 rounded-full bg-primary/10 items-center justify-center mb-3">
+                  <IconSymbol name="person.fill" size={40} color={colors.primary} />
+                </View>
+                <Text className="text-primary font-medium">Adicionar Foto</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+
           {/* Nome */}
-          <View className="mb-6 mt-4">
+          <View className="mb-6">
             <Text className="text-lg font-semibold text-foreground mb-3">Nome *</Text>
             <TextInput
               className="bg-surface rounded-xl px-4 py-3 text-foreground border border-border"

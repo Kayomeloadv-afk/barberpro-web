@@ -1,12 +1,14 @@
-import { ScrollView, Text, View, TouchableOpacity, TextInput, Alert, Switch, KeyboardAvoidingView, Platform } from "react-native";
 import { useState } from "react";
+import { View, Text, TextInput, TouchableOpacity, ScrollView, Alert, Switch, Image, KeyboardAvoidingView, Platform } from "react-native";
 import { Stack } from "expo-router";
+import * as Haptics from 'expo-haptics';
 
 import { ScreenContainer } from "@/components/screen-container";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { useColors } from "@/hooks/use-colors";
 import { useData } from "@/lib/data-context";
 import { useThemeContext, type ThemeMode } from "@/lib/theme-provider";
+import { pickImage, showImagePickerOptions, type ImageSource } from "@/lib/image-upload";
 
 export default function ConfiguracoesScreen() {
   const colors = useColors();
@@ -20,6 +22,35 @@ export default function ConfiguracoesScreen() {
   const [currency, setCurrency] = useState(state.settings.currency);
   const [birthdayBonusEnabled, setBirthdayBonusEnabled] = useState(state.settings.birthdayBonusEnabled ?? true);
   const [birthdayBonusPoints, setBirthdayBonusPoints] = useState((state.settings.birthdayBonusPoints || 200).toString());
+  const [logoUrl, setLogoUrl] = useState(state.settings.logoUrl || '');
+
+  const handlePickLogo = () => {
+    showImagePickerOptions(async (source: ImageSource) => {
+      const uri = await pickImage(source);
+      if (uri) {
+        setLogoUrl(uri);
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      }
+    });
+  };
+
+  const handleRemoveLogo = () => {
+    Alert.alert(
+      'Remover Logo',
+      'Deseja remover a logomarca da barbearia?',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Remover',
+          style: 'destructive',
+          onPress: () => {
+            setLogoUrl('');
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+          },
+        },
+      ]
+    );
+  };
 
   const handleSave = () => {
     const duration = parseInt(slotDuration);
@@ -34,6 +65,7 @@ export default function ConfiguracoesScreen() {
       type: 'UPDATE_SETTINGS',
       payload: {
         barbershopName: barbershopName.trim() || 'Minha Barbearia',
+        logoUrl: logoUrl || undefined,
         openTime,
         closeTime,
         slotDuration: duration,
@@ -130,6 +162,51 @@ export default function ConfiguracoesScreen() {
               <Text className="text-muted text-xs mt-3">
                 Escolha entre tema claro, escuro ou siga a configuração do sistema
               </Text>
+            </View>
+          </View>
+
+          {/* Logomarca */}
+          <View className="mb-6">
+            <Text className="text-lg font-semibold text-foreground mb-3">
+              Logomarca
+            </Text>
+            <View className="bg-surface rounded-2xl p-4 border border-border items-center">
+              {logoUrl ? (
+                <View className="items-center">
+                  <Image
+                    source={{ uri: logoUrl }}
+                    className="w-32 h-32 rounded-2xl mb-4"
+                    resizeMode="contain"
+                  />
+                  <View className="flex-row gap-3">
+                    <TouchableOpacity
+                      className="bg-primary/10 rounded-xl px-4 py-2 flex-row items-center"
+                      onPress={handlePickLogo}
+                    >
+                      <IconSymbol name="photo" size={18} color={colors.primary} />
+                      <Text className="text-primary font-medium ml-2">Alterar</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      className="bg-error/10 rounded-xl px-4 py-2 flex-row items-center"
+                      onPress={handleRemoveLogo}
+                    >
+                      <IconSymbol name="trash.fill" size={18} color={colors.error} />
+                      <Text className="text-error font-medium ml-2">Remover</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              ) : (
+                <TouchableOpacity
+                  className="items-center py-6"
+                  onPress={handlePickLogo}
+                >
+                  <View className="w-24 h-24 rounded-2xl bg-primary/10 items-center justify-center mb-3">
+                    <IconSymbol name="photo" size={40} color={colors.primary} />
+                  </View>
+                  <Text className="text-primary font-medium">Adicionar Logomarca</Text>
+                  <Text className="text-muted text-sm mt-1">Toque para selecionar uma imagem</Text>
+                </TouchableOpacity>
+              )}
             </View>
           </View>
 

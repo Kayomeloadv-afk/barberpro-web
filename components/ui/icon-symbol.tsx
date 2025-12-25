@@ -67,6 +67,11 @@ const MAPPING = {
   "sun.max.fill": "light-mode",
   "moon.fill": "dark-mode",
   "gear": "settings",
+  "photo": "photo",
+  "plus.circle.fill": "add-circle",
+  
+  "lock.fill": "lock",
+  "key.fill": "vpn-key",
 } as IconMapping;
 
 /**
