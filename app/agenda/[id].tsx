@@ -15,6 +15,12 @@ import {
 } from "@/lib/loyalty";
 import { hasCompletedFirstAppointment } from '@/lib/referral';
 import { canReceiveBirthdayBonus } from '@/lib/birthday';
+import {
+  prepareAppointmentData,
+  generateMessage,
+  openWhatsApp,
+  WhatsAppMessageType,
+} from '@/lib/whatsapp';
 
 const STATUS_COLORS: Record<AppointmentStatus, { bg: string; text: string; label: string }> = {
   scheduled: { bg: '#FEF3C7', text: '#92400E', label: 'Agendado' },
@@ -192,6 +198,25 @@ export default function AgendamentoDetailScreen() {
     },
     [appointment, barber, client, dispatch, state.settings.loyaltyEnabled, state.settings.pointsPerReal, state.pointsTransactions, services, state.settings.referralEnabled, state.referrals, state.clients, state.appointments, state.settings.referralBonusPoints, state.settings.referredBonusPoints]
   );
+
+  const handleSendWhatsApp = useCallback((messageType: WhatsAppMessageType) => {
+    if (!appointment || !client?.phone) {
+      Alert.alert('Erro', 'Cliente não possui telefone cadastrado.');
+      return;
+    }
+
+    const data = prepareAppointmentData(
+      appointment,
+      client,
+      barber || undefined,
+      services,
+      state.settings
+    );
+    const message = generateMessage(messageType, data);
+    openWhatsApp(client.phone, message).catch(() => {
+      Alert.alert('Erro', 'Não foi possível abrir o WhatsApp.');
+    });
+  }, [appointment, client, barber, services, state.settings]);
 
   const handleConfirm = () => {
     Alert.alert('Confirmar Agendamento', 'Deseja confirmar este agendamento?', [
@@ -375,6 +400,47 @@ export default function AgendamentoDetailScreen() {
             <View className="bg-surface rounded-2xl p-4 border border-border mb-4">
               <Text className="text-muted text-sm mb-2">Observações</Text>
               <Text className="text-foreground">{appointment.notes}</Text>
+            </View>
+          )}
+
+          {/* WhatsApp Actions */}
+          {client?.phone && (
+            <View className="bg-surface rounded-2xl p-4 border border-border mb-4">
+              <Text className="text-foreground font-semibold mb-3">Enviar via WhatsApp</Text>
+              <View className="flex-row flex-wrap gap-2">
+                {appointment.status === 'scheduled' && (
+                  <TouchableOpacity
+                    className="flex-row items-center bg-success/10 px-4 py-2 rounded-full border border-success/30 active:opacity-80"
+                    onPress={() => handleSendWhatsApp('confirmation')}
+                  >
+                    <Text className="text-success font-medium">Confirmação</Text>
+                  </TouchableOpacity>
+                )}
+                {(appointment.status === 'scheduled' || appointment.status === 'confirmed') && (
+                  <TouchableOpacity
+                    className="flex-row items-center bg-primary/10 px-4 py-2 rounded-full border border-primary/30 active:opacity-80"
+                    onPress={() => handleSendWhatsApp('reminder')}
+                  >
+                    <Text style={{ color: colors.primary }} className="font-medium">Lembrete</Text>
+                  </TouchableOpacity>
+                )}
+                {appointment.status === 'completed' && (
+                  <TouchableOpacity
+                    className="flex-row items-center bg-success/10 px-4 py-2 rounded-full border border-success/30 active:opacity-80"
+                    onPress={() => handleSendWhatsApp('completed')}
+                  >
+                    <Text className="text-success font-medium">Agradecimento</Text>
+                  </TouchableOpacity>
+                )}
+                {appointment.status === 'cancelled' && (
+                  <TouchableOpacity
+                    className="flex-row items-center bg-error/10 px-4 py-2 rounded-full border border-error/30 active:opacity-80"
+                    onPress={() => handleSendWhatsApp('cancellation')}
+                  >
+                    <Text className="text-error font-medium">Cancelamento</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
             </View>
           )}
 

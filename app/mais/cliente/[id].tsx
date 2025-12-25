@@ -32,7 +32,11 @@ import {
   formatBirthday,
   getDaysUntilBirthday,
 } from '@/lib/birthday';
-import { Share, Platform } from 'react-native';
+import {
+  openWhatsApp,
+  generateContactMessage,
+} from '@/lib/whatsapp';
+import { Share, Platform, Linking } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 
 const STATUS_COLORS: Record<AppointmentStatus, { bg: string; text: string; label: string }> = {
@@ -320,6 +324,29 @@ export default function ClientePerfilScreen() {
                   <View className="flex-row items-center mt-2">
                     <IconSymbol name="phone.fill" size={16} color={colors.muted} />
                     <Text className="text-muted ml-2">{client.phone}</Text>
+                  </View>
+                )}
+                {client.phone && (
+                  <View className="flex-row gap-2 mt-3">
+                    <TouchableOpacity
+                      className="flex-row items-center bg-success/10 px-4 py-2 rounded-full border border-success/30 active:opacity-80"
+                      onPress={() => {
+                        const message = generateContactMessage(client.name, state.settings.barbershopName);
+                        openWhatsApp(client.phone!, message).catch(() => {
+                          Alert.alert('Erro', 'Não foi possível abrir o WhatsApp.');
+                        });
+                      }}
+                    >
+                      <Text className="text-success font-medium">WhatsApp</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      className="flex-row items-center bg-primary/10 px-4 py-2 rounded-full border border-primary/30 active:opacity-80"
+                      onPress={() => {
+                        Linking.openURL(`tel:${client.phone}`);
+                      }}
+                    >
+                      <Text style={{ color: colors.primary }} className="font-medium">Ligar</Text>
+                    </TouchableOpacity>
                   </View>
                 )}
                 {client.email && (

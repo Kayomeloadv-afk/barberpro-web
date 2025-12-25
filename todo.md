@@ -111,3 +111,12 @@
 - [x] Conceder bônus automaticamente ao concluir atendimento no mês de aniversário
 - [x] Exibir indicador de aniversário no perfil do cliente
 - [x] Mostrar lista de aniversariantes do mês no dashboard
+
+## Integração com WhatsApp
+- [x] Criar serviço de integração com WhatsApp (deep links)
+- [x] Implementar templates de mensagens de confirmação
+- [x] Implementar templates de mensagens de lembrete
+- [x] Adicionar botão de WhatsApp na tela de detalhes do agendamento
+- [x] Adicionar botão de WhatsApp no perfil do cliente
+- [x] Adicionar opção de envio automático ao criar agendamento
+- [x] Formatar número de telefone para padrão internacional

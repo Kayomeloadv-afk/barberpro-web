@@ -9,6 +9,11 @@ import { useColors } from "@/hooks/use-colors";
 import { useData, generateId, formatCurrency } from "@/lib/data-context";
 import { Appointment, Client, Barber, Service } from "@/types";
 import { scheduleAppointmentNotification } from "@/lib/notifications";
+import {
+  prepareAppointmentData,
+  generateConfirmationMessage,
+  openWhatsApp,
+} from '@/lib/whatsapp';
 
 export default function NovoAgendamentoScreen() {
   const colors = useColors();
@@ -133,7 +138,37 @@ export default function NovoAgendamentoScreen() {
       serviceNames
     ).catch(console.error);
 
-    router.back();
+    // Ask if user wants to send WhatsApp confirmation
+    if (selectedClient.phone) {
+      Alert.alert(
+        'Agendamento Criado!',
+        'Deseja enviar confirmação via WhatsApp?',
+        [
+          {
+            text: 'Não',
+            style: 'cancel',
+            onPress: () => router.back(),
+          },
+          {
+            text: 'Sim, Enviar',
+            onPress: () => {
+              const data = prepareAppointmentData(
+                newAppointment,
+                selectedClient,
+                selectedBarber,
+                selectedServices,
+                state.settings
+              );
+              const message = generateConfirmationMessage(data);
+              openWhatsApp(selectedClient.phone!, message).catch(console.error);
+              router.back();
+            },
+          },
+        ]
+      );
+    } else {
+      router.back();
+    }
   };
 
   return (
