@@ -88,6 +88,8 @@ const MAPPING = {
   "person.badge.clock.fill": "person-search",
   "paintbrush.fill": "brush",
   "paintpalette.fill": "palette",
+  "arrow.right.circle.fill": "arrow-forward",
+  "door.left.hand.open": "login",
 } as IconMapping;
 
 /**

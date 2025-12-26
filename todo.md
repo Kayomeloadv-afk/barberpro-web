@@ -303,3 +303,10 @@
 - [x] Implementar 8 paletas predefinidas
 - [x] Permitir edição de cores individuais
 - [x] Adicionar link nas configurações
+
+## Página de Acesso Principal
+- [x] Criar tela de splash/boas-vindas com logo
+- [x] Exibir nome da barbearia na tela inicial
+- [x] Implementar botão de entrar/acessar
+- [x] Configurar como tela inicial do app (index.tsx)
+- [x] Redirecionar para login após clicar em entrar

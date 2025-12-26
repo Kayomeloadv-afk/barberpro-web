@@ -142,6 +142,8 @@ export default function RootLayout() {
             headerShown: false,
             headerBackTitle: 'Voltar',
           }}>
+            <Stack.Screen name="index" />
+            <Stack.Screen name="login" />
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="oauth/callback" />
           </Stack>
