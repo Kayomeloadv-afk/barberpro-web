@@ -322,3 +322,11 @@
 - [x] Verificar e corrigir fluxo de acesso na tela inicial
 - [x] Adicionar botão de sair/logout no aplicativo
 - [x] Garantir que o botão "Entrar no Sistema" funcione corretamente
+
+## Melhorias Solicitadas
+- [x] Ajustar saída do sistema para retornar à página de login
+- [x] Criar seção de cadastro de barbeiros dedicada (já existe em Equipe > Novo Barbeiro)
+- [x] Corrigir personalização de cores para funcionar efetivamente (aplicação em tempo real)
+- [x] Melhorar horário de funcionamento com dias da semana diferenciados
+- [x] Criar tela dedicada para configuração de horários por dia
+- [x] Adicionar suporte a fins de semana e feriados

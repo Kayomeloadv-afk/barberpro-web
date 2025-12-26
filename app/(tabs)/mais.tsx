@@ -72,7 +72,7 @@ export default function MaisScreen() {
           style: 'destructive',
           onPress: () => {
             logout();
-            router.replace('/');
+            router.replace('/login');
           },
         },
       ]

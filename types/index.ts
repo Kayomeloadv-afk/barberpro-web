@@ -195,15 +195,25 @@ export interface ProfitDistribution {
   distributedAt?: string;
 }
 
+// Horário de um dia específico
+export interface DaySchedule {
+  isOpen: boolean;
+  openTime: string; // HH:mm
+  closeTime: string; // HH:mm
+  isHoliday?: boolean; // se é feriado/dia especial
+}
+
 // Configurações da Barbearia
 export interface ShopSettings {
   barbershopName: string;
   logoUrl?: string; // URL da logomarca da barbearia
   phone?: string;
   address?: string;
-  openTime: string; // HH:mm
-  closeTime: string; // HH:mm
+  openTime: string; // HH:mm (horário padrão)
+  closeTime: string; // HH:mm (horário padrão)
   workDays: number[]; // 0-6 (domingo-sábado)
+  // Horários por dia da semana (0=domingo, 6=sábado)
+  weekSchedule?: Record<number, DaySchedule>;
   slotDuration: number; // minutos
   currency: string; // BRL, USD, EUR
   loyaltyEnabled?: boolean; // programa de fidelidade ativo

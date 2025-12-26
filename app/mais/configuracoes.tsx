@@ -263,9 +263,9 @@ export default function ConfiguracoesScreen() {
               Horário de Funcionamento
             </Text>
             <View className="bg-surface rounded-2xl p-4 border border-border">
-              <View className="flex-row gap-4">
+              <View className="flex-row gap-4 mb-4">
                 <View className="flex-1">
-                  <Text className="text-muted text-sm mb-2">Abertura</Text>
+                  <Text className="text-muted text-sm mb-2">Abertura (Padrão)</Text>
                   <TextInput
                     className="bg-background rounded-xl px-4 py-3 text-foreground border border-border text-center"
                     placeholder="08:00"
@@ -275,7 +275,7 @@ export default function ConfiguracoesScreen() {
                   />
                 </View>
                 <View className="flex-1">
-                  <Text className="text-muted text-sm mb-2">Fechamento</Text>
+                  <Text className="text-muted text-sm mb-2">Fechamento (Padrão)</Text>
                   <TextInput
                     className="bg-background rounded-xl px-4 py-3 text-foreground border border-border text-center"
                     placeholder="20:00"
@@ -285,6 +285,19 @@ export default function ConfiguracoesScreen() {
                   />
                 </View>
               </View>
+              <TouchableOpacity
+                className="flex-row items-center justify-between bg-primary/10 rounded-xl p-3 active:opacity-80"
+                onPress={() => router.push('/mais/horarios')}
+              >
+                <View className="flex-row items-center">
+                  <IconSymbol name="clock.fill" size={20} color={colors.primary} />
+                  <View className="ml-3">
+                    <Text className="text-foreground font-medium">Horários por Dia da Semana</Text>
+                    <Text className="text-muted text-sm">Configure horários diferentes para cada dia</Text>
+                  </View>
+                </View>
+                <IconSymbol name="chevron.right" size={16} color={colors.primary} />
+              </TouchableOpacity>
             </View>
           </View>
 

@@ -1,12 +1,12 @@
 import { ScrollView, Text, View, TouchableOpacity, TextInput, Alert } from "react-native";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Stack, useRouter } from "expo-router";
 import * as Haptics from 'expo-haptics';
 
 import { ScreenContainer } from "@/components/screen-container";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { useColors } from "@/hooks/use-colors";
-import { useData } from "@/lib/data-context";
+import { useThemeContext } from "@/lib/theme-provider";
 import { CustomColors } from "@/types";
 
 // Paletas de cores predefinidas
@@ -104,14 +104,14 @@ const COLOR_LABELS: Record<keyof CustomColors, { label: string; description: str
 export default function CoresScreen() {
   const colors = useColors();
   const router = useRouter();
-  const { state, dispatch } = useData();
+  const { customColors: savedColors, setCustomColors } = useThemeContext();
 
-  const [customColors, setCustomColors] = useState<CustomColors>({
-    primary: state.settings.customColors?.primary || '#0a7ea4',
-    accent: state.settings.customColors?.accent || '#6366F1',
-    success: state.settings.customColors?.success || '#22C55E',
-    warning: state.settings.customColors?.warning || '#F59E0B',
-    error: state.settings.customColors?.error || '#EF4444',
+  const [localColors, setLocalColors] = useState<CustomColors>({
+    primary: savedColors?.primary || '#0a7ea4',
+    accent: savedColors?.accent || '#6366F1',
+    success: savedColors?.success || '#22C55E',
+    warning: savedColors?.warning || '#F59E0B',
+    error: savedColors?.error || '#EF4444',
   });
 
   const [selectedPreset, setSelectedPreset] = useState<string | null>(null);
@@ -119,14 +119,16 @@ export default function CoresScreen() {
   const [tempColorValue, setTempColorValue] = useState('');
 
   const handlePresetSelect = (preset: typeof COLOR_PRESETS[0]) => {
-    setCustomColors(preset.colors);
+    setLocalColors(preset.colors);
     setSelectedPreset(preset.name);
+    // Aplicar imediatamente
+    setCustomColors(preset.colors);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
   };
 
   const handleColorEdit = (colorKey: keyof CustomColors) => {
     setEditingColor(colorKey);
-    setTempColorValue(customColors[colorKey] || '');
+    setTempColorValue(localColors[colorKey] || '');
   };
 
   const handleColorSave = () => {
@@ -139,27 +141,24 @@ export default function CoresScreen() {
       return;
     }
 
-    setCustomColors(prev => ({
-      ...prev,
+    const newColors = {
+      ...localColors,
       [editingColor]: tempColorValue.toUpperCase(),
-    }));
+    };
+    setLocalColors(newColors);
     setEditingColor(null);
     setSelectedPreset(null);
+    // Aplicar imediatamente
+    setCustomColors(newColors);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
   };
 
   const handleSave = () => {
-    dispatch({
-      type: 'UPDATE_SETTINGS',
-      payload: {
-        ...state.settings,
-        customColors,
-      },
-    });
-    
+    setCustomColors(localColors);
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     Alert.alert(
       'Sucesso',
-      'Cores personalizadas salvas! As alterações serão aplicadas na próxima vez que você abrir o app.',
+      'Cores personalizadas aplicadas!',
       [{ text: 'OK', onPress: () => router.back() }]
     );
   };
@@ -174,14 +173,16 @@ export default function CoresScreen() {
           text: 'Restaurar',
           style: 'destructive',
           onPress: () => {
-            setCustomColors({
+            const defaultColors = {
               primary: '#0a7ea4',
               accent: '#6366F1',
               success: '#22C55E',
               warning: '#F59E0B',
               error: '#EF4444',
-            });
+            };
+            setLocalColors(defaultColors);
             setSelectedPreset('Clássico');
+            setCustomColors(null); // Remove cores personalizadas
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
           },
         },
@@ -212,13 +213,13 @@ export default function CoresScreen() {
               <View className="flex-row gap-3 mb-4">
                 <View 
                   className="flex-1 h-12 rounded-xl items-center justify-center"
-                  style={{ backgroundColor: customColors.primary }}
+                  style={{ backgroundColor: localColors.primary }}
                 >
                   <Text className="text-white font-semibold">Principal</Text>
                 </View>
                 <View 
                   className="flex-1 h-12 rounded-xl items-center justify-center"
-                  style={{ backgroundColor: customColors.accent }}
+                  style={{ backgroundColor: localColors.accent }}
                 >
                   <Text className="text-white font-semibold">Acento</Text>
                 </View>
@@ -226,19 +227,19 @@ export default function CoresScreen() {
               <View className="flex-row gap-3">
                 <View 
                   className="flex-1 h-10 rounded-lg items-center justify-center"
-                  style={{ backgroundColor: customColors.success }}
+                  style={{ backgroundColor: localColors.success }}
                 >
                   <Text className="text-white text-sm font-medium">Sucesso</Text>
                 </View>
                 <View 
                   className="flex-1 h-10 rounded-lg items-center justify-center"
-                  style={{ backgroundColor: customColors.warning }}
+                  style={{ backgroundColor: localColors.warning }}
                 >
                   <Text className="text-white text-sm font-medium">Aviso</Text>
                 </View>
                 <View 
                   className="flex-1 h-10 rounded-lg items-center justify-center"
-                  style={{ backgroundColor: customColors.error }}
+                  style={{ backgroundColor: localColors.error }}
                 >
                   <Text className="text-white text-sm font-medium">Erro</Text>
                 </View>
@@ -249,6 +250,7 @@ export default function CoresScreen() {
           {/* Paletas Predefinidas */}
           <View className="mb-6">
             <Text className="text-lg font-semibold text-foreground mb-3">Paletas Predefinidas</Text>
+            <Text className="text-muted text-sm mb-3">Toque em uma paleta para aplicar instantaneamente</Text>
             <ScrollView 
               horizontal 
               showsHorizontalScrollIndicator={false}
@@ -263,6 +265,7 @@ export default function CoresScreen() {
                       : 'border-border bg-surface'
                   }`}
                   onPress={() => handlePresetSelect(preset)}
+                  style={selectedPreset === preset.name ? { borderColor: localColors.primary, backgroundColor: localColors.primary + '20' } : {}}
                 >
                   <View className="flex-row gap-1 mb-2">
                     {Object.values(preset.colors).slice(0, 3).map((color, i) => (
@@ -282,6 +285,7 @@ export default function CoresScreen() {
           {/* Cores Individuais */}
           <View className="mb-6">
             <Text className="text-lg font-semibold text-foreground mb-3">Cores Individuais</Text>
+            <Text className="text-muted text-sm mb-3">Toque para editar cada cor manualmente</Text>
             <View className="bg-surface rounded-2xl border border-border overflow-hidden">
               {(Object.keys(COLOR_LABELS) as (keyof CustomColors)[]).map((colorKey, index) => (
                 <TouchableOpacity
@@ -293,7 +297,7 @@ export default function CoresScreen() {
                 >
                   <View
                     className="w-12 h-12 rounded-xl mr-4"
-                    style={{ backgroundColor: customColors[colorKey] }}
+                    style={{ backgroundColor: localColors[colorKey] }}
                   />
                   <View className="flex-1">
                     <Text className="text-foreground font-medium">
@@ -305,7 +309,7 @@ export default function CoresScreen() {
                   </View>
                   <View className="flex-row items-center">
                     <Text className="text-muted text-sm mr-2">
-                      {customColors[colorKey]}
+                      {localColors[colorKey]}
                     </Text>
                     <IconSymbol name="chevron.right" size={16} color={colors.muted} />
                   </View>
@@ -343,7 +347,8 @@ export default function CoresScreen() {
                   <Text className="text-foreground font-medium">Cancelar</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  className="flex-1 bg-primary rounded-xl py-3 items-center active:opacity-80"
+                  className="flex-1 rounded-xl py-3 items-center active:opacity-80"
+                  style={{ backgroundColor: localColors.primary }}
                   onPress={handleColorSave}
                 >
                   <Text className="text-white font-medium">Aplicar</Text>
@@ -355,10 +360,11 @@ export default function CoresScreen() {
           {/* Botões de Ação */}
           <View className="gap-3 mb-8">
             <TouchableOpacity
-              className="bg-primary rounded-xl py-4 items-center active:opacity-80"
+              className="rounded-xl py-4 items-center active:opacity-80"
+              style={{ backgroundColor: localColors.primary }}
               onPress={handleSave}
             >
-              <Text className="text-white font-semibold text-lg">Salvar Cores</Text>
+              <Text className="text-white font-semibold text-lg">Salvar e Voltar</Text>
             </TouchableOpacity>
             
             <TouchableOpacity
