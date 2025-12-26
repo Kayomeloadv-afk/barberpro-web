@@ -13,7 +13,7 @@ export interface NotificationSettings {
 
 const defaultSettings: NotificationSettings = {
   enabled: true,
-  reminderTimes: [60, 15], // 1 hour and 15 minutes before
+  reminderTimes: [1440, 60], // 24 hours (1440 min) and 1 hour (60 min) before
   soundEnabled: true,
 };
 
@@ -102,23 +102,41 @@ export async function scheduleAppointmentNotification(
   const notificationIds: string[] = [];
   const appointmentDateTime = new Date(`${appointment.date}T${appointment.time}:00`);
 
+  // Formatar data no formato DD/MM/AAAA
+  const [year, month, day] = appointment.date.split('-');
+  const formattedDate = `${day}/${month}/${year}`;
+
   for (const minutesBefore of settings.reminderTimes) {
     const triggerDate = new Date(appointmentDateTime.getTime() - minutesBefore * 60 * 1000);
 
     // Only schedule if the trigger time is in the future
     if (triggerDate > new Date()) {
-      const timeText = minutesBefore >= 60 
-        ? `${Math.floor(minutesBefore / 60)} hora${minutesBefore >= 120 ? 's' : ''}`
-        : `${minutesBefore} minutos`;
+      let title: string;
+      let body: string;
+
+      if (minutesBefore >= 1440) {
+        // 24 horas antes
+        title = '📅 Lembrete: Amanhã tem agendamento!';
+        body = `Olá ${clientName}! Seu ${serviceName} com ${barberName} é amanhã às ${appointment.time}. Não esqueça!`;
+      } else if (minutesBefore >= 60) {
+        // 1 hora antes
+        title = '⏰ Seu horário está chegando!';
+        body = `${clientName}, seu ${serviceName} com ${barberName} começa em 1 hora (às ${appointment.time}). Te esperamos!`;
+      } else {
+        // Outros tempos
+        const timeText = `${minutesBefore} minutos`;
+        title = '⏰ Lembrete de Agendamento';
+        body = `${clientName}, seu agendamento com ${barberName} é em ${timeText}. Serviço: ${serviceName}`;
+      }
 
       try {
         const id = await Notifications.scheduleNotificationAsync({
           content: {
-            title: '⏰ Lembrete de Agendamento',
-            body: `${clientName} tem agendamento com ${barberName} em ${timeText}.\nServiço: ${serviceName}`,
+            title,
+            body,
             data: {
               appointmentId: appointment.id,
-              type: 'appointment_reminder',
+              type: minutesBefore >= 1440 ? 'reminder_24h' : minutesBefore >= 60 ? 'reminder_1h' : 'reminder',
             },
             sound: settings.soundEnabled ? 'default' : undefined,
           },
@@ -129,6 +147,7 @@ export async function scheduleAppointmentNotification(
           },
         });
         notificationIds.push(id);
+        console.log(`Notificação agendada para ${triggerDate.toISOString()} (${minutesBefore} min antes)`);
       } catch (error) {
         console.error('Error scheduling notification:', error);
       }
@@ -139,6 +158,77 @@ export async function scheduleAppointmentNotification(
   await storeNotificationIds(appointment.id, notificationIds);
 
   return notificationIds;
+}
+
+// Enviar notificação de confirmação de agendamento
+export async function sendConfirmationNotification(
+  clientName: string,
+  serviceName: string,
+  barberName: string,
+  appointmentDate: string,
+  appointmentTime: string
+): Promise<void> {
+  if (Platform.OS === 'web') {
+    return;
+  }
+
+  const settings = await getNotificationSettings();
+  if (!settings.enabled) {
+    return;
+  }
+
+  // Formatar data
+  const [year, month, day] = appointmentDate.split('-');
+  const formattedDate = `${day}/${month}/${year}`;
+
+  try {
+    await Notifications.scheduleNotificationAsync({
+      content: {
+        title: '✅ Agendamento Confirmado!',
+        body: `${clientName}, seu ${serviceName} com ${barberName} foi confirmado para ${formattedDate} às ${appointmentTime}.`,
+        data: { type: 'confirmation' },
+        sound: settings.soundEnabled ? 'default' : undefined,
+      },
+      trigger: null, // Enviar imediatamente
+    });
+  } catch (error) {
+    console.error('Error sending confirmation notification:', error);
+  }
+}
+
+// Enviar notificação de cancelamento
+export async function sendCancellationNotification(
+  clientName: string,
+  serviceName: string,
+  appointmentDate: string,
+  appointmentTime: string
+): Promise<void> {
+  if (Platform.OS === 'web') {
+    return;
+  }
+
+  const settings = await getNotificationSettings();
+  if (!settings.enabled) {
+    return;
+  }
+
+  // Formatar data
+  const [year, month, day] = appointmentDate.split('-');
+  const formattedDate = `${day}/${month}/${year}`;
+
+  try {
+    await Notifications.scheduleNotificationAsync({
+      content: {
+        title: '❌ Agendamento Cancelado',
+        body: `${clientName}, seu ${serviceName} de ${formattedDate} às ${appointmentTime} foi cancelado.`,
+        data: { type: 'cancellation' },
+        sound: settings.soundEnabled ? 'default' : undefined,
+      },
+      trigger: null,
+    });
+  } catch (error) {
+    console.error('Error sending cancellation notification:', error);
+  }
 }
 
 // Cancel notifications for an appointment

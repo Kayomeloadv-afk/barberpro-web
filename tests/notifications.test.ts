@@ -3,16 +3,16 @@ import { describe, it, expect } from 'vitest';
 describe('Notification System', () => {
   // Test notification settings structure
   describe('NotificationSettings', () => {
-    it('should have correct default values', () => {
+    it('should have correct default values with 24h and 1h reminders', () => {
       const defaultSettings = {
         enabled: true,
-        reminderTimes: [60, 15], // 1 hour and 15 minutes before
+        reminderTimes: [1440, 60], // 24 hours and 1 hour before
         soundEnabled: true,
       };
 
       expect(defaultSettings.enabled).toBe(true);
-      expect(defaultSettings.reminderTimes).toContain(60);
-      expect(defaultSettings.reminderTimes).toContain(15);
+      expect(defaultSettings.reminderTimes).toContain(1440); // 24h
+      expect(defaultSettings.reminderTimes).toContain(60);   // 1h
       expect(defaultSettings.soundEnabled).toBe(true);
     });
 
@@ -149,30 +149,31 @@ describe('Notification System', () => {
 
   // Test reminder time options
   describe('Reminder Time Options', () => {
-    it('should have valid reminder options', () => {
+    it('should have valid reminder options with recommended flags', () => {
       const REMINDER_OPTIONS = [
-        { value: 15, label: '15 minutos antes' },
-        { value: 30, label: '30 minutos antes' },
-        { value: 60, label: '1 hora antes' },
-        { value: 120, label: '2 horas antes' },
-        { value: 1440, label: '1 dia antes' },
+        { value: 1440, label: '24 horas antes (1 dia)', recommended: true },
+        { value: 60, label: '1 hora antes', recommended: true },
+        { value: 30, label: '30 minutos antes', recommended: false },
+        { value: 15, label: '15 minutos antes', recommended: false },
       ];
 
-      expect(REMINDER_OPTIONS.length).toBe(5);
-      expect(REMINDER_OPTIONS[0].value).toBe(15);
-      expect(REMINDER_OPTIONS[4].value).toBe(1440);
+      expect(REMINDER_OPTIONS.length).toBe(4);
+      expect(REMINDER_OPTIONS[0].value).toBe(1440);
+      expect(REMINDER_OPTIONS[0].recommended).toBe(true);
+      expect(REMINDER_OPTIONS[1].value).toBe(60);
+      expect(REMINDER_OPTIONS[1].recommended).toBe(true);
     });
 
     it('should toggle reminder times correctly', () => {
-      let reminderTimes = [60, 15];
+      let reminderTimes = [1440, 60]; // Default: 24h and 1h
 
       // Add 30 minutes
       reminderTimes = [...reminderTimes, 30].sort((a, b) => b - a);
-      expect(reminderTimes).toEqual([60, 30, 15]);
+      expect(reminderTimes).toEqual([1440, 60, 30]);
 
-      // Remove 60 minutes
-      reminderTimes = reminderTimes.filter((t) => t !== 60);
-      expect(reminderTimes).toEqual([30, 15]);
+      // Remove 1440 minutes (24h)
+      reminderTimes = reminderTimes.filter((t) => t !== 1440);
+      expect(reminderTimes).toEqual([60, 30]);
     });
   });
 });

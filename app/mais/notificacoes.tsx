@@ -17,18 +17,17 @@ import {
 } from "@/lib/notifications";
 
 const REMINDER_OPTIONS = [
-  { value: 15, label: '15 minutos antes' },
-  { value: 30, label: '30 minutos antes' },
-  { value: 60, label: '1 hora antes' },
-  { value: 120, label: '2 horas antes' },
-  { value: 1440, label: '1 dia antes' },
+  { value: 1440, label: '24 horas antes (1 dia)', description: 'Lembrete no dia anterior', recommended: true },
+  { value: 60, label: '1 hora antes', description: 'Lembrete próximo ao horário', recommended: true },
+  { value: 30, label: '30 minutos antes', description: 'Lembrete de última hora' },
+  { value: 15, label: '15 minutos antes', description: 'Lembrete imediato' },
 ];
 
 export default function NotificacoesScreen() {
   const colors = useColors();
   const [settings, setSettings] = useState<NotificationSettings>({
     enabled: true,
-    reminderTimes: [60, 15],
+    reminderTimes: [1440, 60], // 24h e 1h por padrão
     soundEnabled: true,
   });
   const [hasPermission, setHasPermission] = useState(false);
@@ -227,6 +226,7 @@ export default function NotificacoesScreen() {
                 </Text>
                 <Text className="text-muted text-sm mb-4">
                   Selecione quando deseja receber os lembretes antes dos agendamentos.
+                  Recomendamos manter os lembretes de 24h e 1h ativados.
                 </Text>
                 <View className="bg-surface rounded-2xl border border-border overflow-hidden">
                   {REMINDER_OPTIONS.map((option, index) => {
@@ -239,7 +239,19 @@ export default function NotificacoesScreen() {
                         }`}
                         onPress={() => handleToggleReminderTime(option.value)}
                       >
-                        <Text className="text-foreground">{option.label}</Text>
+                        <View className="flex-1 mr-4">
+                          <View className="flex-row items-center">
+                            <Text className="text-foreground font-medium">{option.label}</Text>
+                            {option.recommended && (
+                              <View className="ml-2 bg-primary/20 px-2 py-0.5 rounded-full">
+                                <Text className="text-primary text-xs">Recomendado</Text>
+                              </View>
+                            )}
+                          </View>
+                          {option.description && (
+                            <Text className="text-muted text-sm mt-1">{option.description}</Text>
+                          )}
+                        </View>
                         <View
                           className={`w-6 h-6 rounded-full items-center justify-center ${
                             isSelected ? 'bg-primary' : 'bg-muted/20 border border-border'

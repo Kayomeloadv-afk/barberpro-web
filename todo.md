@@ -226,3 +226,14 @@
 - [ ] Implementar todas as funcionalidades do mobile
 - [ ] Design responsivo para desktop e tablet
 - [ ] Manter consistência visual com o app
+
+## Sistema de Notificações Push
+- [x] Criar serviço de notificações push com Expo
+- [x] Implementar registro de push token do dispositivo
+- [x] Criar lógica de agendamento de lembretes (24h antes)
+- [x] Criar lógica de agendamento de lembretes (1h antes)
+- [x] Adicionar configurações de notificação por cliente
+- [x] Criar tela de preferências de notificações
+- [x] Integrar notificações ao criar novo agendamento
+- [x] Cancelar notificações ao cancelar agendamento
+- [x] Adicionar histórico de notificações enviadas
