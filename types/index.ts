@@ -131,6 +131,9 @@ export type FinancialRecordType = 'income' | 'expense';
 export type PaymentMethod = 'cash' | 'card' | 'pix' | 'stripe' | 'other';
 
 // Registro Financeiro
+// Tipo de Recorrência de Despesa
+export type RecurrenceType = 'none' | 'weekly' | 'monthly' | 'yearly';
+
 export interface FinancialRecord {
   id: string;
   type: FinancialRecordType;
@@ -143,6 +146,11 @@ export interface FinancialRecord {
   paymentLinkId?: string;
   date: string;
   createdAt: string;
+  // Campos para despesas fixas/recorrentes
+  isRecurring?: boolean;
+  recurrenceType?: RecurrenceType;
+  recurrenceEndDate?: string; // Data de término da recorrência (opcional)
+  parentRecordId?: string; // ID do registro original (para registros gerados automaticamente)
 }
 
 // Status de Comissão
@@ -205,6 +213,17 @@ export interface ShopSettings {
   referredBonusPoints?: number; // pontos de bônus para o indicado (padrão: 50)
   birthdayBonusEnabled?: boolean; // bônus de aniversário ativo
   birthdayBonusPoints?: number; // pontos de bônus no mês de aniversário (padrão: 200)
+  // Personalização de Cores
+  customColors?: CustomColors;
+}
+
+// Cores Personalizadas do Tema
+export interface CustomColors {
+  primary?: string; // Cor principal/destaque
+  accent?: string; // Cor de acento secundária
+  success?: string; // Cor de sucesso
+  warning?: string; // Cor de aviso
+  error?: string; // Cor de erro
 }
 
 // Nível de Fidelidade

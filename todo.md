@@ -275,3 +275,31 @@
 - [x] Criar tela de detalhes de desempenho por barbeiro
 - [x] Exibir gráficos de evolução temporal
 - [x] Mostrar comentários recentes dos clientes
+
+## Página Inicial e Login
+- [x] Criar página inicial com logo do app (welcome.tsx)
+- [x] Implementar fluxo de login com PIN (login.tsx já existente)
+- [x] Exibir identificação da barbearia após login
+- [x] Mostrar dados do perfil/usuário logado no dashboard
+
+## Exportação de Relatórios
+- [x] Exportar relatório de desempenho em HTML/PDF
+- [x] Ordenar lista de clientes em ordem alfabética
+- [x] Exportar lista de clientes em CSV/Excel
+- [x] Exportar lista de clientes em HTML/PDF
+
+## Despesas Fixas e Recorrentes
+- [x] Criar tipo RecurrenceType para despesas recorrentes
+- [x] Adicionar opção de despesa fixa/recorrente
+- [x] Permitir gerar lançamentos futuros automaticamente
+- [x] Exibir indicador 'Fixo' na lista de registros
+- [ ] Implementar geração automática de despesas recorrentes
+- [ ] Exibir despesas recorrentes na gestão financeira
+
+## Personalização de Cores
+- [x] Criar tela de personalização de cores
+- [x] Permitir escolher cor primária do tema
+- [x] Salvar preferências de cores
+- [x] Implementar 8 paletas predefinidas
+- [x] Permitir edição de cores individuais
+- [x] Adicionar link nas configurações

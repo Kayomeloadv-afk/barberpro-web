@@ -1,5 +1,5 @@
-import { ScrollView, Text, View, TouchableOpacity, Dimensions } from "react-native";
-import { useMemo } from "react";
+import { ScrollView, Text, View, TouchableOpacity, Dimensions, FlatList, Alert } from "react-native";
+import { useMemo, useState } from "react";
 import { useRouter, Stack } from "expo-router";
 
 import { ScreenContainer } from "@/components/screen-container";
@@ -14,6 +14,8 @@ import {
   BarberPerformanceMetrics,
 } from "@/lib/performance";
 import { formatDateBR } from "@/lib/date-utils";
+import { exportPerformanceReport } from "@/lib/export";
+import { calculateBarberMetrics } from "@/lib/performance";
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -22,10 +24,45 @@ export default function DesempenhoScreen() {
   const router = useRouter();
   const { state } = useData();
 
+  const [isExporting, setIsExporting] = useState(false);
+
   // Calcular métricas
   const metrics = useMemo(() => {
     return calculateShopMetrics(state.barbers, state.serviceReviews, state.appointments);
   }, [state.barbers, state.serviceReviews, state.appointments]);
+
+  // Calcular métricas individuais de cada barbeiro para exportação
+  const barberMetricsForExport = useMemo(() => {
+    return state.barbers
+      .filter(b => b.isActive)
+      .map(barber => calculateBarberMetrics(
+        barber.id,
+        barber.name,
+        state.serviceReviews,
+        state.appointments
+      ));
+  }, [state.barbers, state.serviceReviews, state.appointments]);
+
+  // Função de exportar relatório
+  const handleExportReport = async () => {
+    setIsExporting(true);
+    try {
+      const success = await exportPerformanceReport(
+        metrics,
+        barberMetricsForExport,
+        state.settings.barbershopName
+      );
+      if (success) {
+        Alert.alert('Sucesso', 'Relatório exportado com sucesso!');
+      } else {
+        Alert.alert('Erro', 'Não foi possível exportar o relatório.');
+      }
+    } catch (error) {
+      Alert.alert('Erro', 'Ocorreu um erro ao exportar o relatório.');
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
   // Renderizar estrelas
   const renderStars = (rating: number, size: number = 16) => {
@@ -195,6 +232,19 @@ export default function DesempenhoScreen() {
           title: 'Desempenho',
           headerStyle: { backgroundColor: colors.background },
           headerTintColor: colors.foreground,
+          headerRight: () => (
+            <TouchableOpacity
+              onPress={handleExportReport}
+              disabled={isExporting}
+              className="mr-4 active:opacity-70"
+            >
+              <IconSymbol
+                name="square.and.arrow.up"
+                size={22}
+                color={isExporting ? colors.muted : colors.primary}
+              />
+            </TouchableOpacity>
+          ),
         }}
       />
       <ScreenContainer edges={['left', 'right', 'bottom']}>

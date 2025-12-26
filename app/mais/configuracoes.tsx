@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { View, Text, TextInput, TouchableOpacity, ScrollView, Alert, Switch, Image, KeyboardAvoidingView, Platform } from "react-native";
-import { Stack } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import * as Haptics from 'expo-haptics';
 
 import { ScreenContainer } from "@/components/screen-container";
@@ -12,6 +12,7 @@ import { pickImage, showImagePickerOptions, type ImageSource } from "@/lib/image
 
 export default function ConfiguracoesScreen() {
   const colors = useColors();
+  const router = useRouter();
   const { state, dispatch } = useData();
   const { themeMode, setThemeMode } = useThemeContext();
 
@@ -171,6 +172,26 @@ export default function ConfiguracoesScreen() {
               <Text className="text-muted text-xs mt-3">
                 Escolha entre tema claro, escuro ou siga a configuração do sistema
               </Text>
+              
+              {/* Link para Personalização de Cores */}
+              <TouchableOpacity
+                className="flex-row items-center justify-between mt-4 pt-4 border-t border-border active:opacity-70"
+                onPress={() => router.push('/mais/cores' as any)}
+              >
+                <View className="flex-row items-center">
+                  <View
+                    className="w-10 h-10 rounded-full items-center justify-center mr-3"
+                    style={{ backgroundColor: colors.primary + '20' }}
+                  >
+                    <IconSymbol name="paintbrush.fill" size={20} color={colors.primary} />
+                  </View>
+                  <View>
+                    <Text className="text-foreground font-medium">Personalizar Cores</Text>
+                    <Text className="text-muted text-sm">Altere as cores do aplicativo</Text>
+                  </View>
+                </View>
+                <IconSymbol name="chevron.right" size={16} color={colors.muted} />
+              </TouchableOpacity>
             </View>
           </View>
 

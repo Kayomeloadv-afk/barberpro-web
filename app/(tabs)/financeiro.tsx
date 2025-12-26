@@ -87,7 +87,14 @@ export default function FinanceiroScreen() {
                 />
               </View>
               <View className="flex-1">
-                <Text className="text-foreground font-medium">{item.description}</Text>
+                <View className="flex-row items-center">
+                  <Text className="text-foreground font-medium">{item.description}</Text>
+                  {item.isRecurring && (
+                    <View className="ml-2 px-2 py-0.5 rounded-full bg-warning/20">
+                      <Text className="text-warning text-xs font-medium">Fixo</Text>
+                    </View>
+                  )}
+                </View>
                 <Text className="text-muted text-sm">{item.category}</Text>
               </View>
             </View>

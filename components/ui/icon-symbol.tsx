@@ -84,6 +84,10 @@ const MAPPING = {
   "arrow.up": "arrow-upward",
   "arrow.down": "arrow-downward",
   "person.3.fill": "groups",
+  "person.circle": "account-circle",
+  "person.badge.clock.fill": "person-search",
+  "paintbrush.fill": "brush",
+  "paintpalette.fill": "palette",
 } as IconMapping;
 
 /**

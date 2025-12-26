@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { View, Text, TextInput, TouchableOpacity, FlatList, Modal, Alert, Image, KeyboardAvoidingView, Platform, ScrollView, Linking } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, FlatList, Modal, Alert, Image, KeyboardAvoidingView, Platform, ScrollView, Linking, ActionSheetIOS } from "react-native";
 import { Stack, useRouter } from "expo-router";
 import * as Haptics from 'expo-haptics';
 
@@ -9,6 +9,7 @@ import { useColors } from "@/hooks/use-colors";
 import { useData, generateId } from "@/lib/data-context";
 import { Client } from "@/types";
 import { pickImage, showImagePickerOptions, type ImageSource } from "@/lib/image-upload";
+import { exportClientsHTML, exportClientsCSV } from "@/lib/export";
 
 export default function ClientesScreen() {
   const colors = useColors();
@@ -55,15 +56,91 @@ export default function ClientesScreen() {
     }
   };
 
+  const [isExporting, setIsExporting] = useState(false);
+
+  // Ordenar clientes alfabeticamente e filtrar
   const filteredClients = useMemo(() => {
-    if (!searchQuery.trim()) return state.clients;
-    const query = searchQuery.toLowerCase();
-    return state.clients.filter(
-      (c) =>
-        c.name.toLowerCase().includes(query) ||
-        c.phone.toLowerCase().includes(query)
+    let clients = [...state.clients].sort((a, b) => 
+      a.name.localeCompare(b.name, 'pt-BR')
     );
+    
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase();
+      clients = clients.filter(
+        (c) =>
+          c.name.toLowerCase().includes(query) ||
+          c.phone.toLowerCase().includes(query)
+      );
+    }
+    
+    return clients;
   }, [state.clients, searchQuery]);
+
+  // Função de exportar clientes
+  const handleExportClients = () => {
+    if (Platform.OS === 'ios') {
+      ActionSheetIOS.showActionSheetWithOptions(
+        {
+          options: ['Cancelar', 'Exportar como HTML/PDF', 'Exportar como CSV/Excel'],
+          cancelButtonIndex: 0,
+          title: 'Exportar Lista de Clientes',
+        },
+        async (buttonIndex) => {
+          if (buttonIndex === 1) {
+            await exportAsHTML();
+          } else if (buttonIndex === 2) {
+            await exportAsCSV();
+          }
+        }
+      );
+    } else {
+      Alert.alert(
+        'Exportar Lista de Clientes',
+        'Escolha o formato de exportação:',
+        [
+          { text: 'Cancelar', style: 'cancel' },
+          { text: 'HTML/PDF', onPress: exportAsHTML },
+          { text: 'CSV/Excel', onPress: exportAsCSV },
+        ]
+      );
+    }
+  };
+
+  const exportAsHTML = async () => {
+    setIsExporting(true);
+    try {
+      const success = await exportClientsHTML(
+        state.clients,
+        state.appointments,
+        state.settings.barbershopName
+      );
+      if (success) {
+        Alert.alert('Sucesso', 'Lista de clientes exportada em HTML!');
+      } else {
+        Alert.alert('Erro', 'Não foi possível exportar a lista.');
+      }
+    } catch (error) {
+      Alert.alert('Erro', 'Ocorreu um erro ao exportar.');
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  const exportAsCSV = async () => {
+    setIsExporting(true);
+    try {
+      const success = await exportClientsCSV(state.clients, state.appointments);
+      if (success) {
+        Alert.alert('Sucesso', 'Lista de clientes exportada em CSV!');
+      } else {
+        Alert.alert('Erro', 'Não foi possível exportar a lista.');
+      }
+    } catch (error) {
+      Alert.alert('Erro', 'Ocorreu um erro ao exportar.');
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
   const openNewClientModal = () => {
     setEditingClient(null);
@@ -179,6 +256,19 @@ export default function ClientesScreen() {
           title: 'Clientes',
           headerStyle: { backgroundColor: colors.background },
           headerTintColor: colors.foreground,
+          headerRight: () => (
+            <TouchableOpacity
+              onPress={handleExportClients}
+              disabled={isExporting}
+              className="mr-4 active:opacity-70"
+            >
+              <IconSymbol
+                name="square.and.arrow.up"
+                size={22}
+                color={isExporting ? colors.muted : colors.primary}
+              />
+            </TouchableOpacity>
+          ),
         }}
       />
       <ScreenContainer edges={['left', 'right', 'bottom']} className="px-4">
