@@ -458,3 +458,214 @@ export function getTimeSinceLastBackup(lastBackupDate: string): string {
     return formatBackupDate(lastBackupDate);
   }
 }
+
+// Chaves para histórico de backups
+const BACKUP_HISTORY_KEY = '@barberpro_backup_history';
+const AUTO_BACKUP_SETTINGS_KEY = '@barberpro_auto_backup_settings';
+
+/**
+ * Metadados do backup para histórico
+ */
+export interface BackupMetadata {
+  id: string;
+  name: string;
+  createdAt: string;
+  size: number;
+  isAutoBackup: boolean;
+  dataCount: {
+    clients: number;
+    barbers: number;
+    appointments: number;
+    services: number;
+  };
+}
+
+/**
+ * Configurações de backup automático
+ */
+export interface AutoBackupSettings {
+  enabled: boolean;
+  frequency: 'daily' | 'weekly' | 'monthly';
+  lastBackupAt?: string;
+  keepBackups: number;
+}
+
+/**
+ * Gera ID único para backup
+ */
+const generateBackupId = (): string => {
+  return `backup_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+};
+
+/**
+ * Salva backup no histórico
+ */
+export async function saveBackupToHistory(
+  backupData: BackupData,
+  name?: string,
+  isAutoBackup: boolean = false
+): Promise<BackupMetadata> {
+  const backupId = generateBackupId();
+  const jsonString = serializeBackup(backupData);
+  
+  // Salvar dados do backup
+  await AsyncStorage.setItem(`@backup_data_${backupId}`, jsonString);
+  
+  // Criar metadados
+  const metadata: BackupMetadata = {
+    id: backupId,
+    name: name || `Backup ${formatBackupDate(backupData.createdAt)}`,
+    createdAt: backupData.createdAt,
+    size: jsonString.length,
+    isAutoBackup,
+    dataCount: {
+      clients: backupData.metadata.totalClients,
+      barbers: backupData.metadata.totalBarbers,
+      appointments: backupData.metadata.totalAppointments,
+      services: backupData.metadata.totalServices,
+    },
+  };
+  
+  // Adicionar ao histórico
+  const history = await getBackupHistory();
+  history.unshift(metadata);
+  
+  // Manter apenas os últimos 20 backups
+  const trimmedHistory = history.slice(0, 20);
+  await AsyncStorage.setItem(BACKUP_HISTORY_KEY, JSON.stringify(trimmedHistory));
+  
+  return metadata;
+}
+
+/**
+ * Obtém histórico de backups
+ */
+export async function getBackupHistory(): Promise<BackupMetadata[]> {
+  try {
+    const historyJson = await AsyncStorage.getItem(BACKUP_HISTORY_KEY);
+    return historyJson ? JSON.parse(historyJson) : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Carrega dados de um backup do histórico
+ */
+export async function loadBackupFromHistory(backupId: string): Promise<BackupData | null> {
+  try {
+    const backupJson = await AsyncStorage.getItem(`@backup_data_${backupId}`);
+    if (!backupJson) return null;
+    return deserializeBackup(backupJson);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Exclui backup do histórico
+ */
+export async function deleteBackupFromHistory(backupId: string): Promise<void> {
+  // Remover dados do backup
+  await AsyncStorage.removeItem(`@backup_data_${backupId}`);
+  
+  // Atualizar histórico
+  const history = await getBackupHistory();
+  const updatedHistory = history.filter(b => b.id !== backupId);
+  await AsyncStorage.setItem(BACKUP_HISTORY_KEY, JSON.stringify(updatedHistory));
+}
+
+/**
+ * Obtém configurações de backup automático
+ */
+export async function getAutoBackupSettings(): Promise<AutoBackupSettings> {
+  try {
+    const settingsJson = await AsyncStorage.getItem(AUTO_BACKUP_SETTINGS_KEY);
+    if (settingsJson) {
+      return JSON.parse(settingsJson);
+    }
+  } catch {
+    // Ignorar erro
+  }
+  
+  // Configurações padrão
+  return {
+    enabled: false,
+    frequency: 'weekly',
+    keepBackups: 5,
+  };
+}
+
+/**
+ * Salva configurações de backup automático
+ */
+export async function saveAutoBackupSettings(settings: AutoBackupSettings): Promise<void> {
+  await AsyncStorage.setItem(AUTO_BACKUP_SETTINGS_KEY, JSON.stringify(settings));
+}
+
+/**
+ * Verifica se é hora de fazer backup automático
+ */
+export async function shouldRunAutoBackup(): Promise<boolean> {
+  const settings = await getAutoBackupSettings();
+  
+  if (!settings.enabled) return false;
+  if (!settings.lastBackupAt) return true;
+
+  const lastBackup = new Date(settings.lastBackupAt);
+  const now = new Date();
+  const diffMs = now.getTime() - lastBackup.getTime();
+  const diffDays = diffMs / (1000 * 60 * 60 * 24);
+
+  switch (settings.frequency) {
+    case 'daily':
+      return diffDays >= 1;
+    case 'weekly':
+      return diffDays >= 7;
+    case 'monthly':
+      return diffDays >= 30;
+    default:
+      return false;
+  }
+}
+
+/**
+ * Limpa backups automáticos antigos
+ */
+export async function cleanupOldAutoBackups(keepCount: number): Promise<void> {
+  const history = await getBackupHistory();
+  const autoBackups = history.filter(b => b.isAutoBackup);
+  
+  // Remover backups automáticos excedentes
+  const toDelete = autoBackups.slice(keepCount);
+  
+  for (const backup of toDelete) {
+    await deleteBackupFromHistory(backup.id);
+  }
+}
+
+/**
+ * Obtém estatísticas de backup
+ */
+export async function getBackupStats(): Promise<{
+  totalBackups: number;
+  autoBackups: number;
+  manualBackups: number;
+  lastBackupDate?: string;
+  totalSize: number;
+}> {
+  const history = await getBackupHistory();
+  
+  const autoBackups = history.filter(b => b.isAutoBackup).length;
+  const manualBackups = history.filter(b => !b.isAutoBackup).length;
+  const totalSize = history.reduce((sum, b) => sum + b.size, 0);
+  const lastBackupDate = history.length > 0 ? history[0].createdAt : undefined;
+
+  return {
+    totalBackups: history.length,
+    autoBackups,
+    manualBackups,
+    lastBackupDate,
+    totalSize,
+  };
+}

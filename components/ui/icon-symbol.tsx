@@ -91,6 +91,11 @@ const MAPPING = {
   "arrow.right.circle.fill": "arrow-forward",
   "door.left.hand.open": "login",
   "rectangle.portrait.and.arrow.right": "logout",
+  "arrow.counterclockwise": "restore",
+  "info.circle.fill": "info",
+  "arrow.up.doc.fill": "upload-file",
+  "arrow.down.doc.fill": "download",
+  "doc.fill": "insert-drive-file",
 } as IconMapping;
 
 /**

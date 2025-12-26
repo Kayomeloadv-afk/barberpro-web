@@ -1,4 +1,4 @@
-import { ScrollView, Text, View, TouchableOpacity, Alert, Switch, ActivityIndicator } from "react-native";
+import { ScrollView, Text, View, TouchableOpacity, Alert, Switch, ActivityIndicator, RefreshControl } from "react-native";
 import { useState, useEffect, useCallback } from "react";
 import { Stack } from "expo-router";
 
@@ -17,7 +17,16 @@ import {
   formatFileSize,
   formatBackupDate,
   getTimeSinceLastBackup,
+  getBackupHistory,
+  saveBackupToHistory,
+  loadBackupFromHistory,
+  deleteBackupFromHistory,
+  getAutoBackupSettings,
+  saveAutoBackupSettings,
+  cleanupOldAutoBackups,
   LastBackupInfo,
+  BackupMetadata,
+  AutoBackupSettings,
 } from "@/lib/backup";
 
 export default function BackupScreen() {
@@ -28,6 +37,13 @@ export default function BackupScreen() {
   const [autoBackup, setAutoBackup] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [backupHistory, setBackupHistory] = useState<BackupMetadata[]>([]);
+  const [autoSettings, setAutoSettings] = useState<AutoBackupSettings>({
+    enabled: false,
+    frequency: 'weekly',
+    keepBackups: 5,
+  });
 
   // Carrega informações do último backup
   useEffect(() => {
@@ -40,6 +56,19 @@ export default function BackupScreen() {
     
     const autoEnabled = await isAutoBackupEnabled();
     setAutoBackup(autoEnabled);
+    
+    // Carregar histórico e configurações
+    const history = await getBackupHistory();
+    setBackupHistory(history);
+    
+    const settings = await getAutoBackupSettings();
+    setAutoSettings(settings);
+  };
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await loadBackupInfo();
+    setRefreshing(false);
   };
 
   const handleExport = useCallback(async () => {
@@ -47,6 +76,10 @@ export default function BackupScreen() {
     
     try {
       const backupData = createBackupData(state);
+      
+      // Salvar no histórico
+      await saveBackupToHistory(backupData, undefined, false);
+      
       const success = await exportBackup(backupData);
       
       if (success) {
@@ -160,14 +193,67 @@ export default function BackupScreen() {
     setAutoBackup(value);
     await setAutoBackupEnabled(value);
     
+    const newSettings = { ...autoSettings, enabled: value };
+    setAutoSettings(newSettings);
+    await saveAutoBackupSettings(newSettings);
+    
     if (value) {
       Alert.alert(
         'Backup Automático Ativado',
-        'Um backup será criado automaticamente a cada 7 dias quando você abrir o aplicativo.',
+        `Um backup será criado automaticamente ${autoSettings.frequency === 'daily' ? 'diariamente' : autoSettings.frequency === 'weekly' ? 'semanalmente' : 'mensalmente'} quando você abrir o aplicativo.`,
         [{ text: 'OK' }]
       );
     }
-  }, []);
+  }, [autoSettings]);
+
+  const handleFrequencyChange = async (frequency: 'daily' | 'weekly' | 'monthly') => {
+    const newSettings = { ...autoSettings, frequency };
+    setAutoSettings(newSettings);
+    await saveAutoBackupSettings(newSettings);
+  };
+
+  const handleRestoreFromHistory = async (backup: BackupMetadata) => {
+    Alert.alert(
+      'Restaurar Backup',
+      `Deseja restaurar o backup "${backup.name}"?\n\nIsso substituirá todos os dados atuais.`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Restaurar',
+          style: 'destructive',
+          onPress: async () => {
+            setIsImporting(true);
+            const backupData = await loadBackupFromHistory(backup.id);
+            if (backupData) {
+              dispatch({ type: 'RESTORE_BACKUP', payload: backupData.data });
+              Alert.alert('Sucesso', 'Backup restaurado com sucesso!');
+            } else {
+              Alert.alert('Erro', 'Não foi possível carregar o backup.');
+            }
+            setIsImporting(false);
+          },
+        },
+      ]
+    );
+  };
+
+  const handleDeleteBackup = async (backup: BackupMetadata) => {
+    Alert.alert(
+      'Excluir Backup',
+      `Deseja excluir o backup "${backup.name}"?`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Excluir',
+          style: 'destructive',
+          onPress: async () => {
+            await deleteBackupFromHistory(backup.id);
+            await loadBackupInfo();
+          },
+        },
+      ]
+    );
+  };
 
   // Contagem de dados
   const dataCount = {
@@ -195,6 +281,9 @@ export default function BackupScreen() {
           className="flex-1 px-4 py-4"
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: 100 }}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          }
         >
           {/* Último Backup */}
           <View className="bg-surface rounded-2xl p-4 border border-border mb-4">
@@ -304,14 +393,14 @@ export default function BackupScreen() {
 
           {/* Backup Automático */}
           <View className="bg-surface rounded-2xl p-4 border border-border mb-4">
-            <View className="flex-row items-center justify-between">
+            <View className="flex-row items-center justify-between mb-3">
               <View className="flex-row items-center flex-1">
                 <View className="w-10 h-10 rounded-full bg-warning/10 items-center justify-center mr-3">
                   <IconSymbol name="clock.arrow.circlepath" size={20} color={colors.warning} />
                 </View>
                 <View className="flex-1">
                   <Text className="text-foreground font-semibold">Backup Automático</Text>
-                  <Text className="text-muted text-sm">Cria backup a cada 7 dias</Text>
+                  <Text className="text-muted text-sm">Cria backup periodicamente</Text>
                 </View>
               </View>
               <Switch
@@ -321,6 +410,117 @@ export default function BackupScreen() {
                 thumbColor={colors.background}
               />
             </View>
+            
+            {autoBackup && (
+              <View className="mt-2">
+                <Text className="text-muted text-sm mb-2">Frequência</Text>
+                <View className="flex-row gap-2">
+                  {(['daily', 'weekly', 'monthly'] as const).map((freq) => (
+                    <TouchableOpacity
+                      key={freq}
+                      className={`flex-1 py-2 px-3 rounded-lg ${
+                        autoSettings.frequency === freq
+                          ? 'bg-primary'
+                          : 'bg-background border border-border'
+                      }`}
+                      onPress={() => handleFrequencyChange(freq)}
+                    >
+                      <Text
+                        className={`text-center text-sm font-medium ${
+                          autoSettings.frequency === freq
+                            ? 'text-white'
+                            : 'text-foreground'
+                        }`}
+                      >
+                        {freq === 'daily'
+                          ? 'Diário'
+                          : freq === 'weekly'
+                          ? 'Semanal'
+                          : 'Mensal'}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+            )}
+          </View>
+
+          {/* Histórico de Backups */}
+          <View className="bg-surface rounded-2xl p-4 border border-border mb-4">
+            <View className="flex-row items-center mb-3">
+              <View className="w-10 h-10 rounded-full bg-primary/10 items-center justify-center mr-3">
+                <IconSymbol name="doc.text.fill" size={20} color={colors.primary} />
+              </View>
+              <Text className="text-foreground font-semibold text-lg">Histórico de Backups</Text>
+            </View>
+
+            {backupHistory.length === 0 ? (
+              <View className="py-4 items-center">
+                <Text className="text-muted">Nenhum backup no histórico</Text>
+                <Text className="text-muted text-sm text-center mt-1">
+                  Crie seu primeiro backup para garantir a segurança dos dados
+                </Text>
+              </View>
+            ) : (
+              backupHistory.slice(0, 5).map((backup, index) => (
+                <View
+                  key={backup.id}
+                  className={`py-3 ${
+                    index < Math.min(backupHistory.length, 5) - 1 ? 'border-b border-border' : ''
+                  }`}
+                >
+                  <View className="flex-row items-start justify-between">
+                    <View className="flex-1">
+                      <View className="flex-row items-center">
+                        <Text className="text-foreground font-medium">
+                          {backup.name}
+                        </Text>
+                        {backup.isAutoBackup && (
+                          <View className="ml-2 bg-warning/20 px-2 py-0.5 rounded">
+                            <Text className="text-warning text-xs">Auto</Text>
+                          </View>
+                        )}
+                      </View>
+                      <Text className="text-muted text-sm mt-1">
+                        {formatBackupDate(backup.createdAt)} • {formatFileSize(backup.size)}
+                      </Text>
+                      <Text className="text-muted text-xs mt-1">
+                        {backup.dataCount.clients} clientes • {backup.dataCount.barbers} barbeiros • {backup.dataCount.appointments} agendamentos
+                      </Text>
+                    </View>
+
+                    <View className="flex-row gap-2">
+                      <TouchableOpacity
+                        className="p-2 bg-primary/10 rounded-lg active:opacity-80"
+                        onPress={() => handleRestoreFromHistory(backup)}
+                      >
+                        <IconSymbol
+                          name="arrow.counterclockwise"
+                          size={18}
+                          color={colors.primary}
+                        />
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        className="p-2 bg-error/10 rounded-lg active:opacity-80"
+                        onPress={() => handleDeleteBackup(backup)}
+                      >
+                        <IconSymbol
+                          name="trash.fill"
+                          size={18}
+                          color={colors.error}
+                        />
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                </View>
+              ))
+            )}
+            
+            {backupHistory.length > 5 && (
+              <Text className="text-muted text-sm text-center mt-2">
+                +{backupHistory.length - 5} backups anteriores
+              </Text>
+            )}
           </View>
 
           {/* Informações */}

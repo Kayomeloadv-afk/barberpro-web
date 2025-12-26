@@ -330,3 +330,13 @@
 - [x] Melhorar horário de funcionamento com dias da semana diferenciados
 - [x] Criar tela dedicada para configuração de horários por dia
 - [x] Adicionar suporte a fins de semana e feriados
+
+## Sistema de Backup em Nuvem
+- [x] Criar serviço de backup com exportação de dados em JSON
+- [x] Implementar importação/restauração de backup
+- [x] Criar tela de gerenciamento de backups
+- [x] Adicionar backup automático periódico (diário/semanal/mensal)
+- [x] Exibir histórico de backups salvos
+- [x] Permitir download do arquivo de backup
+- [x] Restaurar backup do histórico
+- [x] Excluir backups antigos

@@ -1,6 +1,14 @@
 import React, { createContext, useContext, useReducer, useEffect, ReactNode } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
+  shouldRunAutoBackup,
+  createBackupData,
+  saveBackupToHistory,
+  saveAutoBackupSettings,
+  getAutoBackupSettings,
+  cleanupOldAutoBackups,
+} from '@/lib/backup';
+import {
   User,
   Barber,
   Service,
@@ -352,6 +360,38 @@ export function DataProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     loadData();
   }, []);
+
+  // Check for automatic backup on mount
+  useEffect(() => {
+    if (!isLoading) {
+      checkAutoBackup();
+    }
+  }, [isLoading]);
+
+  const checkAutoBackup = async () => {
+    try {
+      const shouldBackup = await shouldRunAutoBackup();
+      if (shouldBackup) {
+        console.log('[AutoBackup] Iniciando backup automático...');
+        const backupData = createBackupData(state);
+        await saveBackupToHistory(backupData, 'Backup Automático', true);
+        
+        // Atualizar data do último backup
+        const settings = await getAutoBackupSettings();
+        await saveAutoBackupSettings({
+          ...settings,
+          lastBackupAt: new Date().toISOString(),
+        });
+        
+        // Limpar backups antigos
+        await cleanupOldAutoBackups(settings.keepBackups);
+        
+        console.log('[AutoBackup] Backup automático concluído!');
+      }
+    } catch (error) {
+      console.error('[AutoBackup] Erro ao executar backup automático:', error);
+    }
+  };
 
   // Save data to AsyncStorage whenever state changes
   useEffect(() => {
