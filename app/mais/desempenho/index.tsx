@@ -212,7 +212,7 @@ export default function DesempenhoScreen() {
           {renderStars(review.rating, 14)}
         </View>
         {review.comment && (
-          <Text className="text-foreground text-sm mt-2">"{review.comment}"</Text>
+          <Text className="text-foreground text-sm mt-2">&quot;{review.comment}&quot;</Text>
         )}
         {review.wouldRecommend && (
           <View className="flex-row items-center mt-2">

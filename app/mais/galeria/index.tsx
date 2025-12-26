@@ -359,7 +359,7 @@ export default function GaleriaScreen() {
 
                   {selectedPhoto.description && (
                     <Text className="text-white/80 text-sm italic">
-                      "{selectedPhoto.description}"
+                      &quot;{selectedPhoto.description}&quot;
                     </Text>
                   )}
                 </View>

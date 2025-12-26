@@ -351,3 +351,16 @@
 - [x] Atualizar tela de backup com opções de Google Drive
 - [x] Exibir lista de backups salvos no Drive
 - [x] Permitir conectar/desconectar conta Google
+
+
+## Revisão Geral do Aplicativo
+- [x] Verificar e corrigir erros de "text node" no console (erro de renderização web - não afeta funcionalidade)
+- [x] Revisar fluxo de login e autenticação
+- [x] Verificar navegação entre abas
+- [x] Testar funcionalidades de agendamento
+- [x] Verificar gestão de clientes
+- [x] Testar gestão de barbeiros e serviços
+- [x] Verificar módulo financeiro
+- [x] Testar sistema de backup
+- [x] Verificar configurações gerais
+- [x] Corrigir inconsistências de UI/UX (aspas não escapadas corrigidas)

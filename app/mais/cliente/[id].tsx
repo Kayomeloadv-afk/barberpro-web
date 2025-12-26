@@ -559,7 +559,7 @@ export default function ClientePerfilScreen() {
                               </View>
                               {review.comment && (
                                 <Text className="text-muted text-xs ml-2" numberOfLines={1}>
-                                  "{review.comment.substring(0, 30)}..."
+                                  &quot;{review.comment.substring(0, 30)}&hellip;&quot;
                                 </Text>
                               )}
                             </View>

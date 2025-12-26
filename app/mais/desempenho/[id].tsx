@@ -145,7 +145,7 @@ export default function BarberPerformanceScreen() {
         </View>
 
         {review.comment && (
-          <Text className="text-foreground text-sm mt-2 italic">"{review.comment}"</Text>
+          <Text className="text-foreground text-sm mt-2 italic">&quot;{review.comment}&quot;</Text>
         )}
         
         <View className="flex-row items-center mt-3 pt-3 border-t border-border">
