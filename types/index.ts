@@ -292,6 +292,32 @@ export interface ServiceReview {
   createdAt: string;
 }
 
+// Status da Lista de Espera
+export type WaitlistStatus = 'waiting' | 'notified' | 'converted' | 'expired' | 'cancelled';
+
+// Prioridade na Lista de Espera
+export type WaitlistPriority = 'normal' | 'high' | 'vip';
+
+// Entrada na Lista de Espera
+export interface WaitlistEntry {
+  id: string;
+  clientId: string;
+  barberId?: string; // barbeiro preferido (opcional)
+  serviceIds: string[];
+  preferredDate: string; // data preferida YYYY-MM-DD
+  preferredTimeStart?: string; // horário inicial preferido HH:mm
+  preferredTimeEnd?: string; // horário final preferido HH:mm
+  flexibleDate?: boolean; // aceita outras datas próximas
+  flexibleBarber?: boolean; // aceita outro barbeiro
+  status: WaitlistStatus;
+  priority: WaitlistPriority;
+  notes?: string;
+  notifiedAt?: string; // quando foi notificado
+  convertedAppointmentId?: string; // ID do agendamento criado
+  expiresAt: string; // data de expiração
+  createdAt: string;
+}
+
 // Estado Global do App
 export interface AppState {
   users: User[];
@@ -311,5 +337,6 @@ export interface AppState {
   referrals: Referral[];
   haircutPhotos: HaircutPhoto[];
   serviceReviews: ServiceReview[];
+  waitlist: WaitlistEntry[];
   settings: ShopSettings;
 }

@@ -19,6 +19,7 @@ import {
   HaircutPhoto,
   ServiceReview,
   RecurringAppointment,
+  WaitlistEntry,
 } from '@/types';
 
 const STORAGE_KEY = '@barberpro_data';
@@ -57,6 +58,7 @@ const initialState: AppState = {
   referrals: [],
   haircutPhotos: [],
   serviceReviews: [],
+  waitlist: [],
   settings: initialSettings,
 };
 
@@ -106,6 +108,9 @@ type Action =
   | { type: 'ADD_RECURRING_APPOINTMENT'; payload: RecurringAppointment }
   | { type: 'UPDATE_RECURRING_APPOINTMENT'; payload: RecurringAppointment }
   | { type: 'DELETE_RECURRING_APPOINTMENT'; payload: string }
+  | { type: 'ADD_WAITLIST_ENTRY'; payload: WaitlistEntry }
+  | { type: 'UPDATE_WAITLIST_ENTRY'; payload: WaitlistEntry }
+  | { type: 'DELETE_WAITLIST_ENTRY'; payload: string }
   | { type: 'RESTORE_BACKUP'; payload: Partial<AppState> }
   | { type: 'CLEAR_ALL_DATA' };
 
@@ -298,6 +303,23 @@ function reducer(state: AppState, action: Action): AppState {
       return {
         ...state,
         recurringAppointments: state.recurringAppointments.filter((r) => r.id !== action.payload),
+      };
+    case 'ADD_WAITLIST_ENTRY':
+      return {
+        ...state,
+        waitlist: [...state.waitlist, action.payload],
+      };
+    case 'UPDATE_WAITLIST_ENTRY':
+      return {
+        ...state,
+        waitlist: state.waitlist.map((w) =>
+          w.id === action.payload.id ? action.payload : w
+        ),
+      };
+    case 'DELETE_WAITLIST_ENTRY':
+      return {
+        ...state,
+        waitlist: state.waitlist.filter((w) => w.id !== action.payload),
       };
     case 'RESTORE_BACKUP':
       return {

@@ -168,6 +168,12 @@ export default function AgendaScreen() {
         <View className="flex-row gap-2">
           <TouchableOpacity
             className="bg-surface w-10 h-10 rounded-full items-center justify-center active:opacity-80 border border-border"
+            onPress={() => router.push('/agenda/gerenciar-espera' as any)}
+          >
+            <IconSymbol name="clock.fill" size={20} color={colors.warning} />
+          </TouchableOpacity>
+          <TouchableOpacity
+            className="bg-surface w-10 h-10 rounded-full items-center justify-center active:opacity-80 border border-border"
             onPress={() => router.push('/agenda/recorrentes' as any)}
           >
             <IconSymbol name="repeat" size={20} color={colors.primary} />

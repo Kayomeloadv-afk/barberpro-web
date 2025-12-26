@@ -21,6 +21,7 @@ import {
   openWhatsApp,
   WhatsAppMessageType,
 } from '@/lib/whatsapp';
+import { findMatchingEntries } from '@/lib/waitlist';
 
 const STATUS_COLORS: Record<AppointmentStatus, { bg: string; text: string; label: string }> = {
   scheduled: { bg: '#FEF3C7', text: '#92400E', label: 'Agendado' },
@@ -290,6 +291,41 @@ ${state.settings.phone ? `📞 Telefone: ${state.settings.phone}` : ''}`;
           // Cancel scheduled notifications
           if (appointment) {
             cancelAppointmentNotifications(appointment.id).catch(console.error);
+            
+            // Verificar se há clientes na lista de espera para este horário
+            const matchingEntries = findMatchingEntries(
+              state.waitlist,
+              appointment.date,
+              appointment.time,
+              appointment.barberId
+            );
+            
+            if (matchingEntries.length > 0) {
+              const firstEntry = matchingEntries[0];
+              const waitingClient = state.clients.find((c) => c.id === firstEntry.clientId);
+              
+              Alert.alert(
+                'Lista de Espera',
+                `Há ${matchingEntries.length} cliente(s) na lista de espera para este horário.\n\nDeseja notificar ${waitingClient?.name || 'o cliente'} sobre a disponibilidade?`,
+                [
+                  { text: 'Depois', style: 'cancel' },
+                  {
+                    text: 'Notificar',
+                    onPress: () => {
+                      dispatch({
+                        type: 'UPDATE_WAITLIST_ENTRY',
+                        payload: {
+                          ...firstEntry,
+                          status: 'notified',
+                          notifiedAt: new Date().toISOString(),
+                        },
+                      });
+                      Alert.alert('Sucesso', 'Cliente notificado sobre a disponibilidade!');
+                    },
+                  },
+                ]
+              );
+            }
           }
         },
       },

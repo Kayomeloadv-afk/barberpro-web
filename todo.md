@@ -254,3 +254,14 @@
 - [x] Permitir cancelamento individual ou de toda a série
 - [x] Exibir indicador visual de agendamento recorrente
 - [x] Adicionar botão de acesso rápido na agenda
+
+## Lista de Espera
+- [x] Criar tipo WaitlistEntry para entradas na lista de espera
+- [x] Adicionar waitlist ao estado do aplicativo
+- [x] Implementar lógica de priorização da fila
+- [x] Criar tela de cadastro na lista de espera
+- [x] Criar tela de gerenciamento da lista de espera
+- [x] Notificar cliente quando horário ficar disponível
+- [x] Expiração automática de solicitações antigas
+- [x] Converter entrada da lista em agendamento
+- [x] Adicionar botão de acesso rápido na agenda
