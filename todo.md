@@ -310,3 +310,10 @@
 - [x] Implementar botão de entrar/acessar
 - [x] Configurar como tela inicial do app (index.tsx)
 - [x] Redirecionar para login após clicar em entrar
+
+## Login Social (Google e Apple)
+- [x] Implementar botão de login com Google
+- [x] Implementar botão de login com Apple (iOS)
+- [x] Configurar fluxo de autenticação OAuth
+- [x] Vincular conta social ao perfil do usuário
+- [x] Manter opção de login por PIN como alternativa
