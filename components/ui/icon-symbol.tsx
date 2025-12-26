@@ -96,6 +96,11 @@ const MAPPING = {
   "arrow.up.doc.fill": "upload-file",
   "arrow.down.doc.fill": "download",
   "doc.fill": "insert-drive-file",
+  "icloud.and.arrow.up.fill": "cloud-upload",
+  "icloud.and.arrow.down.fill": "cloud-download",
+  "person.badge.plus": "person-add",
+  "chevron.up": "expand-less",
+  "chevron.down": "expand-more",
 } as IconMapping;
 
 /**

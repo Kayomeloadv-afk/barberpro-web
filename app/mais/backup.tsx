@@ -1,4 +1,4 @@
-import { ScrollView, Text, View, TouchableOpacity, Alert, Switch, ActivityIndicator, RefreshControl } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity, Alert, ActivityIndicator, Switch, RefreshControl } from "react-native";
 import { useState, useEffect, useCallback } from "react";
 import { Stack } from "expo-router";
 
@@ -24,10 +24,29 @@ import {
   getAutoBackupSettings,
   saveAutoBackupSettings,
   cleanupOldAutoBackups,
+  serializeBackup,
+  deserializeBackup,
   LastBackupInfo,
   BackupMetadata,
   AutoBackupSettings,
 } from "@/lib/backup";
+import {
+  signInWithGoogle,
+  clearGoogleAuth,
+  isConnectedToGoogleDrive,
+  getStoredUser,
+  getDriveSettings,
+  saveDriveSettings,
+  uploadBackupToDrive,
+  listDriveBackups,
+  downloadBackupFromDrive,
+  deleteBackupFromDrive,
+  formatDriveDate,
+  formatDriveFileSize,
+  GoogleUser,
+  GoogleDriveSettings,
+  DriveFile,
+} from "@/lib/google-drive";
 
 export default function BackupScreen() {
   const colors = useColors();
@@ -45,9 +64,22 @@ export default function BackupScreen() {
     keepBackups: 5,
   });
 
+  // Google Drive states
+  const [isConnectedDrive, setIsConnectedDrive] = useState(false);
+  const [googleUser, setGoogleUser] = useState<GoogleUser | null>(null);
+  const [driveSettings, setDriveSettings] = useState<GoogleDriveSettings>({
+    enabled: false,
+    autoSync: false,
+  });
+  const [driveBackups, setDriveBackups] = useState<DriveFile[]>([]);
+  const [isUploadingDrive, setIsUploadingDrive] = useState(false);
+  const [isLoadingDrive, setIsLoadingDrive] = useState(false);
+  const [showDriveBackups, setShowDriveBackups] = useState(false);
+
   // Carrega informações do último backup
   useEffect(() => {
     loadBackupInfo();
+    loadDriveInfo();
   }, []);
 
   const loadBackupInfo = async () => {
@@ -65,9 +97,29 @@ export default function BackupScreen() {
     setAutoSettings(settings);
   };
 
+  const loadDriveInfo = async () => {
+    const connected = await isConnectedToGoogleDrive();
+    setIsConnectedDrive(connected);
+    
+    if (connected) {
+      const user = await getStoredUser();
+      setGoogleUser(user);
+      
+      const settings = await getDriveSettings();
+      setDriveSettings(settings);
+      
+      // Carregar lista de backups do Drive
+      setIsLoadingDrive(true);
+      const backups = await listDriveBackups();
+      setDriveBackups(backups);
+      setIsLoadingDrive(false);
+    }
+  };
+
   const onRefresh = async () => {
     setRefreshing(true);
     await loadBackupInfo();
+    await loadDriveInfo();
     setRefreshing(false);
   };
 
@@ -148,17 +200,7 @@ export default function BackupScreen() {
                 );
               } else {
                 // Confirma restauração
-                Alert.alert(
-                  'Confirmar Restauração',
-                  `O backup contém:\n• ${validation.metadata?.totalClients || 0} clientes\n• ${validation.metadata?.totalBarbers || 0} barbeiros\n• ${validation.metadata?.totalAppointments || 0} agendamentos\n• ${validation.metadata?.totalServices || 0} serviços\n\nDeseja restaurar estes dados?`,
-                  [
-                    { text: 'Cancelar', style: 'cancel', onPress: () => setIsImporting(false) },
-                    {
-                      text: 'Restaurar',
-                      onPress: () => restoreBackup(backup.data),
-                    },
-                  ]
-                );
+                restoreBackup(backup.data);
               }
             } catch (error) {
               console.error('Erro ao importar:', error);
@@ -171,25 +213,18 @@ export default function BackupScreen() {
     );
   }, []);
 
-  const restoreBackup = useCallback(async (data: any) => {
-    try {
-      // Restaura todos os dados
-      dispatch({ type: 'RESTORE_BACKUP', payload: data });
-      
-      Alert.alert(
-        'Backup Restaurado!',
-        'Seus dados foram restaurados com sucesso.',
-        [{ text: 'OK' }]
-      );
-    } catch (error) {
-      console.error('Erro ao restaurar:', error);
-      Alert.alert('Erro', 'Ocorreu um erro ao restaurar o backup.');
-    } finally {
-      setIsImporting(false);
-    }
-  }, [dispatch]);
+  const restoreBackup = async (data: any) => {
+    dispatch({ type: 'RESTORE_BACKUP', payload: data });
+    await loadBackupInfo();
+    setIsImporting(false);
+    Alert.alert(
+      'Backup Restaurado!',
+      'Seus dados foram restaurados com sucesso.',
+      [{ text: 'OK' }]
+    );
+  };
 
-  const handleAutoBackupToggle = useCallback(async (value: boolean) => {
+  const handleAutoBackupToggle = async (value: boolean) => {
     setAutoBackup(value);
     await setAutoBackupEnabled(value);
     
@@ -204,7 +239,7 @@ export default function BackupScreen() {
         [{ text: 'OK' }]
       );
     }
-  }, [autoSettings]);
+  };
 
   const handleFrequencyChange = async (frequency: 'daily' | 'weekly' | 'monthly') => {
     const newSettings = { ...autoSettings, frequency };
@@ -255,6 +290,168 @@ export default function BackupScreen() {
     );
   };
 
+  // ==================== GOOGLE DRIVE HANDLERS ====================
+
+  const handleConnectGoogleDrive = async () => {
+    setIsLoadingDrive(true);
+    try {
+      const result = await signInWithGoogle();
+      if (result) {
+        setGoogleUser(result.user);
+        setIsConnectedDrive(true);
+        
+        // Carregar backups do Drive
+        const backups = await listDriveBackups();
+        setDriveBackups(backups);
+        
+        Alert.alert(
+          'Conectado!',
+          `Conta Google conectada: ${result.user.email}`,
+          [{ text: 'OK' }]
+        );
+      }
+    } catch (error) {
+      console.error('Erro ao conectar Google Drive:', error);
+      Alert.alert('Erro', 'Não foi possível conectar ao Google Drive.');
+    } finally {
+      setIsLoadingDrive(false);
+    }
+  };
+
+  const handleDisconnectGoogleDrive = async () => {
+    Alert.alert(
+      'Desconectar Google Drive',
+      'Deseja desconectar sua conta Google? Os backups no Drive não serão excluídos.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Desconectar',
+          style: 'destructive',
+          onPress: async () => {
+            await clearGoogleAuth();
+            setIsConnectedDrive(false);
+            setGoogleUser(null);
+            setDriveBackups([]);
+            setDriveSettings({ enabled: false, autoSync: false });
+          },
+        },
+      ]
+    );
+  };
+
+  const handleUploadToDrive = async () => {
+    if (!isConnectedDrive) {
+      Alert.alert('Erro', 'Conecte sua conta Google primeiro.');
+      return;
+    }
+
+    setIsUploadingDrive(true);
+    try {
+      const backupData = createBackupData(state);
+      const backupContent = serializeBackup(backupData);
+      const fileName = `barberpro_backup_${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
+      
+      const result = await uploadBackupToDrive(backupContent, fileName);
+      
+      if (result) {
+        // Atualizar lista de backups
+        const backups = await listDriveBackups();
+        setDriveBackups(backups);
+        
+        Alert.alert(
+          'Backup Enviado!',
+          'Seu backup foi salvo no Google Drive com sucesso.',
+          [{ text: 'OK' }]
+        );
+      } else {
+        Alert.alert('Erro', 'Não foi possível enviar o backup para o Google Drive.');
+      }
+    } catch (error) {
+      console.error('Erro ao enviar para Drive:', error);
+      Alert.alert('Erro', 'Ocorreu um erro ao enviar o backup.');
+    } finally {
+      setIsUploadingDrive(false);
+    }
+  };
+
+  const handleRestoreFromDrive = async (file: DriveFile) => {
+    Alert.alert(
+      'Restaurar do Google Drive',
+      `Deseja restaurar o backup "${file.name}"?\n\nIsso substituirá todos os dados atuais.`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Restaurar',
+          style: 'destructive',
+          onPress: async () => {
+            setIsImporting(true);
+            try {
+              const content = await downloadBackupFromDrive(file.id);
+              if (content) {
+                const backup = deserializeBackup(content);
+                if (backup) {
+                  const validation = validateBackup(backup);
+                  if (validation.isValid) {
+                    dispatch({ type: 'RESTORE_BACKUP', payload: backup.data });
+                    Alert.alert('Sucesso', 'Backup restaurado com sucesso!');
+                  } else {
+                    Alert.alert('Erro', 'O arquivo de backup é inválido.');
+                  }
+                } else {
+                  Alert.alert('Erro', 'Não foi possível ler o arquivo de backup.');
+                }
+              } else {
+                Alert.alert('Erro', 'Não foi possível baixar o backup do Drive.');
+              }
+            } catch (error) {
+              console.error('Erro ao restaurar do Drive:', error);
+              Alert.alert('Erro', 'Ocorreu um erro ao restaurar o backup.');
+            } finally {
+              setIsImporting(false);
+            }
+          },
+        },
+      ]
+    );
+  };
+
+  const handleDeleteFromDrive = async (file: DriveFile) => {
+    Alert.alert(
+      'Excluir do Google Drive',
+      `Deseja excluir o backup "${file.name}" do Google Drive?`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Excluir',
+          style: 'destructive',
+          onPress: async () => {
+            const success = await deleteBackupFromDrive(file.id);
+            if (success) {
+              const backups = await listDriveBackups();
+              setDriveBackups(backups);
+            } else {
+              Alert.alert('Erro', 'Não foi possível excluir o backup.');
+            }
+          },
+        },
+      ]
+    );
+  };
+
+  const handleAutoSyncToggle = async (value: boolean) => {
+    const newSettings = { ...driveSettings, autoSync: value };
+    setDriveSettings(newSettings);
+    await saveDriveSettings(newSettings);
+    
+    if (value) {
+      Alert.alert(
+        'Sincronização Automática',
+        'Os backups automáticos serão enviados para o Google Drive.',
+        [{ text: 'OK' }]
+      );
+    }
+  };
+
   // Contagem de dados
   const dataCount = {
     appointments: state.appointments.length,
@@ -285,6 +482,140 @@ export default function BackupScreen() {
             <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
           }
         >
+          {/* Google Drive */}
+          <View className="bg-surface rounded-2xl p-4 border border-border mb-4">
+            <View className="flex-row items-center mb-3">
+              <View className="w-10 h-10 rounded-full bg-primary/10 items-center justify-center mr-3">
+                <IconSymbol name="icloud.fill" size={20} color={colors.primary} />
+              </View>
+              <View className="flex-1">
+                <Text className="text-foreground font-semibold text-lg">Google Drive</Text>
+                <Text className="text-muted text-sm">Salve backups na nuvem</Text>
+              </View>
+            </View>
+
+            {isConnectedDrive && googleUser ? (
+              <View className="gap-3">
+                <View className="flex-row items-center bg-success/10 rounded-lg p-3">
+                  <IconSymbol name="checkmark.circle.fill" size={20} color={colors.success} />
+                  <View className="ml-3 flex-1">
+                    <Text className="text-foreground font-medium">{googleUser.name}</Text>
+                    <Text className="text-muted text-sm">{googleUser.email}</Text>
+                  </View>
+                </View>
+
+                <View className="flex-row items-center justify-between py-2">
+                  <View className="flex-1">
+                    <Text className="text-foreground">Sincronização Automática</Text>
+                    <Text className="text-muted text-sm">Enviar backups automáticos para o Drive</Text>
+                  </View>
+                  <Switch
+                    value={driveSettings.autoSync}
+                    onValueChange={handleAutoSyncToggle}
+                    trackColor={{ false: colors.border, true: colors.primary }}
+                    thumbColor={colors.background}
+                  />
+                </View>
+
+                <TouchableOpacity
+                  className="bg-primary rounded-xl py-3 items-center flex-row justify-center active:opacity-80"
+                  onPress={handleUploadToDrive}
+                  disabled={isUploadingDrive}
+                >
+                  {isUploadingDrive ? (
+                    <ActivityIndicator color={colors.background} />
+                  ) : (
+                    <>
+                      <IconSymbol name="icloud.and.arrow.up.fill" size={18} color={colors.background} />
+                      <Text className="text-background font-semibold ml-2">
+                        Enviar Backup para o Drive
+                      </Text>
+                    </>
+                  )}
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  className="flex-row items-center justify-between py-2"
+                  onPress={() => setShowDriveBackups(!showDriveBackups)}
+                >
+                  <Text className="text-foreground font-medium">
+                    Backups no Drive ({driveBackups.length})
+                  </Text>
+                  <IconSymbol 
+                    name={showDriveBackups ? "chevron.up" : "chevron.down"} 
+                    size={16} 
+                    color={colors.muted} 
+                  />
+                </TouchableOpacity>
+
+                {showDriveBackups && (
+                  <View className="gap-2">
+                    {isLoadingDrive ? (
+                      <ActivityIndicator color={colors.primary} />
+                    ) : driveBackups.length === 0 ? (
+                      <Text className="text-muted text-center py-2">
+                        Nenhum backup no Google Drive
+                      </Text>
+                    ) : (
+                      driveBackups.slice(0, 5).map((file) => (
+                        <View key={file.id} className="bg-background rounded-lg p-3 border border-border">
+                          <View className="flex-row items-start justify-between">
+                            <View className="flex-1">
+                              <Text className="text-foreground font-medium" numberOfLines={1}>
+                                {file.name}
+                              </Text>
+                              <Text className="text-muted text-sm">
+                                {formatDriveDate(file.createdTime)} • {formatDriveFileSize(file.size)}
+                              </Text>
+                            </View>
+                            <View className="flex-row gap-2">
+                              <TouchableOpacity
+                                className="p-2 bg-primary/10 rounded-lg"
+                                onPress={() => handleRestoreFromDrive(file)}
+                              >
+                                <IconSymbol name="arrow.counterclockwise" size={16} color={colors.primary} />
+                              </TouchableOpacity>
+                              <TouchableOpacity
+                                className="p-2 bg-error/10 rounded-lg"
+                                onPress={() => handleDeleteFromDrive(file)}
+                              >
+                                <IconSymbol name="trash.fill" size={16} color={colors.error} />
+                              </TouchableOpacity>
+                            </View>
+                          </View>
+                        </View>
+                      ))
+                    )}
+                  </View>
+                )}
+
+                <TouchableOpacity
+                  className="py-2"
+                  onPress={handleDisconnectGoogleDrive}
+                >
+                  <Text className="text-error text-center">Desconectar conta Google</Text>
+                </TouchableOpacity>
+              </View>
+            ) : (
+              <TouchableOpacity
+                className="bg-surface border border-primary rounded-xl py-3 items-center flex-row justify-center active:opacity-80"
+                onPress={handleConnectGoogleDrive}
+                disabled={isLoadingDrive}
+              >
+                {isLoadingDrive ? (
+                  <ActivityIndicator color={colors.primary} />
+                ) : (
+                  <>
+                    <IconSymbol name="person.badge.plus" size={18} color={colors.primary} />
+                    <Text style={{ color: colors.primary }} className="font-semibold ml-2">
+                      Conectar Google Drive
+                    </Text>
+                  </>
+                )}
+              </TouchableOpacity>
+            )}
+          </View>
+
           {/* Último Backup */}
           <View className="bg-surface rounded-2xl p-4 border border-border mb-4">
             <View className="flex-row items-center mb-3">
@@ -367,7 +698,7 @@ export default function BackupScreen() {
                 <>
                   <IconSymbol name="square.and.arrow.up.fill" size={20} color={colors.background} />
                   <Text className="text-background font-semibold text-lg ml-2">
-                    Exportar Backup
+                    Exportar Backup Local
                   </Text>
                 </>
               )}
@@ -384,7 +715,7 @@ export default function BackupScreen() {
                 <>
                   <IconSymbol name="square.and.arrow.down.fill" size={20} color={colors.primary} />
                   <Text style={{ color: colors.primary }} className="font-semibold text-lg ml-2">
-                    Restaurar Backup
+                    Restaurar Backup Local
                   </Text>
                 </>
               )}
@@ -445,13 +776,13 @@ export default function BackupScreen() {
             )}
           </View>
 
-          {/* Histórico de Backups */}
+          {/* Histórico de Backups Locais */}
           <View className="bg-surface rounded-2xl p-4 border border-border mb-4">
             <View className="flex-row items-center mb-3">
               <View className="w-10 h-10 rounded-full bg-primary/10 items-center justify-center mr-3">
                 <IconSymbol name="doc.text.fill" size={20} color={colors.primary} />
               </View>
-              <Text className="text-foreground font-semibold text-lg">Histórico de Backups</Text>
+              <Text className="text-foreground font-semibold text-lg">Histórico Local</Text>
             </View>
 
             {backupHistory.length === 0 ? (
@@ -527,10 +858,10 @@ export default function BackupScreen() {
           <View className="bg-primary/5 rounded-2xl p-4 border border-primary/20 mb-8">
             <Text className="text-foreground font-semibold mb-2">Dicas de Segurança</Text>
             <Text className="text-muted text-sm leading-5">
+              • Conecte o Google Drive para backups automáticos na nuvem{'\n'}
               • Faça backups regularmente para evitar perda de dados{'\n'}
-              • Guarde o arquivo de backup em um local seguro (nuvem, email, etc.){'\n'}
-              • Ao trocar de dispositivo, use o backup para transferir seus dados{'\n'}
-              • O backup inclui todos os dados: clientes, barbeiros, agendamentos, financeiro e configurações
+              • Guarde o arquivo de backup em um local seguro{'\n'}
+              • Ao trocar de dispositivo, use o backup para transferir seus dados
             </Text>
           </View>
         </ScrollView>

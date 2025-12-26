@@ -7,7 +7,13 @@ import {
   saveAutoBackupSettings,
   getAutoBackupSettings,
   cleanupOldAutoBackups,
+  serializeBackup,
 } from '@/lib/backup';
+import {
+  getDriveSettings,
+  uploadBackupToDrive,
+  isConnectedToGoogleDrive,
+} from '@/lib/google-drive';
 import {
   User,
   Barber,
@@ -385,6 +391,18 @@ export function DataProvider({ children }: { children: ReactNode }) {
         
         // Limpar backups antigos
         await cleanupOldAutoBackups(settings.keepBackups);
+        
+        // Sincronizar com Google Drive se habilitado
+        const driveSettings = await getDriveSettings();
+        const isConnected = await isConnectedToGoogleDrive();
+        
+        if (driveSettings.autoSync && isConnected) {
+          console.log('[AutoBackup] Enviando para Google Drive...');
+          const backupContent = serializeBackup(backupData);
+          const fileName = `barberpro_auto_${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
+          await uploadBackupToDrive(backupContent, fileName);
+          console.log('[AutoBackup] Backup enviado para o Drive!');
+        }
         
         console.log('[AutoBackup] Backup automático concluído!');
       }

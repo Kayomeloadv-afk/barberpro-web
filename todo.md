@@ -340,3 +340,14 @@
 - [x] Permitir download do arquivo de backup
 - [x] Restaurar backup do histórico
 - [x] Excluir backups antigos
+
+
+## Integração com Google Drive
+- [x] Pesquisar e configurar autenticação OAuth com Google Drive
+- [x] Criar serviço de integração com Google Drive API
+- [x] Implementar upload de backups para o Drive
+- [x] Implementar download/restauração de backups do Drive
+- [x] Adicionar opção de sincronização automática
+- [x] Atualizar tela de backup com opções de Google Drive
+- [x] Exibir lista de backups salvos no Drive
+- [x] Permitir conectar/desconectar conta Google
