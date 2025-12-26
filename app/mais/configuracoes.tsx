@@ -23,6 +23,9 @@ export default function ConfiguracoesScreen() {
   const [birthdayBonusEnabled, setBirthdayBonusEnabled] = useState(state.settings.birthdayBonusEnabled ?? true);
   const [birthdayBonusPoints, setBirthdayBonusPoints] = useState((state.settings.birthdayBonusPoints || 200).toString());
   const [logoUrl, setLogoUrl] = useState(state.settings.logoUrl || '');
+  const [referralEnabled, setReferralEnabled] = useState(state.settings.referralEnabled ?? true);
+  const [referralBonusPoints, setReferralBonusPoints] = useState((state.settings.referralBonusPoints || 100).toString());
+  const [referredBonusPoints, setReferredBonusPoints] = useState((state.settings.referredBonusPoints || 50).toString());
 
   const handlePickLogo = () => {
     showImagePickerOptions(async (source: ImageSource) => {
@@ -61,6 +64,9 @@ export default function ConfiguracoesScreen() {
 
     const bonusPoints = parseInt(birthdayBonusPoints) || 200;
 
+    const referralBonus = parseInt(referralBonusPoints) || 100;
+    const referredBonus = parseInt(referredBonusPoints) || 50;
+
     dispatch({
       type: 'UPDATE_SETTINGS',
       payload: {
@@ -73,6 +79,9 @@ export default function ConfiguracoesScreen() {
         workDays: state.settings.workDays,
         birthdayBonusEnabled,
         birthdayBonusPoints: bonusPoints,
+        referralEnabled,
+        referralBonusPoints: referralBonus,
+        referredBonusPoints: referredBonus,
       },
     });
 
@@ -341,6 +350,63 @@ export default function ConfiguracoesScreen() {
                   <Text className="text-muted text-xs mt-2">
                     Pontos concedidos automaticamente no primeiro atendimento do mês de aniversário
                   </Text>
+                </>
+              )}
+            </View>
+          </View>
+
+          {/* Referral Program */}
+          <View className="mb-6">
+            <Text className="text-lg font-semibold text-foreground mb-3">Programa de Indicações</Text>
+            <View className="bg-surface rounded-2xl p-4 border border-border">
+              <TouchableOpacity
+                className="flex-row items-center justify-between mb-4"
+                onPress={() => setReferralEnabled(!referralEnabled)}
+              >
+                <View className="flex-row items-center flex-1">
+                  <IconSymbol name="person.2.fill" size={24} color={colors.primary} />
+                  <View className="ml-3">
+                    <Text className="text-foreground font-medium">Ativar Indicações</Text>
+                    <Text className="text-muted text-sm">Clientes ganham pontos ao indicar amigos</Text>
+                  </View>
+                </View>
+                <View
+                  className={`w-12 h-7 rounded-full justify-center ${referralEnabled ? 'bg-primary items-end' : 'bg-muted/30 items-start'}`}
+                >
+                  <View className="w-5 h-5 rounded-full bg-white m-1" />
+                </View>
+              </TouchableOpacity>
+              
+              {referralEnabled && (
+                <>
+                  <View className="mb-4">
+                    <Text className="text-muted text-sm mb-2">Pontos para quem indica</Text>
+                    <TextInput
+                      className="bg-background rounded-xl px-4 py-3 text-foreground border border-border"
+                      placeholder="100"
+                      placeholderTextColor={colors.muted}
+                      value={referralBonusPoints}
+                      onChangeText={setReferralBonusPoints}
+                      keyboardType="number-pad"
+                    />
+                    <Text className="text-muted text-xs mt-1">
+                      Pontos ganhos quando o indicado completa o primeiro atendimento
+                    </Text>
+                  </View>
+                  <View>
+                    <Text className="text-muted text-sm mb-2">Pontos para quem é indicado</Text>
+                    <TextInput
+                      className="bg-background rounded-xl px-4 py-3 text-foreground border border-border"
+                      placeholder="50"
+                      placeholderTextColor={colors.muted}
+                      value={referredBonusPoints}
+                      onChangeText={setReferredBonusPoints}
+                      keyboardType="number-pad"
+                    />
+                    <Text className="text-muted text-xs mt-1">
+                      Bônus de boas-vindas para novos clientes indicados
+                    </Text>
+                  </View>
                 </>
               )}
             </View>

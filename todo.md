@@ -237,3 +237,9 @@
 - [x] Integrar notificações ao criar novo agendamento
 - [x] Cancelar notificações ao cancelar agendamento
 - [x] Adicionar histórico de notificações enviadas
+
+## Correções e Novas Funcionalidades
+- [x] Corrigir sistema de indicações pelo cliente (adicionado configurações na tela de settings)
+- [x] Implementar sistema de feedback/avaliação após conclusão
+- [x] Criar seção de histórico de serviços no perfil do cliente
+- [x] Implementar botão de compartilhar detalhes do agendamento

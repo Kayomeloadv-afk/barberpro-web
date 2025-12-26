@@ -1,4 +1,4 @@
-import { ScrollView, Text, View, TouchableOpacity, Alert } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity, Alert, Share, Platform } from "react-native";
 import { useLocalSearchParams, useRouter, Stack } from "expo-router";
 import { useMemo, useCallback } from "react";
 
@@ -217,6 +217,49 @@ export default function AgendamentoDetailScreen() {
       Alert.alert('Erro', 'Não foi possível abrir o WhatsApp.');
     });
   }, [appointment, client, barber, services, state.settings]);
+
+  const handleShareAppointment = async () => {
+    if (!appointment || !client) return;
+
+    const statusLabels: Record<AppointmentStatus, string> = {
+      scheduled: 'Agendado',
+      confirmed: 'Confirmado',
+      completed: 'Concluído',
+      cancelled: 'Cancelado',
+    };
+
+    const serviceNames = services.map((s) => s?.name).filter(Boolean).join(', ');
+    const [year, month, day] = appointment.date.split('-');
+    const formattedDate = `${day}/${month}/${year}`;
+
+    const message = `💈 *Agendamento - ${state.settings.barbershopName}*
+
+📅 Data: ${formattedDate}
+⏰ Horário: ${appointment.time}
+👤 Cliente: ${client.name}
+✂️ Barbeiro: ${barber?.name || 'Não definido'}
+📝 Serviços: ${serviceNames}
+💰 Valor: R$ ${appointment.totalPrice.toFixed(2).replace('.', ',')}
+📊 Status: ${statusLabels[appointment.status]}
+
+${state.settings.address ? `📍 Endereço: ${state.settings.address}` : ''}
+${state.settings.phone ? `📞 Telefone: ${state.settings.phone}` : ''}`;
+
+    try {
+      if (Platform.OS === 'web') {
+        await navigator.clipboard.writeText(message);
+        Alert.alert('Copiado!', 'Detalhes do agendamento copiados para a área de transferência.');
+      } else {
+        await Share.share({
+          message,
+          title: 'Detalhes do Agendamento',
+        });
+      }
+    } catch (error) {
+      console.error('Error sharing:', error);
+      Alert.alert('Erro', 'Não foi possível compartilhar o agendamento.');
+    }
+  };
 
   const handleConfirm = () => {
     Alert.alert('Confirmar Agendamento', 'Deseja confirmar este agendamento?', [
@@ -446,6 +489,23 @@ export default function AgendamentoDetailScreen() {
             </View>
           )}
 
+          {/* Share Button */}
+          <View className="bg-surface rounded-2xl p-4 border border-border mb-4">
+            <Text className="text-foreground font-semibold mb-3">Compartilhar</Text>
+            <TouchableOpacity
+              className="flex-row items-center bg-primary/10 px-4 py-3 rounded-xl border border-primary/30 active:opacity-80"
+              onPress={handleShareAppointment}
+            >
+              <IconSymbol name="square.and.arrow.up" size={20} color={colors.primary} />
+              <Text style={{ color: colors.primary }} className="font-medium ml-2">
+                Compartilhar Detalhes do Agendamento
+              </Text>
+            </TouchableOpacity>
+            <Text className="text-muted text-xs mt-2">
+              Envie os detalhes do agendamento para amigos ou familiares
+            </Text>
+          </View>
+
           {/* Actions */}
           {appointment.status !== 'completed' && appointment.status !== 'cancelled' && (
             <View className="gap-3 mb-6">
@@ -504,6 +564,19 @@ export default function AgendamentoDetailScreen() {
                 <IconSymbol name="camera.fill" size={20} color={colors.primary} />
                 <Text style={{ color: colors.primary }} className="font-semibold text-lg">
                   Adicionar Foto do Corte
+                </Text>
+              </TouchableOpacity>
+
+              {/* Review Button */}
+              <TouchableOpacity
+                className="bg-warning/10 rounded-xl py-4 items-center border border-warning/30 active:opacity-80 flex-row justify-center gap-2"
+                onPress={() => router.push(`/agenda/avaliacao?appointmentId=${appointment.id}` as any)}
+              >
+                <IconSymbol name="star.fill" size={20} color="#F59E0B" />
+                <Text style={{ color: '#F59E0B' }} className="font-semibold text-lg">
+                  {state.serviceReviews.find((r) => r.appointmentId === appointment.id)
+                    ? 'Ver/Editar Avaliação'
+                    : 'Avaliar Atendimento'}
                 </Text>
               </TouchableOpacity>
             </View>

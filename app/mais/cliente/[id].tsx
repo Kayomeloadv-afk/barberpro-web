@@ -496,7 +496,7 @@ export default function ClientePerfilScreen() {
               {/* Appointment History */}
               <View className="px-4 pb-8">
                 <Text className="text-lg font-semibold text-foreground mb-3">
-                  Histórico de Agendamentos ({clientAppointments.length})
+                  Histórico de Serviços ({clientAppointments.length})
                 </Text>
                 {clientAppointments.length === 0 ? (
                   <View className="bg-surface rounded-2xl p-6 border border-border items-center">
@@ -507,6 +507,9 @@ export default function ClientePerfilScreen() {
                   <View className="gap-3">
                     {clientAppointments.map((appointment) => {
                       const statusInfo = STATUS_COLORS[appointment.status];
+                      const review = state.serviceReviews.find(
+                        (r: any) => r.appointmentId === appointment.id
+                      );
                       return (
                         <TouchableOpacity
                           key={appointment.id}
@@ -540,6 +543,33 @@ export default function ClientePerfilScreen() {
                               {formatCurrency(appointment.totalPrice)}
                             </Text>
                           </View>
+                          {/* Review Stars */}
+                          {review && (
+                            <View className="flex-row items-center mt-2 pt-2 border-t border-border">
+                              <Text className="text-muted text-sm mr-2">Avaliação:</Text>
+                              <View className="flex-row">
+                                {[1, 2, 3, 4, 5].map((star) => (
+                                  <IconSymbol
+                                    key={star}
+                                    name={star <= review.rating ? 'star.fill' : 'star'}
+                                    size={14}
+                                    color={star <= review.rating ? '#FFD700' : colors.muted}
+                                  />
+                                ))}
+                              </View>
+                              {review.comment && (
+                                <Text className="text-muted text-xs ml-2" numberOfLines={1}>
+                                  "{review.comment.substring(0, 30)}..."
+                                </Text>
+                              )}
+                            </View>
+                          )}
+                          {appointment.status === 'completed' && !review && (
+                            <View className="flex-row items-center mt-2 pt-2 border-t border-border">
+                              <IconSymbol name="star" size={14} color={colors.warning} />
+                              <Text className="text-warning text-xs ml-1">Aguardando avaliação</Text>
+                            </View>
+                          )}
                         </TouchableOpacity>
                       );
                     })}

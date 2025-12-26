@@ -17,6 +17,7 @@ import {
   RewardRedemption,
   Referral,
   HaircutPhoto,
+  ServiceReview,
 } from '@/types';
 
 const STORAGE_KEY = '@barberpro_data';
@@ -53,6 +54,7 @@ const initialState: AppState = {
   rewardRedemptions: [],
   referrals: [],
   haircutPhotos: [],
+  serviceReviews: [],
   settings: initialSettings,
 };
 
@@ -96,6 +98,9 @@ type Action =
   | { type: 'ADD_HAIRCUT_PHOTO'; payload: HaircutPhoto }
   | { type: 'UPDATE_HAIRCUT_PHOTO'; payload: HaircutPhoto }
   | { type: 'DELETE_HAIRCUT_PHOTO'; payload: string }
+  | { type: 'ADD_SERVICE_REVIEW'; payload: ServiceReview }
+  | { type: 'UPDATE_SERVICE_REVIEW'; payload: ServiceReview }
+  | { type: 'DELETE_SERVICE_REVIEW'; payload: string }
   | { type: 'RESTORE_BACKUP'; payload: Partial<AppState> }
   | { type: 'CLEAR_ALL_DATA' };
 
@@ -254,6 +259,23 @@ function reducer(state: AppState, action: Action): AppState {
       return {
         ...state,
         haircutPhotos: state.haircutPhotos.filter((p) => p.id !== action.payload),
+      };
+    case 'ADD_SERVICE_REVIEW':
+      return {
+        ...state,
+        serviceReviews: [...state.serviceReviews, action.payload],
+      };
+    case 'UPDATE_SERVICE_REVIEW':
+      return {
+        ...state,
+        serviceReviews: state.serviceReviews.map((r) =>
+          r.id === action.payload.id ? action.payload : r
+        ),
+      };
+    case 'DELETE_SERVICE_REVIEW':
+      return {
+        ...state,
+        serviceReviews: state.serviceReviews.filter((r) => r.id !== action.payload),
       };
     case 'RESTORE_BACKUP':
       return {

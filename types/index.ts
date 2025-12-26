@@ -256,6 +256,21 @@ export interface Referral {
   createdAt: string;
 }
 
+// Avaliação de Serviço
+export interface ServiceReview {
+  id: string;
+  appointmentId: string;
+  clientId: string;
+  barberId: string;
+  rating: number; // 1-5 estrelas
+  comment?: string;
+  serviceQuality: number; // 1-5
+  punctuality: number; // 1-5
+  cleanliness: number; // 1-5
+  wouldRecommend: boolean;
+  createdAt: string;
+}
+
 // Estado Global do App
 export interface AppState {
   users: User[];
@@ -273,5 +288,6 @@ export interface AppState {
   rewardRedemptions: RewardRedemption[];
   referrals: Referral[];
   haircutPhotos: HaircutPhoto[];
+  serviceReviews: ServiceReview[];
   settings: ShopSettings;
 }
