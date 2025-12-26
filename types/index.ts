@@ -529,3 +529,148 @@ export interface ConsolidatedGoalsSummary {
     isOnTrack: boolean;
   }[];
 }
+
+
+// ==================== CONTROLE DE ESTOQUE ====================
+
+// Categoria de Produto
+export type ProductCategory = 
+  | 'pomade'      // Pomadas
+  | 'shampoo'     // Shampoos
+  | 'conditioner' // Condicionadores
+  | 'beard'       // Produtos para barba
+  | 'aftershave'  // Pós-barba
+  | 'accessories' // Acessórios (pentes, escovas)
+  | 'other';      // Outros
+
+// Status do Produto
+export type ProductStatus = 'active' | 'inactive' | 'discontinued';
+
+// Produto
+export interface Product {
+  id: string;
+  unitId?: string; // Se vazio, produto é global (todas unidades)
+  name: string;
+  description?: string;
+  category: ProductCategory;
+  brand?: string;
+  sku?: string; // Código de barras ou SKU
+  costPrice: number; // Preço de custo
+  salePrice: number; // Preço de venda
+  currentStock: number;
+  minStock: number; // Estoque mínimo para alerta
+  maxStock?: number; // Estoque máximo
+  status: ProductStatus;
+  imageUrl?: string;
+  supplier?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// Tipo de Movimentação
+export type MovementType = 
+  | 'purchase'    // Compra/Entrada
+  | 'sale'        // Venda
+  | 'adjustment'  // Ajuste de inventário
+  | 'transfer_in' // Transferência entrada
+  | 'transfer_out'// Transferência saída
+  | 'loss'        // Perda/Avaria
+  | 'return';     // Devolução
+
+// Movimentação de Estoque
+export interface StockMovement {
+  id: string;
+  productId: string;
+  unitId: string;
+  type: MovementType;
+  quantity: number; // Positivo para entrada, negativo para saída
+  previousStock: number;
+  newStock: number;
+  unitCost?: number; // Custo unitário na movimentação
+  totalCost?: number;
+  reason?: string;
+  referenceId?: string; // ID do agendamento, pedido, etc.
+  referenceType?: 'appointment' | 'order' | 'transfer';
+  transferToUnitId?: string; // Para transferências
+  createdBy?: string;
+  createdAt: string;
+}
+
+// Alerta de Estoque
+export interface StockAlert {
+  id: string;
+  productId: string;
+  unitId: string;
+  type: 'low_stock' | 'out_of_stock' | 'overstock';
+  currentStock: number;
+  threshold: number;
+  isRead: boolean;
+  createdAt: string;
+}
+
+// Resumo de Estoque por Unidade
+export interface UnitStockSummary {
+  unitId: string;
+  totalProducts: number;
+  totalValue: number; // Valor total em estoque (custo)
+  totalSaleValue: number; // Valor total em estoque (venda)
+  lowStockCount: number;
+  outOfStockCount: number;
+  recentMovements: number; // Movimentações nos últimos 7 dias
+}
+
+// Resumo de Estoque Consolidado
+export interface ConsolidatedStockSummary {
+  totalProducts: number;
+  totalUnits: number;
+  totalStockValue: number;
+  totalSaleValue: number;
+  lowStockAlerts: number;
+  outOfStockAlerts: number;
+  topSellingProducts: {
+    productId: string;
+    productName: string;
+    totalSold: number;
+    revenue: number;
+  }[];
+  unitBreakdown: UnitStockSummary[];
+}
+
+// Filtros de Produtos
+export interface ProductFilters {
+  category?: ProductCategory;
+  status?: ProductStatus;
+  unitId?: string;
+  lowStockOnly?: boolean;
+  searchQuery?: string;
+}
+
+// Pedido de Compra (para reposição)
+export interface PurchaseOrder {
+  id: string;
+  unitId: string;
+  supplier?: string;
+  status: 'draft' | 'pending' | 'ordered' | 'received' | 'cancelled';
+  items: {
+    productId: string;
+    quantity: number;
+    unitCost: number;
+    totalCost: number;
+  }[];
+  totalAmount: number;
+  notes?: string;
+  expectedDate?: string;
+  receivedDate?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// Configurações de Estoque
+export interface InventorySettings {
+  unitId: string;
+  lowStockAlertEnabled: boolean;
+  lowStockEmailNotification: boolean;
+  autoReorderEnabled: boolean;
+  defaultMinStock: number;
+  trackCostPrice: boolean;
+}

@@ -197,6 +197,33 @@ export default function MaisScreen() {
           </View>
         </View>
 
+        {/* Controle de Estoque Section */}
+        <View className="mb-6">
+          <Text className="text-muted text-sm font-medium mb-2 uppercase">
+            Controle de Estoque
+          </Text>
+          <View className="bg-surface rounded-2xl px-4 border border-border">
+            <MenuItem
+              icon="cube.fill"
+              title="Produtos"
+              subtitle="Gerenciar produtos de revenda"
+              onPress={() => router.push('/mais/estoque' as any)}
+            />
+            <MenuItem
+              icon="chart.pie.fill"
+              title="Dashboard de Estoque"
+              subtitle="Visão geral e alertas"
+              onPress={() => router.push('/mais/estoque/dashboard' as any)}
+            />
+            <MenuItem
+              icon="clock.arrow.circlepath"
+              title="Movimentações"
+              subtitle="Histórico de entradas e saídas"
+              onPress={() => router.push('/mais/estoque/movimentacoes' as any)}
+            />
+          </View>
+        </View>
+
         {/* Configurações Section */}
         <View className="mb-6">
           <Text className="text-muted text-sm font-medium mb-2 uppercase">

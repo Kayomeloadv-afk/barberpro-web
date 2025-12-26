@@ -111,6 +111,21 @@ const MAPPING = {
   "rectangle.stack.fill": "layers",
   "folder.fill": "folder",
   "location.fill": "location-on",
+  "cube.fill": "inventory-2",
+  "cube.box.fill": "inventory",
+  "shippingbox.fill": "local-shipping",
+  "cart.fill": "shopping-cart",
+  "bag.fill": "shopping-bag",
+  "drop.fill": "water-drop",
+  "face.smiling": "face",
+  "sparkles": "auto-awesome",
+  "barcode": "qr-code-scanner",
+  "tag.fill": "local-offer",
+  "minus.circle.fill": "remove-circle",
+  "arrow.up.arrow.down": "swap-vert",
+  "exclamationmark.circle.fill": "error",
+  "magnifyingglass": "search",
+  "line.3.horizontal.decrease": "filter-list",
 } as IconMapping;
 
 /**

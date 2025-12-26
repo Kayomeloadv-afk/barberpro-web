@@ -389,3 +389,17 @@
 - [x] Exibir alertas quando meta estiver próxima ou atingida
 - [x] Permitir histórico de metas anteriores
 - [x] Calcular projeção de atingimento baseado no ritmo atual
+
+
+## Módulo de Controle de Estoque
+- [x] Definir tipos para produtos e movimentações
+- [x] Criar serviço de gerenciamento de estoque (inventory.ts)
+- [x] Implementar tela de listagem de produtos
+- [x] Criar tela de cadastro de novo produto
+- [x] Criar tela de edição de produto
+- [x] Implementar movimentações de estoque (entrada/saída)
+- [x] Criar dashboard de estoque com alertas
+- [x] Adicionar alertas de estoque baixo
+- [x] Exibir histórico de movimentações
+- [x] Calcular valor total em estoquetoque
+- [ ] Permitir transferência entre unidades
