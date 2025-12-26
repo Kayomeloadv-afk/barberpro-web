@@ -265,3 +265,13 @@
 - [x] Expiração automática de solicitações antigas
 - [x] Converter entrada da lista em agendamento
 - [x] Adicionar botão de acesso rápido na agenda
+
+## Dashboard de Desempenho
+- [x] Criar funções de cálculo de métricas de desempenho
+- [x] Calcular média de avaliações por barbeiro
+- [x] Calcular taxa de recomendação (NPS)
+- [x] Criar ranking de barbeiros
+- [x] Implementar tela de dashboard de desempenho geral
+- [x] Criar tela de detalhes de desempenho por barbeiro
+- [x] Exibir gráficos de evolução temporal
+- [x] Mostrar comentários recentes dos clientes

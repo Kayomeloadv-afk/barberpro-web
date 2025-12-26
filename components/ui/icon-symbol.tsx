@@ -78,6 +78,12 @@ const MAPPING = {
   "trash": "delete",
   "repeat": "repeat",
   "repeat.circle.fill": "loop",
+  "star": "star-border",
+  "star.leadinghalf.filled": "star-half",
+  "heart.fill": "favorite",
+  "arrow.up": "arrow-upward",
+  "arrow.down": "arrow-downward",
+  "person.3.fill": "groups",
 } as IconMapping;
 
 /**
