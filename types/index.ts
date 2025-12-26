@@ -369,3 +369,78 @@ export interface AppState {
   waitlist: WaitlistEntry[];
   settings: ShopSettings;
 }
+
+
+// ==================== MÚLTIPLAS UNIDADES ====================
+
+// Tipo de Unidade
+export type UnitType = 'owned' | 'franchise';
+
+// Status da Unidade
+export type UnitStatus = 'active' | 'inactive' | 'pending';
+
+// Unidade de Barbearia
+export interface BarbershopUnit {
+  id: string;
+  name: string; // Nome da unidade (ex: "Barbearia Centro", "Barbearia Shopping")
+  type: UnitType;
+  status: UnitStatus;
+  address: string;
+  city: string;
+  state: string;
+  zipCode?: string;
+  phone: string;
+  email?: string;
+  logoUrl?: string; // Logo específica da unidade (opcional)
+  managerId?: string; // ID do gerente responsável pela unidade
+  openTime: string; // HH:mm
+  closeTime: string; // HH:mm
+  workDays: number[]; // 0-6 (domingo-sábado)
+  createdAt: string;
+}
+
+// Métricas de Unidade (para dashboard consolidado)
+export interface UnitMetrics {
+  unitId: string;
+  period: string; // YYYY-MM
+  totalRevenue: number;
+  totalExpenses: number;
+  netProfit: number;
+  appointmentsCount: number;
+  newClientsCount: number;
+  averageTicket: number;
+  occupancyRate: number; // taxa de ocupação 0-100
+  topServices: { serviceId: string; count: number; revenue: number }[];
+  topBarbers: { barberId: string; revenue: number; appointmentsCount: number }[];
+}
+
+// Configurações do Proprietário (multi-unidades)
+export interface OwnerSettings {
+  ownerId: string;
+  defaultUnitId?: string; // unidade padrão ao abrir o app
+  showConsolidatedDashboard: boolean; // mostrar dashboard consolidado por padrão
+  notifyAllUnits: boolean; // receber notificações de todas as unidades
+  currency: string;
+  createdAt: string;
+}
+
+// Permissão de Acesso à Unidade
+export interface UnitAccess {
+  userId: string;
+  unitId: string;
+  role: UserRole;
+  canViewFinancials: boolean;
+  canEditSettings: boolean;
+  canManageStaff: boolean;
+  grantedAt: string;
+}
+
+// Estado Global Estendido para Multi-Unidades
+export interface MultiUnitAppState extends AppState {
+  units: BarbershopUnit[];
+  currentUnitId?: string; // unidade ativa no momento
+  unitMetrics: UnitMetrics[];
+  ownerSettings?: OwnerSettings;
+  unitAccess: UnitAccess[];
+  isMultiUnitMode: boolean; // se o usuário tem acesso a múltiplas unidades
+}

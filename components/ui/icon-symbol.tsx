@@ -101,6 +101,16 @@ const MAPPING = {
   "person.badge.plus": "person-add",
   "chevron.up": "expand-less",
   "chevron.down": "expand-more",
+  "building.2.fill": "business",
+  "building.fill": "store",
+  "mappin.circle.fill": "place",
+  "map.fill": "map",
+  "network": "hub",
+  "chart.pie.fill": "pie-chart",
+  "arrow.triangle.swap": "swap-horiz",
+  "rectangle.stack.fill": "layers",
+  "folder.fill": "folder",
+  "location.fill": "location-on",
 } as IconMapping;
 
 /**

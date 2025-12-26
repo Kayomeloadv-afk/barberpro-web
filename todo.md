@@ -364,3 +364,16 @@
 - [x] Testar sistema de backup
 - [x] Verificar configurações gerais
 - [x] Corrigir inconsistências de UI/UX (aspas não escapadas corrigidas)
+
+
+## Módulo de Múltiplas Unidades
+- [x] Definir tipos e interfaces para unidades (BarbershopUnit)
+- [x] Criar serviço de gerenciamento de unidades (units.ts)
+- [x] Implementar tela de listagem de unidades
+- [x] Criar tela de seleção de unidade ativa
+- [x] Implementar cadastro e edição de unidades
+- [x] Criar dashboard consolidado para proprietário
+- [x] Adaptar contexto de dados para filtrar por unidade
+- [x] Implementar troca de unidade ativa
+- [x] Adicionar relatórios comparativos entre unidades
+- [x] Permitir visualização de métricas consolidadas

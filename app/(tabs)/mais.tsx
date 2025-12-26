@@ -170,6 +170,27 @@ export default function MaisScreen() {
           </View>
         </View>
 
+        {/* Múltiplas Unidades Section */}
+        <View className="mb-6">
+          <Text className="text-muted text-sm font-medium mb-2 uppercase">
+            Rede de Barbearias
+          </Text>
+          <View className="bg-surface rounded-2xl px-4 border border-border">
+            <MenuItem
+              icon="building.2.fill"
+              title="Minhas Unidades"
+              subtitle="Gerenciar todas as unidades"
+              onPress={() => router.push('/mais/unidades' as any)}
+            />
+            <MenuItem
+              icon="chart.pie.fill"
+              title="Dashboard Consolidado"
+              subtitle="Visão geral de todas as unidades"
+              onPress={() => router.push('/mais/unidades/dashboard' as any)}
+            />
+          </View>
+        </View>
+
         {/* Configurações Section */}
         <View className="mb-6">
           <Text className="text-muted text-sm font-medium mb-2 uppercase">
