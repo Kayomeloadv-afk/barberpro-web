@@ -89,6 +89,26 @@ export interface HaircutPhoto {
 // Status do Agendamento
 export type AppointmentStatus = 'scheduled' | 'confirmed' | 'completed' | 'cancelled';
 
+// Intervalo de Recorrência
+export type RecurrenceInterval = 'weekly' | 'biweekly' | 'triweekly' | 'monthly';
+
+// Agendamento Recorrente
+export interface RecurringAppointment {
+  id: string;
+  clientId: string;
+  barberId: string;
+  serviceIds: string[];
+  time: string; // HH:mm
+  dayOfWeek: number; // 0-6 (domingo-sábado)
+  interval: RecurrenceInterval;
+  totalPrice: number;
+  notes?: string;
+  startDate: string; // data de início YYYY-MM-DD
+  endDate?: string; // data de término opcional YYYY-MM-DD
+  isActive: boolean;
+  createdAt: string;
+}
+
 // Agendamento
 export interface Appointment {
   id: string;
@@ -100,6 +120,7 @@ export interface Appointment {
   status: AppointmentStatus;
   totalPrice: number;
   notes?: string;
+  recurringId?: string; // ID do agendamento recorrente (se fizer parte de uma série)
   createdAt: string;
 }
 
@@ -279,6 +300,7 @@ export interface AppState {
   services: Service[];
   clients: Client[];
   appointments: Appointment[];
+  recurringAppointments: RecurringAppointment[];
   financialRecords: FinancialRecord[];
   commissions: Commission[];
   partners: Partner[];

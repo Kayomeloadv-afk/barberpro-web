@@ -18,6 +18,7 @@ import {
   Referral,
   HaircutPhoto,
   ServiceReview,
+  RecurringAppointment,
 } from '@/types';
 
 const STORAGE_KEY = '@barberpro_data';
@@ -45,6 +46,7 @@ const initialState: AppState = {
   services: [],
   clients: [],
   appointments: [],
+  recurringAppointments: [],
   financialRecords: [],
   commissions: [],
   partners: [],
@@ -101,6 +103,9 @@ type Action =
   | { type: 'ADD_SERVICE_REVIEW'; payload: ServiceReview }
   | { type: 'UPDATE_SERVICE_REVIEW'; payload: ServiceReview }
   | { type: 'DELETE_SERVICE_REVIEW'; payload: string }
+  | { type: 'ADD_RECURRING_APPOINTMENT'; payload: RecurringAppointment }
+  | { type: 'UPDATE_RECURRING_APPOINTMENT'; payload: RecurringAppointment }
+  | { type: 'DELETE_RECURRING_APPOINTMENT'; payload: string }
   | { type: 'RESTORE_BACKUP'; payload: Partial<AppState> }
   | { type: 'CLEAR_ALL_DATA' };
 
@@ -276,6 +281,23 @@ function reducer(state: AppState, action: Action): AppState {
       return {
         ...state,
         serviceReviews: state.serviceReviews.filter((r) => r.id !== action.payload),
+      };
+    case 'ADD_RECURRING_APPOINTMENT':
+      return {
+        ...state,
+        recurringAppointments: [...state.recurringAppointments, action.payload],
+      };
+    case 'UPDATE_RECURRING_APPOINTMENT':
+      return {
+        ...state,
+        recurringAppointments: state.recurringAppointments.map((r) =>
+          r.id === action.payload.id ? action.payload : r
+        ),
+      };
+    case 'DELETE_RECURRING_APPOINTMENT':
+      return {
+        ...state,
+        recurringAppointments: state.recurringAppointments.filter((r) => r.id !== action.payload),
       };
     case 'RESTORE_BACKUP':
       return {

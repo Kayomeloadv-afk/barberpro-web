@@ -165,12 +165,20 @@ export default function AgendaScreen() {
       {/* Header */}
       <View className="flex-row justify-between items-center mb-4">
         <Text className="text-2xl font-bold text-foreground">Agenda</Text>
-        <TouchableOpacity
-          className="bg-primary w-10 h-10 rounded-full items-center justify-center active:opacity-80"
-          onPress={() => router.push('/agenda/novo' as any)}
-        >
-          <IconSymbol name="plus" size={24} color={colors.background} />
-        </TouchableOpacity>
+        <View className="flex-row gap-2">
+          <TouchableOpacity
+            className="bg-surface w-10 h-10 rounded-full items-center justify-center active:opacity-80 border border-border"
+            onPress={() => router.push('/agenda/recorrentes' as any)}
+          >
+            <IconSymbol name="repeat" size={20} color={colors.primary} />
+          </TouchableOpacity>
+          <TouchableOpacity
+            className="bg-primary w-10 h-10 rounded-full items-center justify-center active:opacity-80"
+            onPress={() => router.push('/agenda/novo' as any)}
+          >
+            <IconSymbol name="plus" size={24} color={colors.background} />
+          </TouchableOpacity>
+        </View>
       </View>
 
       {/* Calendar */}

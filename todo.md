@@ -243,3 +243,14 @@
 - [x] Implementar sistema de feedback/avaliação após conclusão
 - [x] Criar seção de histórico de serviços no perfil do cliente
 - [x] Implementar botão de compartilhar detalhes do agendamento
+
+## Agendamento Recorrente
+- [x] Criar tipo RecurringAppointment para agendamentos recorrentes
+- [x] Adicionar campo recurringId ao tipo Appointment
+- [x] Implementar lógica de geração de agendamentos futuros
+- [x] Adicionar opção de recorrência na tela de novo agendamento
+- [x] Permitir seleção de intervalo (1, 2, 3, 4 semanas)
+- [x] Criar tela de gerenciamento de séries recorrentes
+- [x] Permitir cancelamento individual ou de toda a série
+- [x] Exibir indicador visual de agendamento recorrente
+- [x] Adicionar botão de acesso rápido na agenda

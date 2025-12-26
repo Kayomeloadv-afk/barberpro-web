@@ -356,6 +356,12 @@ ${state.settings.phone ? `📞 Telefone: ${state.settings.phone}` : ''}`;
                 {statusStyle.label}
               </Text>
             </View>
+            {appointment.recurringId && (
+              <View className="flex-row items-center mt-2 px-3 py-1 rounded-full bg-primary/10">
+                <IconSymbol name="repeat" size={14} color={colors.primary} />
+                <Text className="text-primary text-sm ml-1 font-medium">Agendamento Recorrente</Text>
+              </View>
+            )}
           </View>
 
           {/* Date and Time */}

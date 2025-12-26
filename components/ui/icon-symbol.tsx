@@ -76,6 +76,8 @@ const MAPPING = {
   "xmark": "close",
   "chevron.left": "chevron-left",
   "trash": "delete",
+  "repeat": "repeat",
+  "repeat.circle.fill": "loop",
 } as IconMapping;
 
 /**

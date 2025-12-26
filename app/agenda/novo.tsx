@@ -7,13 +7,18 @@ import { ScreenContainer } from "@/components/screen-container";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { useColors } from "@/hooks/use-colors";
 import { useData, generateId, formatCurrency } from "@/lib/data-context";
-import { Appointment, Client, Barber, Service } from "@/types";
+import { Appointment, Client, Barber, Service, RecurringAppointment, RecurrenceInterval } from "@/types";
 import { scheduleAppointmentNotification } from "@/lib/notifications";
 import {
   prepareAppointmentData,
   generateConfirmationMessage,
   openWhatsApp,
 } from '@/lib/whatsapp';
+import {
+  getRecurrenceOptions,
+  generateRecurringAppointments,
+  getIntervalLabel,
+} from '@/lib/recurring';
 
 export default function NovoAgendamentoScreen() {
   const colors = useColors();
@@ -29,6 +34,12 @@ export default function NovoAgendamentoScreen() {
   const [newClientName, setNewClientName] = useState('');
   const [newClientPhone, setNewClientPhone] = useState('');
   const [showNewClientForm, setShowNewClientForm] = useState(false);
+  
+  // Recurrence states
+  const [isRecurring, setIsRecurring] = useState(false);
+  const [recurrenceInterval, setRecurrenceInterval] = useState<RecurrenceInterval>('biweekly');
+  const [recurrenceCount, setRecurrenceCount] = useState(4); // Gerar 4 agendamentos por padrão
+  const recurrenceOptions = getRecurrenceOptions();
 
   const activeBarbers = state.barbers.filter((b) => b.isActive);
   const activeServices = state.services.filter((s) => s.isActive);
@@ -114,60 +125,110 @@ export default function NovoAgendamentoScreen() {
       return;
     }
 
-    const newAppointment: Appointment = {
-      id: generateId(),
-      clientId: selectedClient.id,
-      barberId: selectedBarber.id,
-      serviceIds: selectedServices.map((s) => s.id),
-      date: selectedDate,
-      time: selectedTime,
-      status: 'scheduled',
-      totalPrice,
-      notes: notes.trim() || undefined,
-      createdAt: new Date().toISOString(),
-    };
-
-    dispatch({ type: 'ADD_APPOINTMENT', payload: newAppointment });
-
-    // Schedule notification for the appointment
     const serviceNames = selectedServices.map((s) => s.name).join(', ');
-    scheduleAppointmentNotification(
-      newAppointment,
-      selectedClient.name,
-      selectedBarber.name,
-      serviceNames
-    ).catch(console.error);
 
-    // Ask if user wants to send WhatsApp confirmation
-    if (selectedClient.phone) {
+    if (isRecurring) {
+      // Create recurring appointment series
+      const recurringId = generateId();
+      const selectedDateObj = new Date(selectedDate);
+      
+      const recurring: RecurringAppointment = {
+        id: recurringId,
+        clientId: selectedClient.id,
+        barberId: selectedBarber.id,
+        serviceIds: selectedServices.map((s) => s.id),
+        time: selectedTime,
+        dayOfWeek: selectedDateObj.getDay(),
+        interval: recurrenceInterval,
+        totalPrice,
+        notes: notes.trim() || undefined,
+        startDate: selectedDate,
+        isActive: true,
+        createdAt: new Date().toISOString(),
+      };
+
+      dispatch({ type: 'ADD_RECURRING_APPOINTMENT', payload: recurring });
+
+      // Generate the recurring appointments
+      const appointments = generateRecurringAppointments(
+        recurring,
+        recurrenceCount,
+        state.appointments,
+        generateId
+      );
+
+      // Add all generated appointments
+      appointments.forEach((apt) => {
+        dispatch({ type: 'ADD_APPOINTMENT', payload: apt });
+        scheduleAppointmentNotification(
+          apt,
+          selectedClient.name,
+          selectedBarber.name,
+          serviceNames
+        ).catch(console.error);
+      });
+
       Alert.alert(
-        'Agendamento Criado!',
-        'Deseja enviar confirmação via WhatsApp?',
-        [
-          {
-            text: 'Não',
-            style: 'cancel',
-            onPress: () => router.back(),
-          },
-          {
-            text: 'Sim, Enviar',
-            onPress: () => {
-              const data = prepareAppointmentData(
-                newAppointment,
-                selectedClient,
-                selectedBarber,
-                selectedServices,
-                state.settings
-              );
-              const message = generateConfirmationMessage(data);
-              openWhatsApp(selectedClient.phone!, message).catch(console.error);
-              router.back();
-            },
-          },
-        ]
+        'Série Recorrente Criada!',
+        `${appointments.length} agendamentos foram criados (${getIntervalLabel(recurrenceInterval)}).`,
+        [{ text: 'OK', onPress: () => router.back() }]
       );
     } else {
-      router.back();
+      // Create single appointment
+      const newAppointment: Appointment = {
+        id: generateId(),
+        clientId: selectedClient.id,
+        barberId: selectedBarber.id,
+        serviceIds: selectedServices.map((s) => s.id),
+        date: selectedDate,
+        time: selectedTime,
+        status: 'scheduled',
+        totalPrice,
+        notes: notes.trim() || undefined,
+        createdAt: new Date().toISOString(),
+      };
+
+      dispatch({ type: 'ADD_APPOINTMENT', payload: newAppointment });
+
+      // Schedule notification for the appointment
+      scheduleAppointmentNotification(
+        newAppointment,
+        selectedClient.name,
+        selectedBarber.name,
+        serviceNames
+      ).catch(console.error);
+
+      // Ask if user wants to send WhatsApp confirmation
+      if (selectedClient.phone) {
+        Alert.alert(
+          'Agendamento Criado!',
+          'Deseja enviar confirmação via WhatsApp?',
+          [
+            {
+              text: 'Não',
+              style: 'cancel',
+              onPress: () => router.back(),
+            },
+            {
+              text: 'Sim, Enviar',
+              onPress: () => {
+                const data = prepareAppointmentData(
+                  newAppointment,
+                  selectedClient,
+                  selectedBarber,
+                  selectedServices,
+                  state.settings
+                );
+                const message = generateConfirmationMessage(data);
+                openWhatsApp(selectedClient.phone!, message).catch(console.error);
+                router.back();
+              },
+            },
+          ]
+        );
+      } else {
+        router.back();
+      }
     }
   };
 
@@ -383,6 +444,98 @@ export default function NovoAgendamentoScreen() {
                 ))}
               </View>
             </ScrollView>
+          </View>
+
+          {/* Agendamento Recorrente */}
+          <View className="mb-6">
+            <Text className="text-lg font-semibold text-foreground mb-3">
+              Agendamento Recorrente
+            </Text>
+            <View className="bg-surface rounded-xl p-4 border border-border">
+              <TouchableOpacity
+                className="flex-row items-center justify-between"
+                onPress={() => setIsRecurring(!isRecurring)}
+              >
+                <View className="flex-row items-center flex-1">
+                  <IconSymbol name="repeat" size={24} color={colors.primary} />
+                  <View className="ml-3">
+                    <Text className="text-foreground font-medium">Repetir Agendamento</Text>
+                    <Text className="text-muted text-sm">Criar série de agendamentos automáticos</Text>
+                  </View>
+                </View>
+                <View
+                  className={`w-12 h-7 rounded-full justify-center ${isRecurring ? 'bg-primary items-end' : 'bg-muted/30 items-start'}`}
+                >
+                  <View className="w-5 h-5 rounded-full bg-white m-1" />
+                </View>
+              </TouchableOpacity>
+
+              {isRecurring && (
+                <View className="mt-4 pt-4 border-t border-border">
+                  <Text className="text-muted text-sm mb-2">Intervalo de Repetição</Text>
+                  <View className="gap-2">
+                    {recurrenceOptions.map((option) => (
+                      <TouchableOpacity
+                        key={option.value}
+                        className={`flex-row items-center px-4 py-3 rounded-xl border ${
+                          recurrenceInterval === option.value
+                            ? 'bg-primary/10 border-primary'
+                            : 'bg-background border-border'
+                        }`}
+                        onPress={() => setRecurrenceInterval(option.value)}
+                      >
+                        <View
+                          className={`w-5 h-5 rounded-full border-2 mr-3 items-center justify-center ${
+                            recurrenceInterval === option.value
+                              ? 'border-primary'
+                              : 'border-muted'
+                          }`}
+                        >
+                          {recurrenceInterval === option.value && (
+                            <View className="w-3 h-3 rounded-full bg-primary" />
+                          )}
+                        </View>
+                        <Text
+                          className={`${
+                            recurrenceInterval === option.value
+                              ? 'text-primary font-medium'
+                              : 'text-foreground'
+                          }`}
+                        >
+                          {option.label}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+
+                  <Text className="text-muted text-sm mt-4 mb-2">Quantidade de Agendamentos</Text>
+                  <View className="flex-row gap-2">
+                    {[2, 4, 6, 8, 12].map((count) => (
+                      <TouchableOpacity
+                        key={count}
+                        className={`flex-1 py-3 rounded-xl border items-center ${
+                          recurrenceCount === count
+                            ? 'bg-primary border-primary'
+                            : 'bg-background border-border'
+                        }`}
+                        onPress={() => setRecurrenceCount(count)}
+                      >
+                        <Text
+                          className={`font-medium ${
+                            recurrenceCount === count ? 'text-background' : 'text-foreground'
+                          }`}
+                        >
+                          {count}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                  <Text className="text-muted text-xs mt-2">
+                    Serão criados {recurrenceCount} agendamentos a partir de {selectedDate.split('-').reverse().join('/')}
+                  </Text>
+                </View>
+              )}
+            </View>
           </View>
 
           {/* Observações */}
