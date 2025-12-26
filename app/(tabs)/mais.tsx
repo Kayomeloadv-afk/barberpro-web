@@ -1,10 +1,12 @@
-import { ScrollView, Text, View, TouchableOpacity } from "react-native";
+import { ScrollView, Text, View, TouchableOpacity, Alert, Platform } from "react-native";
 import { useRouter } from "expo-router";
+import * as Haptics from 'expo-haptics';
 
 import { ScreenContainer } from "@/components/screen-container";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { useColors } from "@/hooks/use-colors";
 import { useData, formatCurrency } from "@/lib/data-context";
+import { useAuth } from "@/lib/auth-context";
 
 interface MenuItemProps {
   icon: any;
@@ -50,6 +52,32 @@ export default function MaisScreen() {
   const colors = useColors();
   const router = useRouter();
   const { state } = useData();
+  const { logout, currentUser } = useAuth();
+
+  const handleLogout = () => {
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    }
+    
+    Alert.alert(
+      'Sair do Sistema',
+      'Deseja realmente sair do BarberPro?',
+      [
+        {
+          text: 'Cancelar',
+          style: 'cancel',
+        },
+        {
+          text: 'Sair',
+          style: 'destructive',
+          onPress: () => {
+            logout();
+            router.replace('/');
+          },
+        },
+      ]
+    );
+  };
 
   const activeServices = state.services.filter((s) => s.isActive).length;
   const totalClients = state.clients.length;
@@ -172,6 +200,46 @@ export default function MaisScreen() {
               subtitle="Gerenciar perfis de acesso"
               onPress={() => router.push('/mais/usuarios' as any)}
             />
+          </View>
+        </View>
+
+        {/* Conta Section */}
+        <View className="mb-6">
+          <Text className="text-muted text-sm font-medium mb-2 uppercase">
+            Conta
+          </Text>
+          <View className="bg-surface rounded-2xl px-4 border border-border">
+            {currentUser && (
+              <View className="py-4 border-b border-border">
+                <View className="flex-row items-center">
+                  <View
+                    className="w-10 h-10 rounded-full items-center justify-center mr-4"
+                    style={{ backgroundColor: colors.primary + '20' }}
+                  >
+                    <IconSymbol name="person.circle" size={20} color={colors.primary} />
+                  </View>
+                  <View className="flex-1">
+                    <Text className="text-foreground font-medium text-base">{currentUser.name}</Text>
+                    <Text className="text-muted text-sm">{currentUser.role === 'manager' ? 'Gestor' : currentUser.role === 'assistant' ? 'Assistente' : 'Barbeiro'}</Text>
+                  </View>
+                </View>
+              </View>
+            )}
+            <TouchableOpacity
+              className="flex-row items-center py-4 active:opacity-80"
+              onPress={handleLogout}
+            >
+              <View
+                className="w-10 h-10 rounded-full items-center justify-center mr-4"
+                style={{ backgroundColor: colors.error + '20' }}
+              >
+                <IconSymbol name="rectangle.portrait.and.arrow.right" size={20} color={colors.error} />
+              </View>
+              <View className="flex-1">
+                <Text className="font-medium text-base" style={{ color: colors.error }}>Sair do Sistema</Text>
+                <Text className="text-muted text-sm">Encerrar sessão atual</Text>
+              </View>
+            </TouchableOpacity>
           </View>
         </View>
 

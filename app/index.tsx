@@ -7,12 +7,11 @@ import { ScreenContainer } from '@/components/screen-container';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { useColors } from '@/hooks/use-colors';
 import { useData } from '@/lib/data-context';
-import { useAuth } from '@/lib/auth-context';
+// useAuth removido - não necessário nesta tela
 
 export default function AccessScreen() {
   const colors = useColors();
   const { state } = useData();
-  const { isAuthenticated } = useAuth();
   const [fadeAnim] = useState(new Animated.Value(0));
   const [scaleAnim] = useState(new Animated.Value(0.8));
   const [buttonAnim] = useState(new Animated.Value(0));
@@ -45,17 +44,7 @@ export default function AccessScreen() {
     }, 600);
   }, []);
 
-  const handleEnter = () => {
-    if (Platform.OS !== 'web') {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    }
-    
-    if (isAuthenticated) {
-      router.replace('/(tabs)');
-    } else {
-      router.replace('/login');
-    }
-  };
+
 
   return (
     <ScreenContainer 
@@ -117,7 +106,7 @@ export default function AccessScreen() {
         )}
       </Animated.View>
 
-      {/* Botão de Entrar */}
+      {/* Botões de Acesso */}
       <Animated.View 
         className="w-full mb-8"
         style={{
@@ -130,20 +119,43 @@ export default function AccessScreen() {
           }],
         }}
       >
+        {/* Botão Principal - Entrar com Login */}
         <TouchableOpacity
           className="w-full py-4 rounded-2xl items-center justify-center flex-row active:opacity-80"
           style={{ backgroundColor: colors.primary }}
-          onPress={handleEnter}
+          onPress={() => {
+            if (Platform.OS !== 'web') {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+            }
+            router.push('/login');
+          }}
         >
-          <IconSymbol name="arrow.right.circle.fill" size={24} color="#FFFFFF" />
+          <IconSymbol name="lock.fill" size={24} color="#FFFFFF" />
           <Text className="text-white font-bold text-lg ml-3">
-            Entrar no Sistema
+            Entrar com Login
+          </Text>
+        </TouchableOpacity>
+
+        {/* Botão Secundário - Acesso Rápido */}
+        <TouchableOpacity
+          className="w-full py-4 rounded-2xl items-center justify-center flex-row active:opacity-80 mt-3 border border-border"
+          style={{ backgroundColor: colors.surface }}
+          onPress={() => {
+            if (Platform.OS !== 'web') {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            }
+            router.replace('/(tabs)');
+          }}
+        >
+          <IconSymbol name="arrow.right.circle.fill" size={24} color={colors.primary} />
+          <Text className="font-semibold text-lg ml-3" style={{ color: colors.primary }}>
+            Acesso Rápido (Demo)
           </Text>
         </TouchableOpacity>
 
         {/* Texto de ajuda */}
         <Text className="text-muted text-center text-sm mt-4">
-          Acesse com seu PIN de segurança
+          Faça login com PIN, Google ou Apple
         </Text>
       </Animated.View>
 

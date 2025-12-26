@@ -317,3 +317,8 @@
 - [x] Configurar fluxo de autenticação OAuth
 - [x] Vincular conta social ao perfil do usuário
 - [x] Manter opção de login por PIN como alternativa
+
+## Correção de Acesso e Logout
+- [x] Verificar e corrigir fluxo de acesso na tela inicial
+- [x] Adicionar botão de sair/logout no aplicativo
+- [x] Garantir que o botão "Entrar no Sistema" funcione corretamente

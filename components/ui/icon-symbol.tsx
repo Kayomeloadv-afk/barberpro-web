@@ -90,6 +90,7 @@ const MAPPING = {
   "paintpalette.fill": "palette",
   "arrow.right.circle.fill": "arrow-forward",
   "door.left.hand.open": "login",
+  "rectangle.portrait.and.arrow.right": "logout",
 } as IconMapping;
 
 /**
