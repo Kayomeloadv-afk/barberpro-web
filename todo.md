@@ -377,3 +377,15 @@
 - [x] Implementar troca de unidade ativa
 - [x] Adicionar relatórios comparativos entre unidades
 - [x] Permitir visualização de métricas consolidadas
+
+
+## Sistema de Metas por Unidade
+- [x] Definir tipos para metas (UnitGoal, GoalProgress)
+- [x] Criar serviço de gerenciamento de metas (goals.ts)
+- [x] Implementar tela de definição de metas por unidade
+- [x] Criar dashboard de acompanhamento de metas
+- [x] Adicionar indicador visual de progresso (barra, percentual)
+- [x] Integrar metas no dashboard consolidado
+- [x] Exibir alertas quando meta estiver próxima ou atingida
+- [x] Permitir histórico de metas anteriores
+- [x] Calcular projeção de atingimento baseado no ritmo atual

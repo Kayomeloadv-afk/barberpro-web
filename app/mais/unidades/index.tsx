@@ -297,13 +297,7 @@ export default function UnitsListScreen() {
                           </View>
                         </View>
                       </View>
-                      <TouchableOpacity
-                        onPress={() => handleEditUnit(unit.id)}
-                        className="p-2"
-                        activeOpacity={0.7}
-                      >
-                        <IconSymbol name="pencil" size={18} color={colors.muted} />
-                      </TouchableOpacity>
+                      <View className="w-6" />
                     </View>
 
                     {/* Endereço */}
@@ -316,6 +310,29 @@ export default function UnitsListScreen() {
                       <Text className="text-muted text-sm ml-1 flex-1" numberOfLines={1}>
                         {formatUnitAddress(unit)}
                       </Text>
+                    </View>
+
+                    {/* Botões de Ação */}
+                    <View className="flex-row gap-2 mb-3">
+                      <TouchableOpacity
+                        onPress={() => {
+                          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                          router.push(`/mais/unidades/metas?unitId=${unit.id}` as any);
+                        }}
+                        className="flex-1 flex-row items-center justify-center bg-primary/10 py-2 rounded-xl"
+                        activeOpacity={0.7}
+                      >
+                        <IconSymbol name="chart.bar.fill" size={16} color={colors.primary} />
+                        <Text className="text-primary font-medium ml-2">Metas</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() => handleEditUnit(unit.id)}
+                        className="flex-1 flex-row items-center justify-center bg-surface border border-border py-2 rounded-xl"
+                        activeOpacity={0.7}
+                      >
+                        <IconSymbol name="pencil" size={16} color={colors.muted} />
+                        <Text className="text-muted font-medium ml-2">Editar</Text>
+                      </TouchableOpacity>
                     </View>
 
                     {/* Métricas da unidade */}

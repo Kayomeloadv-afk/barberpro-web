@@ -444,3 +444,88 @@ export interface MultiUnitAppState extends AppState {
   unitAccess: UnitAccess[];
   isMultiUnitMode: boolean; // se o usuário tem acesso a múltiplas unidades
 }
+
+
+// ==================== METAS POR UNIDADE ====================
+
+// Tipo de Meta
+export type GoalType = 'revenue' | 'appointments' | 'new_clients' | 'average_ticket';
+
+// Status da Meta
+export type GoalStatus = 'not_started' | 'in_progress' | 'achieved' | 'failed';
+
+// Meta de Unidade
+export interface UnitGoal {
+  id: string;
+  unitId: string;
+  type: GoalType;
+  period: string; // YYYY-MM
+  targetValue: number;
+  currentValue: number;
+  status: GoalStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// Progresso da Meta
+export interface GoalProgress {
+  goalId: string;
+  unitId: string;
+  period: string;
+  type: GoalType;
+  targetValue: number;
+  currentValue: number;
+  percentageComplete: number;
+  remainingValue: number;
+  daysRemaining: number;
+  dailyTarget: number; // Meta diária para atingir o objetivo
+  projectedValue: number; // Projeção baseada no ritmo atual
+  isOnTrack: boolean; // Se está no ritmo para atingir a meta
+  status: GoalStatus;
+}
+
+// Configurações de Metas
+export interface GoalSettings {
+  unitId: string;
+  autoCreateMonthlyGoals: boolean;
+  defaultRevenueGoal?: number;
+  defaultAppointmentsGoal?: number;
+  defaultNewClientsGoal?: number;
+  notifyOnMilestones: boolean; // Notificar em 50%, 75%, 100%
+  notifyWhenBehind: boolean; // Notificar quando estiver abaixo do esperado
+}
+
+// Histórico de Metas
+export interface GoalHistory {
+  unitId: string;
+  period: string;
+  goals: {
+    type: GoalType;
+    targetValue: number;
+    finalValue: number;
+    percentageAchieved: number;
+    status: GoalStatus;
+  }[];
+}
+
+// Resumo de Metas Consolidado
+export interface ConsolidatedGoalsSummary {
+  period: string;
+  totalRevenueTarget: number;
+  totalRevenueCurrent: number;
+  totalRevenuePercentage: number;
+  totalAppointmentsTarget: number;
+  totalAppointmentsCurrent: number;
+  totalAppointmentsPercentage: number;
+  unitsOnTrack: number;
+  unitsBehind: number;
+  unitsAchieved: number;
+  unitBreakdown: {
+    unitId: string;
+    unitName: string;
+    revenueTarget: number;
+    revenueCurrent: number;
+    revenuePercentage: number;
+    isOnTrack: boolean;
+  }[];
+}

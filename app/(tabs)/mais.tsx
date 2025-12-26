@@ -188,6 +188,12 @@ export default function MaisScreen() {
               subtitle="Visão geral de todas as unidades"
               onPress={() => router.push('/mais/unidades/dashboard' as any)}
             />
+            <MenuItem
+              icon="chart.bar.fill"
+              title="Metas de Faturamento"
+              subtitle="Acompanhar metas por unidade"
+              onPress={() => router.push('/mais/unidades/metas-dashboard' as any)}
+            />
           </View>
         </View>
 
