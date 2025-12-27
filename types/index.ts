@@ -859,3 +859,96 @@ export interface AnalyticsSettings {
   dailyReportEnabled: boolean;
   weeklyReportEnabled: boolean;
 }
+
+
+// ==================== TESTES A/B ====================
+
+/**
+ * Variante de um teste A/B
+ */
+export interface ABVariant {
+  id: string;
+  name: string; // Ex: "Variante A", "Variante B"
+  // Configurações de aparência
+  buttonText: string; // Texto do botão de agendamento
+  buttonColor: string; // Cor do botão
+  headlineText: string; // Título principal
+  subheadlineText: string; // Subtítulo
+  backgroundColor?: string; // Cor de fundo
+  accentColor?: string; // Cor de destaque
+  // Métricas
+  impressions: number; // Visualizações
+  clicks: number; // Cliques no link
+  conversions: number; // Agendamentos concluídos
+  revenue: number; // Receita gerada
+  // Distribuição
+  weight: number; // Peso para distribuição (0-100)
+}
+
+/**
+ * Status do teste A/B
+ */
+export type ABTestStatus = 'draft' | 'running' | 'paused' | 'completed';
+
+/**
+ * Teste A/B completo
+ */
+export interface ABTest {
+  id: string;
+  name: string;
+  description?: string;
+  status: ABTestStatus;
+  // Variantes
+  variants: ABVariant[];
+  // Configurações
+  targetSampleSize?: number; // Tamanho da amostra desejado
+  confidenceLevel: number; // Nível de confiança (ex: 95)
+  // Resultados
+  winningVariantId?: string; // ID da variante vencedora
+  // Datas
+  startedAt?: string;
+  endedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/**
+ * Resultado estatístico de um teste A/B
+ */
+export interface ABTestResult {
+  testId: string;
+  // Métricas por variante
+  variantResults: {
+    variantId: string;
+    conversionRate: number; // Taxa de conversão (%)
+    confidenceInterval: [number, number]; // Intervalo de confiança
+    improvement?: number; // Melhoria em relação ao controle (%)
+    isWinner: boolean;
+    isStatisticallySignificant: boolean;
+  }[];
+  // Métricas gerais
+  totalImpressions: number;
+  totalConversions: number;
+  overallConversionRate: number;
+  // Significância
+  pValue?: number;
+  isSignificant: boolean;
+  recommendedAction: 'continue' | 'declare_winner' | 'no_difference';
+}
+
+/**
+ * Sessão de usuário em teste A/B
+ */
+export interface ABSession {
+  id: string;
+  testId: string;
+  variantId: string;
+  deviceId: string;
+  // Eventos
+  impressionAt: string;
+  clickedAt?: string;
+  convertedAt?: string;
+  // Dados
+  appointmentId?: string;
+  revenue?: number;
+}

@@ -437,3 +437,17 @@
 - [x] Criar tela de criação de links rastreáveis
 - [x] Exibir top indicadores
 - [x] Permitir filtrar por período (7d, 30d, 90d)
+
+
+## Sistema de Testes A/B
+- [x] Definir tipos para testes A/B (ABTest, ABVariant, ABResult)
+- [x] Criar serviço de gerenciamento de testes (ab-testing.ts)
+- [x] Implementar distribuição aleatória de variantes
+- [x] Criar tela de criação de novo teste A/B
+- [x] Permitir personalizar texto do botão de agendamento
+- [x] Permitir personalizar cores e aparência
+- [x] Criar dashboard de resultados dos testes
+- [x] Exibir taxa de conversão por variante
+- [x] Calcular significância estatística (p-value, intervalo de confiança)
+- [x] Permitir declarar vencedor e encerrar teste
+- [x] Adicionar templates de variantes predefinidos (Urgência, Benefício, Prova Social, etc.)

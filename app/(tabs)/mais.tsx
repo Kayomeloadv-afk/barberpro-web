@@ -173,6 +173,12 @@ export default function MaisScreen() {
               subtitle="Rastrear origem dos agendamentos"
               onPress={() => router.push('/mais/analytics' as any)}
             />
+            <MenuItem
+              icon="flask.fill"
+              title="Testes A/B"
+              subtitle="Otimizar conversões com experimentos"
+              onPress={() => router.push('/mais/ab-testing' as any)}
+            />
           </View>
         </View>
 
