@@ -1,6 +1,6 @@
 import { View, Text, ScrollView, TouchableOpacity, Alert, ActivityIndicator, Switch, RefreshControl } from "react-native";
 import { useState, useEffect, useCallback } from "react";
-import { Stack } from "expo-router";
+import { router, Stack } from 'expo-router';
 
 import { ScreenContainer } from "@/components/screen-container";
 import { IconSymbol } from "@/components/ui/icon-symbol";
@@ -468,6 +468,16 @@ export default function BackupScreen() {
       <Stack.Screen
         options={{
           headerShown: true,
+          headerBackTitle: 'Voltar',
+          headerLeft: () => (
+            <TouchableOpacity
+              onPress={() => router.back()}
+              style={{ marginLeft: 8 }}
+              activeOpacity={0.7}
+            >
+              <IconSymbol name="chevron.left" size={24} color={colors.primary} />
+            </TouchableOpacity>
+          ),
           title: 'Backup e Restauração',
           headerStyle: { backgroundColor: colors.background },
           headerTintColor: colors.foreground,

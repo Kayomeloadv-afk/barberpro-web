@@ -99,6 +99,16 @@ export default function BarbeiroDetailScreen() {
         <Stack.Screen
           options={{
             headerShown: true,
+          headerBackTitle: 'Voltar',
+          headerLeft: () => (
+            <TouchableOpacity
+              onPress={() => router.back()}
+              style={{ marginLeft: 8 }}
+              activeOpacity={0.7}
+            >
+              <IconSymbol name="chevron.left" size={24} color={colors.primary} />
+            </TouchableOpacity>
+          ),
             title: 'Barbeiro',
             headerStyle: { backgroundColor: colors.background },
             headerTintColor: colors.foreground,
@@ -116,6 +126,16 @@ export default function BarbeiroDetailScreen() {
       <Stack.Screen
         options={{
           headerShown: true,
+          headerBackTitle: 'Voltar',
+          headerLeft: () => (
+            <TouchableOpacity
+              onPress={() => router.back()}
+              style={{ marginLeft: 8 }}
+              activeOpacity={0.7}
+            >
+              <IconSymbol name="chevron.left" size={24} color={colors.primary} />
+            </TouchableOpacity>
+          ),
           title: isEditing ? 'Editar Barbeiro' : barber.name,
           headerStyle: { backgroundColor: colors.background },
           headerTintColor: colors.foreground,

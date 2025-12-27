@@ -1,6 +1,6 @@
 import { ScrollView, Text, View, TouchableOpacity, Switch, Alert } from "react-native";
 import { useState, useEffect } from "react";
-import { Stack } from "expo-router";
+import { router, Stack } from 'expo-router';
 import { Platform } from "react-native";
 
 import { ScreenContainer } from "@/components/screen-container";
@@ -141,6 +141,16 @@ export default function NotificacoesScreen() {
         <Stack.Screen
           options={{
             headerShown: true,
+          headerBackTitle: 'Voltar',
+          headerLeft: () => (
+            <TouchableOpacity
+              onPress={() => router.back()}
+              style={{ marginLeft: 8 }}
+              activeOpacity={0.7}
+            >
+              <IconSymbol name="chevron.left" size={24} color={colors.primary} />
+            </TouchableOpacity>
+          ),
             title: 'Notificações',
             headerStyle: { backgroundColor: colors.background },
             headerTintColor: colors.foreground,
@@ -165,6 +175,16 @@ export default function NotificacoesScreen() {
       <Stack.Screen
         options={{
           headerShown: true,
+          headerBackTitle: 'Voltar',
+          headerLeft: () => (
+            <TouchableOpacity
+              onPress={() => router.back()}
+              style={{ marginLeft: 8 }}
+              activeOpacity={0.7}
+            >
+              <IconSymbol name="chevron.left" size={24} color={colors.primary} />
+            </TouchableOpacity>
+          ),
           title: 'Notificações',
           headerStyle: { backgroundColor: colors.background },
           headerTintColor: colors.foreground,

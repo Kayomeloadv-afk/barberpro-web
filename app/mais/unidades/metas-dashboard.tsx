@@ -91,7 +91,22 @@ export default function GoalsDashboardScreen() {
   if (isLoading) {
     return (
       <>
-        <Stack.Screen options={{ title: 'Dashboard de Metas', headerShown: true }} />
+        <Stack.Screen
+          options={{
+            title: 'Dashboard de Metas',
+            headerShown: true,
+            headerBackTitle: 'Voltar',
+            headerLeft: () => (
+              <TouchableOpacity
+                onPress={() => router.back()}
+                style={{ marginLeft: 8 }}
+                activeOpacity={0.7}
+              >
+                <IconSymbol name="chevron.left" size={24} color={colors.primary} />
+              </TouchableOpacity>
+            ),
+          }}
+        />
         <ScreenContainer className="items-center justify-center">
           <Text className="text-muted text-lg">Carregando...</Text>
         </ScreenContainer>

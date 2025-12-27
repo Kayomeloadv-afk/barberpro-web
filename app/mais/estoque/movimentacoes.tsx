@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   RefreshControl,
 } from 'react-native';
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 
 import { ScreenContainer } from '@/components/screen-container';
@@ -122,7 +122,22 @@ export default function MovementsHistoryScreen() {
   if (isLoading) {
     return (
       <>
-        <Stack.Screen options={{ title: 'Movimentações', headerShown: true }} />
+        <Stack.Screen
+          options={{
+            title: 'Movimentações',
+            headerShown: true,
+            headerBackTitle: 'Voltar',
+            headerLeft: () => (
+              <TouchableOpacity
+                onPress={() => router.back()}
+                style={{ marginLeft: 8 }}
+                activeOpacity={0.7}
+              >
+                <IconSymbol name="chevron.left" size={24} color={colors.primary} />
+              </TouchableOpacity>
+            ),
+          }}
+        />
         <ScreenContainer className="items-center justify-center">
           <Text className="text-muted text-lg">Carregando movimentações...</Text>
         </ScreenContainer>
@@ -132,7 +147,22 @@ export default function MovementsHistoryScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ title: 'Movimentações', headerShown: true }} />
+      <Stack.Screen
+        options={{
+          title: 'Movimentações',
+          headerShown: true,
+          headerBackTitle: 'Voltar',
+          headerLeft: () => (
+            <TouchableOpacity
+              onPress={() => router.back()}
+              style={{ marginLeft: 8 }}
+              activeOpacity={0.7}
+            >
+              <IconSymbol name="chevron.left" size={24} color={colors.primary} />
+            </TouchableOpacity>
+          ),
+        }}
+      />
       <ScreenContainer>
         <ScrollView
           className="flex-1"

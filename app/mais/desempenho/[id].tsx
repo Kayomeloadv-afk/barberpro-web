@@ -1,6 +1,6 @@
 import { ScrollView, Text, View, TouchableOpacity, Dimensions } from "react-native";
 import { useMemo } from "react";
-import { useLocalSearchParams, Stack } from "expo-router";
+import { router, useLocalSearchParams, Stack } from 'expo-router';
 
 import { ScreenContainer } from "@/components/screen-container";
 import { IconSymbol } from "@/components/ui/icon-symbol";
@@ -171,6 +171,16 @@ export default function BarberPerformanceScreen() {
         <Stack.Screen
           options={{
             headerShown: true,
+          headerBackTitle: 'Voltar',
+          headerLeft: () => (
+            <TouchableOpacity
+              onPress={() => router.back()}
+              style={{ marginLeft: 8 }}
+              activeOpacity={0.7}
+            >
+              <IconSymbol name="chevron.left" size={24} color={colors.primary} />
+            </TouchableOpacity>
+          ),
             title: 'Desempenho',
             headerStyle: { backgroundColor: colors.background },
             headerTintColor: colors.foreground,
@@ -191,6 +201,16 @@ export default function BarberPerformanceScreen() {
       <Stack.Screen
         options={{
           headerShown: true,
+          headerBackTitle: 'Voltar',
+          headerLeft: () => (
+            <TouchableOpacity
+              onPress={() => router.back()}
+              style={{ marginLeft: 8 }}
+              activeOpacity={0.7}
+            >
+              <IconSymbol name="chevron.left" size={24} color={colors.primary} />
+            </TouchableOpacity>
+          ),
           title: barber.name,
           headerStyle: { backgroundColor: colors.background },
           headerTintColor: colors.foreground,

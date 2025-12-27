@@ -152,6 +152,16 @@ export default function InventoryListScreen() {
         options={{
           title: 'Estoque',
           headerShown: true,
+          headerBackTitle: 'Voltar',
+          headerLeft: () => (
+            <TouchableOpacity
+              onPress={() => router.back()}
+              style={{ marginLeft: 8 }}
+              activeOpacity={0.7}
+            >
+              <IconSymbol name="chevron.left" size={24} color={colors.primary} />
+            </TouchableOpacity>
+          ),
           headerRight: () => (
             <View className="flex-row items-center">
               {alerts.length > 0 && (

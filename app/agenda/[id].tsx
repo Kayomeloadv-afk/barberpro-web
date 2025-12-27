@@ -356,6 +356,16 @@ ${state.settings.phone ? `📞 Telefone: ${state.settings.phone}` : ''}`;
         <Stack.Screen
           options={{
             headerShown: true,
+          headerBackTitle: 'Voltar',
+          headerLeft: () => (
+            <TouchableOpacity
+              onPress={() => router.back()}
+              style={{ marginLeft: 8 }}
+              activeOpacity={0.7}
+            >
+              <IconSymbol name="chevron.left" size={24} color={colors.primary} />
+            </TouchableOpacity>
+          ),
             title: 'Agendamento',
             headerStyle: { backgroundColor: colors.background },
             headerTintColor: colors.foreground,
@@ -375,6 +385,16 @@ ${state.settings.phone ? `📞 Telefone: ${state.settings.phone}` : ''}`;
       <Stack.Screen
         options={{
           headerShown: true,
+          headerBackTitle: 'Voltar',
+          headerLeft: () => (
+            <TouchableOpacity
+              onPress={() => router.back()}
+              style={{ marginLeft: 8 }}
+              activeOpacity={0.7}
+            >
+              <IconSymbol name="chevron.left" size={24} color={colors.primary} />
+            </TouchableOpacity>
+          ),
           title: 'Detalhes do Agendamento',
           headerStyle: { backgroundColor: colors.background },
           headerTintColor: colors.foreground,

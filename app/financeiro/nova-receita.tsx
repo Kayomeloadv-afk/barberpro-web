@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useRouter, Stack } from "expo-router";
 
 import { ScreenContainer } from "@/components/screen-container";
+import { IconSymbol } from "@/components/ui/icon-symbol";
 import { useColors } from "@/hooks/use-colors";
 import { useData, generateId } from "@/lib/data-context";
 import { FinancialRecord } from "@/types";
@@ -52,6 +53,16 @@ export default function NovaReceitaScreen() {
       <Stack.Screen
         options={{
           headerShown: true,
+          headerBackTitle: 'Voltar',
+          headerLeft: () => (
+            <TouchableOpacity
+              onPress={() => router.back()}
+              style={{ marginLeft: 8 }}
+              activeOpacity={0.7}
+            >
+              <IconSymbol name="chevron.left" size={24} color={colors.primary} />
+            </TouchableOpacity>
+          ),
           title: 'Nova Receita',
           headerStyle: { backgroundColor: colors.background },
           headerTintColor: colors.foreground,

@@ -131,6 +131,16 @@ export default function AvaliacaoScreen() {
         <Stack.Screen
           options={{
             headerShown: true,
+          headerBackTitle: 'Voltar',
+          headerLeft: () => (
+            <TouchableOpacity
+              onPress={() => router.back()}
+              style={{ marginLeft: 8 }}
+              activeOpacity={0.7}
+            >
+              <IconSymbol name="chevron.left" size={24} color={colors.primary} />
+            </TouchableOpacity>
+          ),
             title: 'Avaliação',
             headerStyle: { backgroundColor: colors.background },
             headerTintColor: colors.foreground,
@@ -151,6 +161,16 @@ export default function AvaliacaoScreen() {
       <Stack.Screen
         options={{
           headerShown: true,
+          headerBackTitle: 'Voltar',
+          headerLeft: () => (
+            <TouchableOpacity
+              onPress={() => router.back()}
+              style={{ marginLeft: 8 }}
+              activeOpacity={0.7}
+            >
+              <IconSymbol name="chevron.left" size={24} color={colors.primary} />
+            </TouchableOpacity>
+          ),
           title: existingReview ? 'Editar Avaliação' : 'Avaliar Atendimento',
           headerStyle: { backgroundColor: colors.background },
           headerTintColor: colors.foreground,

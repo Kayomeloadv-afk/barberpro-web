@@ -240,6 +240,16 @@ export default function NovoAgendamentoScreen() {
           title: 'Novo Agendamento',
           headerStyle: { backgroundColor: colors.background },
           headerTintColor: colors.foreground,
+          headerBackTitle: 'Voltar',
+          headerLeft: () => (
+            <TouchableOpacity
+              onPress={() => router.back()}
+              style={{ marginLeft: 8 }}
+              activeOpacity={0.7}
+            >
+              <IconSymbol name="chevron.left" size={24} color={colors.primary} />
+            </TouchableOpacity>
+          ),
         }}
       />
       <ScreenContainer edges={['left', 'right', 'bottom']}>

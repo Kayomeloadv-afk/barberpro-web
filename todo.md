@@ -403,3 +403,11 @@
 - [x] Exibir histórico de movimentações
 - [x] Calcular valor total em estoquetoque
 - [ ] Permitir transferência entre unidades
+
+
+## Correção de Botões de Voltar
+- [x] Verificar e corrigir botões de voltar nas telas de estoque
+- [x] Verificar e corrigir botões de voltar nas telas de unidades
+- [x] Verificar e corrigir botões de voltar nas telas de metas
+- [x] Verificar e corrigir botões de voltar nas demais telas
+- [x] Garantir navegação consistente em todo o aplicativo
