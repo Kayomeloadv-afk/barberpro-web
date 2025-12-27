@@ -485,3 +485,12 @@
 - [x] Criar tela de Termos de Uso
 - [x] Adicionar links nas configurações do app
 - [x] Adicionar seção "Legal" no menu Mais
+
+
+## Sistema de Aceite de Termos
+- [x] Criar serviço de gerenciamento de consentimento
+- [x] Implementar tela de aceite de termos obrigatória
+- [x] Armazenar data e versão do aceite
+- [x] Integrar verificação no fluxo inicial do app
+- [x] Permitir visualizar termos antes de aceitar
+- [x] Exigir novo aceite quando termos forem atualizados
