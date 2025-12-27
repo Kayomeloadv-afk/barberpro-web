@@ -5,7 +5,7 @@ import { SymbolWeight, SymbolViewProps } from "expo-symbols";
 import { ComponentProps } from "react";
 import { OpaqueColorValue, type StyleProp, type TextStyle } from "react-native";
 
-type IconMapping = Record<SymbolViewProps["name"], ComponentProps<typeof MaterialIcons>["name"]>;
+type MaterialIconName = ComponentProps<typeof MaterialIcons>["name"];
 type IconSymbolName = keyof typeof MAPPING;
 
 /**
@@ -126,7 +126,24 @@ const MAPPING = {
   "exclamationmark.circle.fill": "error",
   "magnifyingglass": "search",
   "line.3.horizontal.decrease": "filter-list",
-} as IconMapping;
+  "chart.line.uptrend.xyaxis": "trending-up",
+  "chart.line.downtrend.xyaxis": "trending-down",
+  "chart.xyaxis.line": "show-chart",
+  "arrow.up.right": "call-made",
+  "arrow.down.right": "call-received",
+  "target": "gps-fixed",
+  "megaphone.fill": "campaign",
+  "rectangle.and.pencil.and.ellipsis": "analytics",
+  "waveform.path.ecg": "insights",
+  "point.topleft.down.curvedto.point.bottomright.up": "timeline",
+  "funnel.fill": "filter-alt",
+  "percent.circle.fill": "percent",
+  "hand.thumbsup.fill": "thumb-up",
+  "hand.thumbsdown.fill": "thumb-down",
+  "clock": "schedule",
+  "message.fill": "message",
+  "exclamationmark.triangle": "warning",
+} satisfies Record<string, MaterialIconName>;
 
 /**
  * An icon component that uses native SF Symbols on iOS, and Material Icons on Android and web.

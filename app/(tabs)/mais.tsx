@@ -167,6 +167,12 @@ export default function MaisScreen() {
               subtitle="QR Code e compartilhamento"
               onPress={() => router.push('/mais/agendamento-online' as any)}
             />
+            <MenuItem
+              icon="chart.line.uptrend.xyaxis"
+              title="Analytics de Conversões"
+              subtitle="Rastrear origem dos agendamentos"
+              onPress={() => router.push('/mais/analytics' as any)}
+            />
           </View>
         </View>
 

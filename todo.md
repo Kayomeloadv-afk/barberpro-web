@@ -422,3 +422,18 @@
 - [x] Garantir que todos os links funcionem corretamente
 - [x] Criar biblioteca de deep links centralizada
 - [x] Melhorar mensagens de compartilhamento
+
+
+## Rastreamento de Conversões
+- [x] Definir tipos para eventos de rastreamento
+- [x] Criar serviço de analytics (lib/analytics.ts)
+- [x] Implementar captura de origem nos agendamentos online
+- [x] Rastrear conversões de links de indicação
+- [x] Rastrear conversões de links de WhatsApp
+- [x] Criar dashboard de métricas de conversão
+- [x] Exibir taxa de conversão por canal
+- [x] Calcular ROI de campanhas de indicação
+- [x] Adicionar gráficos de tendência de conversões
+- [x] Criar tela de criação de links rastreáveis
+- [x] Exibir top indicadores
+- [x] Permitir filtrar por período (7d, 30d, 90d)

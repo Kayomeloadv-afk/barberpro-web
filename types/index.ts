@@ -674,3 +674,188 @@ export interface InventorySettings {
   defaultMinStock: number;
   trackCostPrice: boolean;
 }
+
+
+
+// ==================== RASTREAMENTO DE CONVERSÕES ====================
+
+/**
+ * Fonte/origem do agendamento
+ */
+export type BookingSource = 
+  | 'direct'        // Agendamento direto no app
+  | 'online_link'   // Link de agendamento online
+  | 'whatsapp'      // Via WhatsApp
+  | 'referral'      // Via código de indicação
+  | 'qr_code'       // Via QR Code
+  | 'social_media'  // Redes sociais
+  | 'instagram'     // Instagram
+  | 'facebook'      // Facebook
+  | 'google'        // Google Meu Negócio
+  | 'other';        // Outras fontes
+
+/**
+ * Tipo de evento de rastreamento
+ */
+export type TrackingEventType = 
+  | 'page_view'
+  | 'link_click'
+  | 'booking_started'
+  | 'booking_completed'
+  | 'referral_used'
+  | 'link_shared';
+
+/**
+ * Evento de rastreamento
+ */
+export interface TrackingEvent {
+  id: string;
+  type: TrackingEventType;
+  source: BookingSource;
+  timestamp: string;
+  sessionId: string;
+  userId?: string;
+  unitId?: string;
+  metadata?: {
+    referralCode?: string;
+    campaignId?: string;
+    utmSource?: string;
+    utmMedium?: string;
+    utmCampaign?: string;
+    linkId?: string;
+    barberId?: string;
+    serviceIds?: string[];
+    appointmentId?: string;
+    revenue?: number;
+  };
+}
+
+/**
+ * Link rastreável
+ */
+export interface TrackedLink {
+  id: string;
+  name: string;
+  shortCode: string;
+  fullUrl: string;
+  source: BookingSource;
+  unitId?: string;
+  campaignId?: string;
+  clicks: number;
+  uniqueClicks: number;
+  conversions: number;
+  revenue: number;
+  isActive: boolean;
+  expiresAt?: string;
+  createdAt: string;
+}
+
+/**
+ * Campanha de marketing
+ */
+export interface MarketingCampaign {
+  id: string;
+  name: string;
+  description?: string;
+  source: BookingSource;
+  unitId?: string;
+  startDate: string;
+  endDate?: string;
+  budget?: number;
+  spent?: number;
+  isActive: boolean;
+  links: string[];
+  createdAt: string;
+}
+
+/**
+ * Métricas de conversão
+ */
+export interface ConversionMetrics {
+  totalVisits: number;
+  uniqueVisitors: number;
+  bookingsStarted: number;
+  bookingsCompleted: number;
+  conversionRate: number;
+  averageTimeToConvert: number;
+  revenueGenerated: number;
+  costPerAcquisition?: number;
+}
+
+/**
+ * Métricas por fonte
+ */
+export interface SourceMetrics {
+  source: BookingSource;
+  sourceName: string;
+  metrics: ConversionMetrics;
+  trend: 'up' | 'down' | 'stable';
+  percentChange: number;
+}
+
+/**
+ * Relatório de conversões
+ */
+export interface ConversionReport {
+  period: {
+    start: string;
+    end: string;
+  };
+  overall: ConversionMetrics;
+  bySource: SourceMetrics[];
+  topReferrers: {
+    clientId: string;
+    clientName: string;
+    conversions: number;
+    revenue: number;
+  }[];
+  topCampaigns: {
+    campaignId: string;
+    campaignName: string;
+    conversions: number;
+    revenue: number;
+    roi?: number;
+  }[];
+  dailyTrend: {
+    date: string;
+    visits: number;
+    conversions: number;
+    revenue: number;
+  }[];
+}
+
+/**
+ * Sessão de visitante
+ */
+export interface VisitorSession {
+  id: string;
+  startedAt: string;
+  lastActivityAt: string;
+  source: BookingSource;
+  referralCode?: string;
+  linkId?: string;
+  utmParams?: {
+    source?: string;
+    medium?: string;
+    campaign?: string;
+    term?: string;
+    content?: string;
+  };
+  events: string[];
+  convertedToBooking: boolean;
+  bookingId?: string;
+  revenue?: number;
+}
+
+/**
+ * Configurações de Analytics
+ */
+export interface AnalyticsSettings {
+  trackingEnabled: boolean;
+  sessionTimeout: number; // Em minutos
+  excludeInternalTraffic: boolean;
+  retentionDays: number;
+  notifyOnConversion: boolean;
+  dailyReportEnabled: boolean;
+  weeklyReportEnabled: boolean;
+}
