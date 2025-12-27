@@ -464,3 +464,17 @@
 - [x] Adicionar configurações de notificações de testes A/B
 - [x] Criar tela de histórico de notificações
 - [x] Permitir ativar/desativar notificações por tipo
+
+## Preparação para Publicação e Venda
+- [x] Definir package definitivo (br.com.barberpro.app)
+- [x] Configurar versionCode crescente para atualizações
+- [x] Revisar e remover permissões desnecessárias (blockedPermissions configurado)
+- [x] Criar Política de Privacidade (LGPD) - docs/POLITICA_PRIVACIDADE.md
+- [x] Criar Termos de Uso - docs/TERMOS_DE_USO.md
+- [x] Criar guia de publicação - docs/GUIA_PUBLICACAO.md
+- [x] Criar descrição do app para lojas
+- [ ] Preparar screenshots para lojas (Google Play/App Store)
+- [ ] Configurar build AAB para Google Play
+- [ ] Implementar Firebase Crashlytics para monitoramento
+- [ ] Criar página de suporte/contato
+- [ ] Hospedar Política de Privacidade e Termos em URL pública
