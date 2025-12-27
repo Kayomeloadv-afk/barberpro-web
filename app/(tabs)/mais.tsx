@@ -327,16 +327,25 @@ export default function MaisScreen() {
               subtitle="Regras de utilização do app"
               onPress={() => router.push('/mais/legal/termos' as any)}
             />
+            <MenuItem
+              icon="info.circle.fill"
+              title="Sobre o App"
+              subtitle="Versão, changelog e créditos"
+              onPress={() => router.push('/mais/legal/sobre' as any)}
+            />
           </View>
         </View>
 
         {/* App Info */}
-        <View className="items-center py-8">
+        <TouchableOpacity 
+          className="items-center py-8"
+          onPress={() => router.push('/mais/legal/sobre' as any)}
+        >
           <Text className="text-muted text-sm">BarberPro v1.0.0</Text>
           <Text className="text-muted text-xs mt-1">
-            Gestão completa para barbearias
+            Toque para ver detalhes
           </Text>
-        </View>
+        </TouchableOpacity>
 
         {/* Spacer for tab bar */}
         <View className="h-24" />

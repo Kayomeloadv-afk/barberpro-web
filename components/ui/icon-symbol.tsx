@@ -154,6 +154,8 @@ const MAPPING = {
   "clock": "schedule",
   "message.fill": "message",
   "exclamationmark.triangle": "warning",
+  "globe": "language",
+  "globe.americas.fill": "public",
 } satisfies Record<string, MaterialIconName>;
 
 /**

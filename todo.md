@@ -494,3 +494,13 @@
 - [x] Integrar verificação no fluxo inicial do app
 - [x] Permitir visualizar termos antes de aceitar
 - [x] Exigir novo aceite quando termos forem atualizados
+
+
+## Tela Sobre o App
+- [x] Criar tela com informações da versão
+- [x] Adicionar changelog com histórico de atualizações
+- [x] Incluir créditos da equipe
+- [x] Adicionar link na seção Legal do menu Mais
+- [x] Exibir tecnologias utilizadas
+- [x] Adicionar contato e suporte
+- [x] Mostrar data do aceite dos termos

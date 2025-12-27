@@ -1,4 +1,20 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi } from "vitest";
+
+// Define __DEV__ para evitar erro de referência
+(globalThis as any).__DEV__ = false;
+
+// Mock expo-notifications antes de qualquer import
+vi.mock("expo-notifications", () => ({
+  scheduleNotificationAsync: vi.fn(),
+  setNotificationHandler: vi.fn(),
+  getPermissionsAsync: vi.fn(() => Promise.resolve({ status: "granted" })),
+  requestPermissionsAsync: vi.fn(() => Promise.resolve({ status: "granted" })),
+}));
+
+// Mock react-native Platform
+vi.mock("react-native", () => ({
+  Platform: { OS: "ios" },
+}));
 
 // Mock AsyncStorage
 vi.mock("@react-native-async-storage/async-storage", () => ({
@@ -6,6 +22,11 @@ vi.mock("@react-native-async-storage/async-storage", () => ({
     getItem: vi.fn(),
     setItem: vi.fn(),
   },
+}));
+
+// Mock ab-test-notifications
+vi.mock("../lib/ab-test-notifications", () => ({
+  checkTestForNotifications: vi.fn(),
 }));
 
 import {
