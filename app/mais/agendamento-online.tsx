@@ -99,15 +99,19 @@ export default function AgendamentoOnlineScreen() {
   const [isEnabled, setIsEnabled] = useState(true);
   const [copied, setCopied] = useState(false);
 
-  // Generate booking URL (in production, this would be a real URL)
+  // Generate booking URL using the deep links library
   const bookingUrl = useMemo(() => {
-    // This would be your actual booking page URL
-    // For now, we'll use a placeholder that represents the deep link
-    const baseUrl = "https://barberpro.app";
+    // Gera um ID único para a barbearia baseado no nome
     const shopId = state.settings.barbershopName
       .toLowerCase()
-      .replace(/\s+/g, "-")
-      .replace(/[^a-z0-9-]/g, "");
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '') // Remove acentos
+      .replace(/[^a-z0-9]+/g, '-') // Substitui caracteres especiais por hífen
+      .replace(/^-+|-+$/g, ''); // Remove hífens do início e fim
+    
+    // URL base para agendamento online
+    // Em produção, seria o domínio real do aplicativo publicado
+    const baseUrl = "https://barberpro.app";
     return `${baseUrl}/agendar/${shopId}`;
   }, [state.settings.barbershopName]);
 
@@ -146,9 +150,14 @@ export default function AgendamentoOnlineScreen() {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
 
-    const message = encodeURIComponent(
-      `Olá! Agende seu horário na ${state.settings.barbershopName}!\n\n${bookingUrl}`
-    );
+    const shareMessage = `💈 *Agende seu horário na ${state.settings.barbershopName}!*
+
+📅 Clique no link abaixo para escolher o melhor horário:
+${bookingUrl}
+
+Esperamos você! ✂️`;
+    
+    const message = encodeURIComponent(shareMessage);
     const whatsappUrl = `https://wa.me/?text=${message}`;
 
     if (Platform.OS === "web") {

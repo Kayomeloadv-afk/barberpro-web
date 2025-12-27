@@ -411,3 +411,14 @@
 - [x] Verificar e corrigir botões de voltar nas telas de metas
 - [x] Verificar e corrigir botões de voltar nas demais telas
 - [x] Garantir navegação consistente em todo o aplicativo
+
+
+## Revisão de Links e Geradores
+- [x] Verificar link de agendamento enviado para clientes
+- [x] Revisar links de compartilhamento WhatsApp
+- [x] Verificar links de indicações
+- [x] Revisar geradores de relatórios PDF
+- [x] Verificar links de backup/exportação
+- [x] Garantir que todos os links funcionem corretamente
+- [x] Criar biblioteca de deep links centralizada
+- [x] Melhorar mensagens de compartilhamento

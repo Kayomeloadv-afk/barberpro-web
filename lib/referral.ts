@@ -148,6 +148,29 @@ export function formatReferralCode(code: string): string {
 }
 
 /**
+ * Gera o ID da barbearia para links
+ */
+function generateShopId(barbershopName: string): string {
+  return barbershopName
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/**
+ * Gera link de indicação com código
+ */
+export function generateReferralLink(
+  barbershopName: string,
+  referralCode: string
+): string {
+  const shopId = generateShopId(barbershopName);
+  return `https://barberpro.app/agendar/${shopId}?codigo=${referralCode}`;
+}
+
+/**
  * Gera mensagem de compartilhamento
  */
 export function generateShareMessage(
@@ -155,7 +178,18 @@ export function generateShareMessage(
   referralCode: string,
   bonusPoints: number
 ): string {
-  return `🎉 Indiquei você para a ${barbershopName}! Use meu código ${formatReferralCode(referralCode)} no seu primeiro atendimento e ganhe ${bonusPoints} pontos de bônus! 💈✂️`;
+  const referralLink = generateReferralLink(barbershopName, referralCode);
+  
+  return `🎉 *Indiquei você para a ${barbershopName}!*
+
+Use meu código de indicação e ganhe ${bonusPoints} pontos de bônus no seu primeiro atendimento!
+
+🎁 *Código:* ${formatReferralCode(referralCode)}
+
+📅 Agende agora:
+${referralLink}
+
+💈 Esperamos você! ✂️`;
 }
 
 /**

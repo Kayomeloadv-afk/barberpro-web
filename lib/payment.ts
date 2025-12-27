@@ -83,19 +83,20 @@ export function generateWhatsAppPaymentMessage(
 ): string {
   const amount = formatPaymentAmount(paymentLink.amount);
   
-  return `Olá ${paymentLink.clientName}! 👋
+  return `Olá, ${paymentLink.clientName}! 👋
 
 Seu atendimento na *${barbershopName}* foi concluído com sucesso! ✂️
 
 *Detalhes do pagamento:*
-📋 ${paymentLink.description}
+📋 Serviço: ${paymentLink.description}
 💰 Valor: ${amount}
 
-Para realizar o pagamento, clique no link abaixo:
-🔗 ${paymentLink.url}
+💳 *Realize o pagamento pelo link abaixo:*
+${paymentLink.url}
 
 Agradecemos a preferência! 🙏
-*${barbershopName}*`;
+
+_${barbershopName}_`;
 }
 
 // Enviar link de pagamento via WhatsApp
