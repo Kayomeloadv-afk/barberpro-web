@@ -451,3 +451,16 @@
 - [x] Calcular significância estatística (p-value, intervalo de confiança)
 - [x] Permitir declarar vencedor e encerrar teste
 - [x] Adicionar templates de variantes predefinidos (Urgência, Benefício, Prova Social, etc.)
+
+
+## Notificações de Testes A/B
+- [ ] Definir tipos para## Notificações de Testes A/B
+- [x] Criar serviço de monitoramento de testes A/B
+- [x] Implementar verificação automática de significância estatística
+- [x] Enviar notificação push quando teste atingir significância
+- [x] Notificar marcos de impressões (100, 500, 1000, 5000)
+- [x] Enviar alerta quando p-value < 0.05
+- [x] Incluir detalhes do teste na notificação (variante vencedora, taxa de conversão)
+- [x] Adicionar configurações de notificações de testes A/B
+- [x] Criar tela de histórico de notificações
+- [x] Permitir ativar/desativar notificações por tipo

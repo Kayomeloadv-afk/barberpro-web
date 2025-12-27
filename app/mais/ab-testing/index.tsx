@@ -21,6 +21,7 @@ import {
   deleteABTest,
   calculateABTestResults,
 } from "@/lib/ab-testing";
+import { getUnreadNotificationCount } from "@/lib/ab-test-notifications";
 import { ABTest, ABTestResult } from "@/types";
 
 export default function ABTestingScreen() {
@@ -30,6 +31,7 @@ export default function ABTestingScreen() {
   const [results, setResults] = useState<Record<string, ABTestResult>>({});
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
 
   const loadData = useCallback(async () => {
     try {
@@ -45,6 +47,10 @@ export default function ABTestingScreen() {
         }
       }
       setResults(resultsMap);
+
+      // Carregar contagem de notificações não lidas
+      const count = await getUnreadNotificationCount();
+      setUnreadCount(count);
     } catch (error) {
       console.error("Erro ao carregar testes:", error);
     } finally {
@@ -166,12 +172,29 @@ export default function ABTestingScreen() {
             </TouchableOpacity>
           ),
           headerRight: () => (
-            <TouchableOpacity
-              onPress={() => router.push("/mais/ab-testing/novo" as any)}
-              className="ml-4"
-            >
-              <IconSymbol name="plus" size={24} color={colors.primary} />
-            </TouchableOpacity>
+            <View className="flex-row items-center">
+              <TouchableOpacity
+                onPress={() => router.push("/mais/ab-testing/notificacoes" as any)}
+                className="mr-4 relative"
+              >
+                <IconSymbol name="bell.fill" size={22} color={colors.muted} />
+                {unreadCount > 0 && (
+                  <View
+                    className="absolute -top-1 -right-1 w-4 h-4 rounded-full items-center justify-center"
+                    style={{ backgroundColor: colors.error }}
+                  >
+                    <Text className="text-white text-xs font-bold">
+                      {unreadCount > 9 ? "9+" : unreadCount}
+                    </Text>
+                  </View>
+                )}
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => router.push("/mais/ab-testing/novo" as any)}
+              >
+                <IconSymbol name="plus" size={24} color={colors.primary} />
+              </TouchableOpacity>
+            </View>
           ),
         }}
       />

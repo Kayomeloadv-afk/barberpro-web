@@ -952,3 +952,47 @@ export interface ABSession {
   appointmentId?: string;
   revenue?: number;
 }
+
+
+/**
+ * Configurações de notificações para testes A/B
+ */
+export interface ABTestNotificationSettings {
+  enabled: boolean; // Notificações ativadas
+  notifyOnSignificance: boolean; // Notificar quando atingir significância
+  notifyOnMilestone: boolean; // Notificar em marcos (100, 500, 1000 impressões)
+  notifyOnCompletion: boolean; // Notificar quando teste for concluído
+  significanceThreshold: number; // Limiar de p-value (padrão: 0.05)
+  minimumSampleSize: number; // Tamanho mínimo de amostra antes de notificar
+}
+
+/**
+ * Tipo de notificação de teste A/B
+ */
+export type ABTestNotificationType = 
+  | 'significance_reached' // Significância estatística atingida
+  | 'milestone_reached' // Marco de impressões atingido
+  | 'test_completed' // Teste concluído
+  | 'winner_declared' // Vencedor declarado
+  | 'no_difference'; // Sem diferença significativa
+
+/**
+ * Notificação de teste A/B
+ */
+export interface ABTestNotification {
+  id: string;
+  testId: string;
+  testName: string;
+  type: ABTestNotificationType;
+  title: string;
+  body: string;
+  // Dados do resultado
+  winningVariantName?: string;
+  conversionRateImprovement?: number; // Melhoria percentual
+  pValue?: number;
+  confidenceLevel?: number;
+  // Status
+  read: boolean;
+  sentAt: string;
+  readAt?: string;
+}

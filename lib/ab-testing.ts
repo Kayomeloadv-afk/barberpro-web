@@ -5,6 +5,7 @@
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ABTest, ABVariant, ABTestResult, ABSession, ABTestStatus } from "@/types";
+import { checkTestForNotifications } from "./ab-test-notifications";
 
 // Chaves de armazenamento
 const STORAGE_KEYS = {
@@ -371,6 +372,9 @@ export async function recordConversion(
     session.revenue = revenue;
     await AsyncStorage.setItem(STORAGE_KEYS.SESSIONS, JSON.stringify(sessions));
     await incrementVariantMetric(testId, variantId, "conversions", 1, revenue);
+    
+    // Verificar se deve enviar notificação de significância
+    await checkTestForNotifications(testId);
   }
 }
 
