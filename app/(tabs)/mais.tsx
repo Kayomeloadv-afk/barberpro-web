@@ -309,6 +309,27 @@ export default function MaisScreen() {
           </View>
         </View>
 
+        {/* Legal Section */}
+        <View className="mb-6">
+          <Text className="text-muted text-sm font-medium mb-2 uppercase">
+            Legal
+          </Text>
+          <View className="bg-surface rounded-2xl px-4 border border-border">
+            <MenuItem
+              icon="doc.text.fill"
+              title="Política de Privacidade"
+              subtitle="Como protegemos seus dados"
+              onPress={() => router.push('/mais/legal/privacidade' as any)}
+            />
+            <MenuItem
+              icon="doc.plaintext.fill"
+              title="Termos de Uso"
+              subtitle="Regras de utilização do app"
+              onPress={() => router.push('/mais/legal/termos' as any)}
+            />
+          </View>
+        </View>
+
         {/* App Info */}
         <View className="items-center py-8">
           <Text className="text-muted text-sm">BarberPro v1.0.0</Text>

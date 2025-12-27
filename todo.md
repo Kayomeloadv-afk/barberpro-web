@@ -478,3 +478,10 @@
 - [ ] Implementar Firebase Crashlytics para monitoramento
 - [ ] Criar página de suporte/contato
 - [ ] Hospedar Política de Privacidade e Termos em URL pública
+
+
+## Telas de Documentos Jurídicos
+- [x] Criar tela de Política de Privacidade
+- [x] Criar tela de Termos de Uso
+- [x] Adicionar links nas configurações do app
+- [x] Adicionar seção "Legal" no menu Mais

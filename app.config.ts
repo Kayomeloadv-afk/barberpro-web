@@ -114,31 +114,6 @@ const config: ExpoConfig = {
   plugins: [
     "expo-router",
     [
-      "expo-camera",
-      {
-        cameraPermission: "O BarberPro usa a câmera para tirar fotos de cortes e adicionar ao portfólio.",
-      },
-    ],
-    [
-      "expo-image-picker",
-      {
-        photosPermission: "O BarberPro acessa suas fotos para adicionar imagens de cortes ao portfólio.",
-      },
-    ],
-    [
-      "expo-local-authentication",
-      {
-        faceIDPermission: "O BarberPro usa Face ID para login seguro no aplicativo.",
-      },
-    ],
-    [
-      "expo-notifications",
-      {
-        icon: "./assets/images/notification-icon.png",
-        color: "#1E3A5F",
-      },
-    ],
-    [
       "expo-splash-screen",
       {
         image: "./assets/images/splash-icon.png",
@@ -165,7 +140,7 @@ const config: ExpoConfig = {
           ],
         },
         ios: {
-          deploymentTarget: "14.0",
+          deploymentTarget: "15.1",
         },
       },
     ],

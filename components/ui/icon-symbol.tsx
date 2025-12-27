@@ -55,6 +55,7 @@ const MAPPING = {
   "doc.text": "description",
   "printer": "print",
   "doc.text.fill": "description",
+  "doc.plaintext.fill": "article",
   "square.and.arrow.up.fill": "upload",
   "square.and.arrow.down.fill": "download",
   "clock.arrow.circlepath": "history",
