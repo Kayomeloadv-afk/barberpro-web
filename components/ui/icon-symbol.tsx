@@ -5,7 +5,7 @@ import { SymbolWeight, SymbolViewProps } from "expo-symbols";
 import { ComponentProps } from "react";
 import { OpaqueColorValue, type StyleProp, type TextStyle } from "react-native";
 
-type MaterialIconName = ComponentProps<typeof MaterialIcons>["name"];
+type IconMapping = Record<SymbolViewProps["name"], ComponentProps<typeof MaterialIcons>["name"]>;
 type IconSymbolName = keyof typeof MAPPING;
 
 /**
@@ -55,7 +55,6 @@ const MAPPING = {
   "doc.text": "description",
   "printer": "print",
   "doc.text.fill": "description",
-  "doc.plaintext.fill": "article",
   "square.and.arrow.up.fill": "upload",
   "square.and.arrow.down.fill": "download",
   "clock.arrow.circlepath": "history",
@@ -127,42 +126,7 @@ const MAPPING = {
   "exclamationmark.circle.fill": "error",
   "magnifyingglass": "search",
   "line.3.horizontal.decrease": "filter-list",
-  "chart.line.uptrend.xyaxis": "trending-up",
-  "chart.line.downtrend.xyaxis": "trending-down",
-  "chart.xyaxis.line": "show-chart",
-  "arrow.up.right": "call-made",
-  "arrow.down.right": "call-received",
-  "target": "gps-fixed",
-  "megaphone.fill": "campaign",
-  "rectangle.and.pencil.and.ellipsis": "analytics",
-  "waveform.path.ecg": "insights",
-  "point.topleft.down.curvedto.point.bottomright.up": "timeline",
-  "funnel.fill": "filter-alt",
-  "percent.circle.fill": "percent",
-  "play.fill": "play-arrow",
-  "pause.fill": "pause",
-  "stop.fill": "stop",
-  "forward.fill": "fast-forward",
-  "backward.fill": "fast-rewind",
-  "shuffle": "shuffle",
-  "flask.fill": "science",
-  "testtube.2": "biotech",
-  "a.square.fill": "text-fields",
-  "b.square.fill": "text-format",
-  "hand.thumbsup.fill": "thumb-up",
-  "hand.thumbsdown.fill": "thumb-down",
-  "clock": "schedule",
-  "message.fill": "message",
-  "exclamationmark.triangle": "warning",
-  "globe": "language",
-  "globe.americas.fill": "public",
-  "slider.horizontal.3": "tune",
-  "line.diagonal": "straighten",
-  "paintpalette": "palette",
-  "eyebrow": "visibility",
-  "figure.child": "child-care",
-  "camera": "camera-alt",
-} satisfies Record<string, MaterialIconName>;
+} as IconMapping;
 
 /**
  * An icon component that uses native SF Symbols on iOS, and Material Icons on Android and web.

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { View, Text, Image, Animated, Easing, TouchableOpacity, Platform, ActivityIndicator } from 'react-native';
+import { View, Text, Image, Animated, Easing, TouchableOpacity, Platform } from 'react-native';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 
@@ -7,7 +7,7 @@ import { ScreenContainer } from '@/components/screen-container';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { useColors } from '@/hooks/use-colors';
 import { useData } from '@/lib/data-context';
-import { hasAcceptedCurrentTerms } from '@/lib/consent';
+// useAuth removido - não necessário nesta tela
 
 export default function AccessScreen() {
   const colors = useColors();
@@ -15,31 +15,8 @@ export default function AccessScreen() {
   const [fadeAnim] = useState(new Animated.Value(0));
   const [scaleAnim] = useState(new Animated.Value(0.8));
   const [buttonAnim] = useState(new Animated.Value(0));
-  const [checkingConsent, setCheckingConsent] = useState(true);
 
   useEffect(() => {
-    // Verificar se o usuário já aceitou os termos
-    const checkConsent = async () => {
-      try {
-        const hasAccepted = await hasAcceptedCurrentTerms();
-        if (!hasAccepted) {
-          // Redirecionar para tela de aceite de termos
-          router.replace('/aceitar-termos');
-          return;
-        }
-        setCheckingConsent(false);
-        startAnimations();
-      } catch (error) {
-        console.error('Erro ao verificar consentimento:', error);
-        setCheckingConsent(false);
-        startAnimations();
-      }
-    };
-
-    checkConsent();
-  }, []);
-
-  const startAnimations = () => {
     // Animação de entrada do logo
     Animated.parallel([
       Animated.timing(fadeAnim, {
@@ -65,20 +42,9 @@ export default function AccessScreen() {
         easing: Easing.out(Easing.ease),
       }).start();
     }, 600);
-  };
+  }, []);
 
-  // Mostrar loading enquanto verifica consentimento
-  if (checkingConsent) {
-    return (
-      <ScreenContainer 
-        className="items-center justify-center" 
-        edges={['top', 'bottom', 'left', 'right']}
-        containerClassName="bg-background"
-      >
-        <ActivityIndicator size="large" color={colors.primary} />
-      </ScreenContainer>
-    );
-  }
+
 
   return (
     <ScreenContainer 
@@ -112,7 +78,7 @@ export default function AccessScreen() {
 
         {/* Nome da barbearia */}
         <Text className="text-4xl font-bold text-foreground text-center mb-3">
-          {state.settings.barbershopName || 'Minha Barbearia'}
+          {state.settings.barbershopName || 'BarberPro'}
         </Text>
 
         {/* Slogan */}

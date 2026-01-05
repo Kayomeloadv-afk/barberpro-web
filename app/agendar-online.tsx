@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback } from "react";
 import {
   View,
   Text,
@@ -15,13 +15,7 @@ import { ScreenContainer } from "@/components/screen-container";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { useColors } from "@/hooks/use-colors";
 import { useData, formatCurrency } from "@/lib/data-context";
-import { Service, Barber, BookingSource } from "@/types";
-import { 
-  startSession, 
-  trackBookingStarted, 
-  trackBookingConversion,
-  getLinkByShortCode,
-} from "@/lib/analytics";
+import { Service, Barber } from "@/types";
 
 type Step = "services" | "barber" | "datetime" | "info" | "confirm";
 
@@ -41,62 +35,6 @@ export default function AgendarOnlineScreen() {
   const [clientPhone, setClientPhone] = useState("");
   const [clientEmail, setClientEmail] = useState("");
   const [notes, setNotes] = useState("");
-  
-  // State for tracking
-  const [bookingSource, setBookingSource] = useState<BookingSource>('online_link');
-  const [referralCode, setReferralCode] = useState<string | undefined>();
-  const [linkId, setLinkId] = useState<string | undefined>();
-
-  // Initialize tracking session on mount
-  useEffect(() => {
-    const initTracking = async () => {
-      // Determine source from URL params
-      let source: BookingSource = 'online_link';
-      let refCode: string | undefined;
-      let trackedLinkId: string | undefined;
-
-      // Check for referral code
-      if (params.codigo) {
-        source = 'referral';
-        refCode = params.codigo as string;
-      }
-
-      // Check for tracked link reference
-      if (params.ref) {
-        const link = await getLinkByShortCode(params.ref as string);
-        if (link) {
-          source = link.source;
-          trackedLinkId = link.id;
-        }
-      }
-
-      // Check UTM params
-      const utmSource = params.utm_source as string | undefined;
-      const utmMedium = params.utm_medium as string | undefined;
-      const utmCampaign = params.utm_campaign as string | undefined;
-
-      if (utmSource === 'whatsapp') source = 'whatsapp';
-      else if (utmSource === 'google') source = 'google';
-      else if (utmSource === 'instagram' || utmSource === 'facebook') source = 'social_media';
-
-      setBookingSource(source);
-      setReferralCode(refCode);
-      setLinkId(trackedLinkId);
-
-      // Start tracking session
-      await startSession(source, {
-        referralCode: refCode,
-        linkId: trackedLinkId,
-        utmParams: utmSource ? {
-          source: utmSource,
-          medium: utmMedium,
-          campaign: utmCampaign,
-        } : undefined,
-      });
-    };
-
-    initTracking();
-  }, [params]);
 
   // Get active services and barbers
   const activeServices = useMemo(
@@ -270,14 +208,6 @@ export default function AgendarOnlineScreen() {
         notes: notes || undefined,
         createdAt: new Date().toISOString(),
       },
-    });
-
-    // Track conversion
-    trackBookingConversion(bookingSource, appointmentId, totalPrice, {
-      referralCode,
-      linkId,
-      barberId: selectedBarber || activeBarbers[0]?.id,
-      serviceIds: selectedServices,
     });
 
     Alert.alert(

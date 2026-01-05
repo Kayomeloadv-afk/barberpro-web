@@ -7,20 +7,8 @@ import { ScreenContainer } from "@/components/screen-container";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { useColors } from "@/hooks/use-colors";
 import { useData, generateId } from "@/lib/data-context";
-import { Barber, BarberSpecialty } from "@/types";
+import { Barber } from "@/types";
 import { pickImage, showImagePickerOptions, type ImageSource } from "@/lib/image-upload";
-
-// Mapeamento de especialidades para exibição
-const specialtyOptions: { value: BarberSpecialty; label: string }[] = [
-  { value: 'corte_masculino', label: 'Corte Masculino' },
-  { value: 'barba', label: 'Barba' },
-  { value: 'degrade', label: 'Degradê' },
-  { value: 'navalhado', label: 'Navalhado' },
-  { value: 'coloracao', label: 'Coloração' },
-  { value: 'tratamento_capilar', label: 'Tratamento Capilar' },
-  { value: 'design_sobrancelha', label: 'Design de Sobrancelha' },
-  { value: 'infantil', label: 'Corte Infantil' },
-];
 
 export default function NovoBarbeiroScreen() {
   const colors = useColors();
@@ -33,10 +21,6 @@ export default function NovoBarbeiroScreen() {
   const [commissionRate, setCommissionRate] = useState('50');
   const [isActive, setIsActive] = useState(true);
   const [photoUrl, setPhotoUrl] = useState('');
-  const [bio, setBio] = useState('');
-  const [specialties, setSpecialties] = useState<BarberSpecialty[]>([]);
-  const [yearsExperience, setYearsExperience] = useState('');
-  const [instagram, setInstagram] = useState('');
 
   const handlePickPhoto = () => {
     showImagePickerOptions(async (source: ImageSource) => {
@@ -46,15 +30,6 @@ export default function NovoBarbeiroScreen() {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       }
     });
-  };
-
-  const toggleSpecialty = (specialty: BarberSpecialty) => {
-    setSpecialties((prev) =>
-      prev.includes(specialty)
-        ? prev.filter((s) => s !== specialty)
-        : [...prev, specialty]
-    );
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
   };
 
   const handleSave = () => {
@@ -69,22 +44,12 @@ export default function NovoBarbeiroScreen() {
       return;
     }
 
-    const years = yearsExperience ? parseInt(yearsExperience) : undefined;
-    if (yearsExperience && (isNaN(years!) || years! < 0)) {
-      Alert.alert('Erro', 'Anos de experiência deve ser um número válido');
-      return;
-    }
-
     const newBarber: Barber = {
       id: generateId(),
       name: name.trim(),
       phone: phone.trim(),
       email: email.trim() || undefined,
       photoUrl: photoUrl || undefined,
-      bio: bio.trim() || undefined,
-      specialties: specialties.length > 0 ? specialties : undefined,
-      yearsExperience: years,
-      instagram: instagram.trim().replace('@', '') || undefined,
       commissionRate: rate,
       isActive,
       createdAt: new Date().toISOString(),
@@ -167,64 +132,6 @@ export default function NovoBarbeiroScreen() {
             />
           </View>
 
-          {/* Bio */}
-          <View className="mb-6">
-            <Text className="text-lg font-semibold text-foreground mb-3">Biografia</Text>
-            <TextInput
-              className="bg-surface rounded-xl px-4 py-3 text-foreground border border-border"
-              placeholder="Conte um pouco sobre o barbeiro..."
-              placeholderTextColor={colors.muted}
-              value={bio}
-              onChangeText={setBio}
-              multiline
-              numberOfLines={3}
-              style={{ minHeight: 80, textAlignVertical: 'top' }}
-            />
-          </View>
-
-          {/* Especialidades */}
-          <View className="mb-6">
-            <Text className="text-lg font-semibold text-foreground mb-3">Especialidades</Text>
-            <View className="flex-row flex-wrap gap-2">
-              {specialtyOptions.map((option) => {
-                const isSelected = specialties.includes(option.value);
-                return (
-                  <TouchableOpacity
-                    key={option.value}
-                    onPress={() => toggleSpecialty(option.value)}
-                    className={`px-4 py-2 rounded-full border ${
-                      isSelected
-                        ? 'bg-primary border-primary'
-                        : 'bg-surface border-border'
-                    }`}
-                    activeOpacity={0.7}
-                  >
-                    <Text
-                      className={`font-medium ${
-                        isSelected ? 'text-white' : 'text-foreground'
-                      }`}
-                    >
-                      {option.label}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          </View>
-
-          {/* Anos de Experiência */}
-          <View className="mb-6">
-            <Text className="text-lg font-semibold text-foreground mb-3">Anos de Experiência</Text>
-            <TextInput
-              className="bg-surface rounded-xl px-4 py-3 text-foreground border border-border"
-              placeholder="Ex: 5"
-              placeholderTextColor={colors.muted}
-              value={yearsExperience}
-              onChangeText={setYearsExperience}
-              keyboardType="number-pad"
-            />
-          </View>
-
           {/* Telefone */}
           <View className="mb-6">
             <Text className="text-lg font-semibold text-foreground mb-3">Telefone</Text>
@@ -250,22 +157,6 @@ export default function NovoBarbeiroScreen() {
               keyboardType="email-address"
               autoCapitalize="none"
             />
-          </View>
-
-          {/* Instagram */}
-          <View className="mb-6">
-            <Text className="text-lg font-semibold text-foreground mb-3">Instagram</Text>
-            <View className="flex-row items-center bg-surface rounded-xl px-4 py-3 border border-border">
-              <Text className="text-muted">@</Text>
-              <TextInput
-                className="flex-1 text-foreground ml-1"
-                placeholder="usuario"
-                placeholderTextColor={colors.muted}
-                value={instagram}
-                onChangeText={setInstagram}
-                autoCapitalize="none"
-              />
-            </View>
           </View>
 
           {/* Comissão */}

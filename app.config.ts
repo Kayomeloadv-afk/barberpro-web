@@ -2,38 +2,22 @@
 import "./scripts/load-env.js";
 import type { ExpoConfig } from "expo/config";
 
-// =============================================================================
-// CONFIGURAÇÕES DE PRODUÇÃO - BarberPro
-// =============================================================================
-// IMPORTANTE: Para publicação nas lojas, defina um package definitivo.
-// O package NÃO deve mudar entre versões, senão perde o canal de atualização.
-// 
-// Opções de package sugeridas:
-// - br.com.barberpro.app (recomendado para Brasil)
-// - com.barberpro.gestao
-// - app.barberpro.manager
-// =============================================================================
-
-// Package definitivo para produção (altere conforme sua preferência)
-const PRODUCTION_PACKAGE = "br.com.barberpro.app";
-
-// Use o package de produção ou o de desenvolvimento
-const USE_PRODUCTION_PACKAGE = false; // Altere para true quando for publicar
-
-const bundleId = USE_PRODUCTION_PACKAGE 
-  ? PRODUCTION_PACKAGE 
-  : "space.manus.barbershop.app.t20251224164825";
-
-// Deep link scheme
-const scheme = USE_PRODUCTION_PACKAGE ? "barberpro" : `manus${bundleId.split(".").pop()?.replace(/^t/, "") ?? ""}`;
+// Bundle ID format: space.manus.<project_name_dots>.<timestamp>
+// e.g., "my-app" created at 2024-01-15 10:30:45 -> "space.manus.my.app.t20240115103045"
+const bundleId = "space.manus.barbershop.app.t20251224164825";
+// Extract timestamp from bundle ID and prefix with "manus" for deep link scheme
+// e.g., "space.manus.my.app.t20240115103045" -> "manus20240115103045"
+const timestamp = bundleId.split(".").pop()?.replace(/^t/, "") ?? "";
+const schemeFromBundleId = `manus${timestamp}`;
 
 const env = {
-  // App branding
+  // App branding - update these values directly (do not use env vars)
   appName: "BarberPro",
   appSlug: "barbershop-app",
-  // S3 URL of the app logo
+  // S3 URL of the app logo - set this to the URL returned by generate_image when creating custom logo
+  // Leave empty to use the default icon from assets/images/icon.png
   logoUrl: "https://files.manuscdn.com/user_upload_by_module/session_file/310419663028669550/QDYtLNfogOFUjDtD.png",
-  scheme: scheme,
+  scheme: schemeFromBundleId,
   iosBundleId: bundleId,
   androidPackage: bundleId,
 };
@@ -41,29 +25,16 @@ const env = {
 const config: ExpoConfig = {
   name: env.appName,
   slug: env.appSlug,
-  // ==========================================================================
-  // VERSÃO DO APP
-  // - version: Versão visível ao usuário (ex: 1.0.0, 1.1.0, 2.0.0)
-  // - android.versionCode: DEVE ser incrementado a cada build para Google Play
-  // ==========================================================================
   version: "1.0.0",
   orientation: "portrait",
   icon: "./assets/images/icon.png",
   scheme: env.scheme,
   userInterfaceStyle: "automatic",
   newArchEnabled: true,
-  
   ios: {
     supportsTablet: true,
     bundleIdentifier: env.iosBundleId,
-    infoPlist: {
-      // Justificativas de permissões para App Store
-      NSCameraUsageDescription: "O BarberPro usa a câmera para tirar fotos de cortes e adicionar ao portfólio da barbearia.",
-      NSPhotoLibraryUsageDescription: "O BarberPro acessa suas fotos para adicionar imagens de cortes ao portfólio.",
-      NSFaceIDUsageDescription: "O BarberPro usa Face ID para login seguro no aplicativo.",
-    },
   },
-  
   android: {
     adaptiveIcon: {
       backgroundColor: "#1E3A5F",
@@ -74,22 +45,7 @@ const config: ExpoConfig = {
     edgeToEdgeEnabled: true,
     predictiveBackGestureEnabled: false,
     package: env.androidPackage,
-    // ==========================================================================
-    // VERSÃO CODE - IMPORTANTE PARA GOOGLE PLAY
-    // Deve ser incrementado a cada nova versão publicada
-    // ==========================================================================
-    versionCode: 1,
-    // ==========================================================================
-    // PERMISSÕES ANDROID
-    // Apenas as permissões realmente necessárias para o funcionamento do app
-    // ==========================================================================
-    permissions: [
-      "POST_NOTIFICATIONS",      // Notificações push de lembretes
-      "CAMERA",                  // Fotos de cortes para portfólio
-      "READ_MEDIA_IMAGES",       // Acesso à galeria (Android 13+)
-      "USE_BIOMETRIC",           // Login com biometria
-      "VIBRATE",                 // Feedback háptico
-    ],
+    permissions: ["POST_NOTIFICATIONS"],
     intentFilters: [
       {
         action: "VIEW",
@@ -104,15 +60,26 @@ const config: ExpoConfig = {
       },
     ],
   },
-  
   web: {
     bundler: "metro",
     output: "static",
     favicon: "./assets/images/favicon.png",
   },
-  
   plugins: [
     "expo-router",
+    [
+      "expo-audio",
+      {
+        microphonePermission: "Allow $(PRODUCT_NAME) to access your microphone.",
+      },
+    ],
+    [
+      "expo-video",
+      {
+        supportsBackgroundPlayback: true,
+        supportsPictureInPicture: true,
+      },
+    ],
     [
       "expo-splash-screen",
       {
@@ -121,7 +88,7 @@ const config: ExpoConfig = {
         resizeMode: "contain",
         backgroundColor: "#ffffff",
         dark: {
-          backgroundColor: "#1E3A5F",
+          backgroundColor: "#000000",
         },
       },
     ],
@@ -130,37 +97,10 @@ const config: ExpoConfig = {
       {
         android: {
           buildArchs: ["armeabi-v7a", "arm64-v8a"],
-          // Remover permissões legadas desnecessárias
-          blockedPermissions: [
-            "android.permission.READ_EXTERNAL_STORAGE",
-            "android.permission.WRITE_EXTERNAL_STORAGE",
-            "android.permission.SYSTEM_ALERT_WINDOW",
-            "android.permission.RECORD_AUDIO",
-            "android.permission.MODIFY_AUDIO_SETTINGS",
-          ],
-        },
-        ios: {
-          deploymentTarget: "15.1",
         },
       },
     ],
   ],
-  
-  // ==========================================================================
-  // CONFIGURAÇÕES EXTRAS
-  // ==========================================================================
-  extra: {
-    // Informações para suporte e contato
-    supportEmail: "suporte@barberpro.com.br",
-    supportPhone: "+55 11 99999-9999",
-    privacyPolicyUrl: "https://barberpro.com.br/privacidade",
-    termsOfServiceUrl: "https://barberpro.com.br/termos",
-    // EAS Build
-    eas: {
-      projectId: "your-eas-project-id", // Substitua pelo ID do projeto EAS
-    },
-  },
-  
   experiments: {
     typedRoutes: true,
     reactCompiler: true,

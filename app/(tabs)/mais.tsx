@@ -167,18 +167,6 @@ export default function MaisScreen() {
               subtitle="QR Code e compartilhamento"
               onPress={() => router.push('/mais/agendamento-online' as any)}
             />
-            <MenuItem
-              icon="chart.line.uptrend.xyaxis"
-              title="Analytics de Conversões"
-              subtitle="Rastrear origem dos agendamentos"
-              onPress={() => router.push('/mais/analytics' as any)}
-            />
-            <MenuItem
-              icon="flask.fill"
-              title="Testes A/B"
-              subtitle="Otimizar conversões com experimentos"
-              onPress={() => router.push('/mais/ab-testing' as any)}
-            />
           </View>
         </View>
 
@@ -309,43 +297,13 @@ export default function MaisScreen() {
           </View>
         </View>
 
-        {/* Legal Section */}
-        <View className="mb-6">
-          <Text className="text-muted text-sm font-medium mb-2 uppercase">
-            Legal
-          </Text>
-          <View className="bg-surface rounded-2xl px-4 border border-border">
-            <MenuItem
-              icon="doc.text.fill"
-              title="Política de Privacidade"
-              subtitle="Como protegemos seus dados"
-              onPress={() => router.push('/mais/legal/privacidade' as any)}
-            />
-            <MenuItem
-              icon="doc.plaintext.fill"
-              title="Termos de Uso"
-              subtitle="Regras de utilização do app"
-              onPress={() => router.push('/mais/legal/termos' as any)}
-            />
-            <MenuItem
-              icon="info.circle.fill"
-              title="Sobre o App"
-              subtitle="Versão, changelog e créditos"
-              onPress={() => router.push('/mais/legal/sobre' as any)}
-            />
-          </View>
-        </View>
-
         {/* App Info */}
-        <TouchableOpacity 
-          className="items-center py-8"
-          onPress={() => router.push('/mais/legal/sobre' as any)}
-        >
+        <View className="items-center py-8">
           <Text className="text-muted text-sm">BarberPro v1.0.0</Text>
           <Text className="text-muted text-xs mt-1">
-            Toque para ver detalhes
+            Gestão completa para barbearias
           </Text>
-        </TouchableOpacity>
+        </View>
 
         {/* Spacer for tab bar */}
         <View className="h-24" />
