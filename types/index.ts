@@ -12,6 +12,9 @@ export interface User {
   createdAt: string;
 }
 
+// Especialidade do Barbeiro
+export type BarberSpecialty = 'corte_masculino' | 'barba' | 'degrade' | 'navalhado' | 'coloracao' | 'tratamento_capilar' | 'design_sobrancelha' | 'infantil';
+
 // Barbeiro
 export interface Barber {
   id: string;
@@ -19,6 +22,10 @@ export interface Barber {
   phone: string;
   email?: string;
   photoUrl?: string; // URL da foto do barbeiro
+  bio?: string; // Biografia/descricao do barbeiro
+  specialties?: BarberSpecialty[]; // Especialidades do barbeiro
+  yearsExperience?: number; // Anos de experiencia
+  instagram?: string; // @usuario do Instagram
   commissionRate: number; // percentual 0-100
   isActive: boolean;
   createdAt: string;

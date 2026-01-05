@@ -504,3 +504,29 @@
 - [x] Exibir tecnologias utilizadas
 - [x] Adicionar contato e suporte
 - [x] Mostrar data do aceite dos termos
+
+
+## Revisão Completa do Aplicativo
+- [ ] Verificar erros de TypeScript
+- [ ] Executar todos os testes unitários
+- [ ] Verificar logs de erro do servidor
+- [ ] Corrigir problemas encontrados
+- [ ] Validar funcionamento de todas as telas
+
+## Perfil Completo do Barbeiro
+- [ ] Criar tela de perfil do barbeiro com foto, especialidades e avaliações
+
+
+## Perfil Completo do Barbeiro
+- [x] Criar tela de perfil completo do barbeiro com foto, bio e especialidades
+- [x] Adicionar campo de especialidades ao tipo Barber (corte_masculino, barba, degradê, etc.)
+- [x] Adicionar campo de anos de experiência ao tipo Barber
+- [x] Adicionar campo de Instagram ao tipo Barber
+- [x] Adicionar campo de biografia ao tipo Barber
+- [x] Exibir estatísticas do barbeiro (atendimentos, clientes, avaliações)
+- [x] Exibir avaliações detalhadas (qualidade, pontualidade, limpeza)
+- [x] Exibir comentários recentes dos clientes
+- [x] Exibir portfólio de fotos do barbeiro
+- [x] Atualizar formulário de cadastro de barbeiro com novos campos
+- [x] Atualizar formulário de edição de barbeiro com novos campos
+- [x] Criar testes unitários para cálculos de avaliações

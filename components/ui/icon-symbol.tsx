@@ -156,6 +156,12 @@ const MAPPING = {
   "exclamationmark.triangle": "warning",
   "globe": "language",
   "globe.americas.fill": "public",
+  "slider.horizontal.3": "tune",
+  "line.diagonal": "straighten",
+  "paintpalette": "palette",
+  "eyebrow": "visibility",
+  "figure.child": "child-care",
+  "camera": "camera-alt",
 } satisfies Record<string, MaterialIconName>;
 
 /**
