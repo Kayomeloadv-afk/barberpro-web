@@ -422,3 +422,15 @@
 - [x] Garantir que todos os links funcionem corretamente
 - [x] Criar biblioteca de deep links centralizada
 - [x] Melhorar mensagens de compartilhamento
+
+## Migração para Banco de Dados Compartilhado (MySQL)
+- [x] Criar schema MySQL com todas as tabelas (barbers, services, clients, appointments, etc.)
+- [x] Implementar funções CRUD no server/db.ts para todas as entidades
+- [x] Criar rotas tRPC para todas as operações do sistema
+- [x] Migrar data-context de AsyncStorage para tRPC + React Query
+- [x] Implementar polling automático (5s) para sincronização em tempo real
+- [x] Corrigir ordem de providers no _layout.tsx (tRPC > QueryClient > DataProvider)
+- [x] Adicionar campos de perfil ao tipo Barber (bio, specialties, yearsExperience, instagram)
+- [x] Criar testes unitários para conversão de dados DB <-> App
+- [x] Validar todos os endpoints da API (settings, barbers, services, clients, etc.)
+- [x] 477 testes passando, 0 erros TypeScript

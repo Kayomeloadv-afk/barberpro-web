@@ -1,19 +1,5 @@
-import React, { createContext, useContext, useReducer, useEffect, ReactNode } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import {
-  shouldRunAutoBackup,
-  createBackupData,
-  saveBackupToHistory,
-  saveAutoBackupSettings,
-  getAutoBackupSettings,
-  cleanupOldAutoBackups,
-  serializeBackup,
-} from '@/lib/backup';
-import {
-  getDriveSettings,
-  uploadBackupToDrive,
-  isConnectedToGoogleDrive,
-} from '@/lib/google-drive';
+import React, { createContext, useContext, useCallback, ReactNode, useMemo } from 'react';
+import { trpc } from '@/lib/trpc';
 import {
   User,
   Barber,
@@ -36,7 +22,7 @@ import {
   WaitlistEntry,
 } from '@/types';
 
-const STORAGE_KEY = '@barberpro_data';
+const POLL_INTERVAL = 5000; // 5 seconds polling for real-time sync
 
 const initialSettings: ShopSettings = {
   barbershopName: 'Minha Barbearia',
@@ -44,7 +30,7 @@ const initialSettings: ShopSettings = {
   address: '',
   openTime: '09:00',
   closeTime: '19:00',
-  workDays: [1, 2, 3, 4, 5, 6], // Segunda a Sábado
+  workDays: [1, 2, 3, 4, 5, 6],
   slotDuration: 30,
   currency: 'BRL',
   loyaltyEnabled: true,
@@ -76,8 +62,164 @@ const initialState: AppState = {
   settings: initialSettings,
 };
 
+// Helper to convert DB row (with numeric id) to app format (with string id)
+function toStringId<T extends { id: number }>(row: T): Omit<T, 'id'> & { id: string } {
+  return { ...row, id: String(row.id) };
+}
+
+function toStringIds<T extends { id: number }>(rows: T[]): (Omit<T, 'id'> & { id: string })[] {
+  return rows.map(toStringId);
+}
+
+// Convert DB settings to app ShopSettings format
+function dbSettingsToApp(dbSettings: any): ShopSettings {
+  if (!dbSettings) return initialSettings;
+  return {
+    barbershopName: dbSettings.barbershopName ?? 'Minha Barbearia',
+    logoUrl: dbSettings.logoUrl ?? undefined,
+    phone: dbSettings.phone ?? '',
+    address: dbSettings.address ?? '',
+    openTime: dbSettings.openTime ?? '09:00',
+    closeTime: dbSettings.closeTime ?? '19:00',
+    workDays: dbSettings.workDays ?? [1, 2, 3, 4, 5, 6],
+    weekSchedule: dbSettings.weekSchedule ?? undefined,
+    slotDuration: dbSettings.slotDuration ?? 30,
+    currency: dbSettings.currency ?? 'BRL',
+    loyaltyEnabled: dbSettings.loyaltyEnabled ?? true,
+    pointsPerReal: dbSettings.pointsPerReal ?? 1,
+    referralEnabled: dbSettings.referralEnabled ?? true,
+    referralBonusPoints: dbSettings.referralBonusPoints ?? 100,
+    referredBonusPoints: dbSettings.referredBonusPoints ?? 50,
+    birthdayBonusEnabled: dbSettings.birthdayBonusEnabled ?? true,
+    birthdayBonusPoints: dbSettings.birthdayBonusPoints ?? 200,
+    customColors: dbSettings.customColors ?? undefined,
+  };
+}
+
+// Convert DB barber to app Barber format
+function dbBarberToApp(row: any): Barber {
+  return {
+    id: String(row.id),
+    name: row.name,
+    phone: row.phone,
+    email: row.email ?? '',
+    photoUrl: row.photoUrl ?? undefined,
+    bio: row.bio ?? undefined,
+    specialties: row.specialties ?? [],
+    yearsExperience: row.yearsExperience ?? undefined,
+    instagram: row.instagram ?? undefined,
+    commissionRate: Number(row.commissionRate ?? 0),
+    isActive: row.isActive ?? true,
+    createdAt: row.createdAt?.toISOString?.() ?? new Date().toISOString(),
+  };
+}
+
+// Convert DB service to app Service format
+function dbServiceToApp(row: any): Service {
+  return {
+    id: String(row.id),
+    name: row.name,
+    price: Number(row.price),
+    duration: row.duration,
+    isActive: row.isActive ?? true,
+  };
+}
+
+// Convert DB client to app Client format
+function dbClientToApp(row: any): Client {
+  return {
+    id: String(row.id),
+    name: row.name,
+    phone: row.phone,
+    email: row.email ?? '',
+    birthDate: row.birthDate ?? undefined,
+    photoUrl: row.photoUrl ?? undefined,
+    instagramHandle: row.instagramHandle ?? undefined,
+    instagramPhotoUrl: row.instagramPhotoUrl ?? undefined,
+    instagramAnalysis: row.instagramAnalysis ?? undefined,
+    otherSocialMedia: row.otherSocialMedia ?? undefined,
+    notes: row.notes ?? '',
+    loyaltyPoints: row.loyaltyPoints ?? 0,
+    referralCode: row.referralCode ?? undefined,
+    referredBy: row.referredBy ? String(row.referredBy) : undefined,
+    birthdayBonusYear: row.birthdayBonusYear ?? undefined,
+    createdAt: row.createdAt?.toISOString?.() ?? new Date().toISOString(),
+  };
+}
+
+// Convert DB appointment to app Appointment format
+function dbAppointmentToApp(row: any): Appointment {
+  return {
+    id: String(row.id),
+    clientId: String(row.clientId),
+    barberId: String(row.barberId),
+    serviceIds: (row.serviceIds ?? []).map(String),
+    date: row.date,
+    time: row.time,
+    status: row.status,
+    totalPrice: Number(row.totalPrice),
+    notes: row.notes ?? undefined,
+    recurringId: row.recurringId ? String(row.recurringId) : undefined,
+    createdAt: row.createdAt?.toISOString?.() ?? new Date().toISOString(),
+  };
+}
+
+// Convert DB financial record to app FinancialRecord format
+function dbFinancialToApp(row: any): FinancialRecord {
+  return {
+    id: String(row.id),
+    type: row.type,
+    category: row.category,
+    amount: Number(row.amount),
+    description: row.description ?? '',
+    appointmentId: row.appointmentId ? String(row.appointmentId) : undefined,
+    barberId: row.barberId ? String(row.barberId) : undefined,
+    paymentMethod: row.paymentMethod ?? undefined,
+    paymentLinkId: row.paymentLinkId ?? undefined,
+    date: row.date,
+    isRecurring: row.isRecurring ?? false,
+    recurrenceType: row.recurrenceType ?? 'none',
+    recurrenceEndDate: row.recurrenceEndDate ?? undefined,
+    parentRecordId: row.parentRecordId ? String(row.parentRecordId) : undefined,
+    createdAt: row.createdAt?.toISOString?.() ?? new Date().toISOString(),
+  };
+}
+
+// Convert DB commission to app Commission format
+function dbCommissionToApp(row: any): Commission {
+  return {
+    id: String(row.id),
+    barberId: String(row.barberId),
+    period: row.period,
+    totalSales: Number(row.totalSales),
+    commissionRate: Number(row.commissionRate),
+    commissionAmount: Number(row.commissionAmount),
+    status: row.status,
+    paidAt: row.paidAt?.toISOString?.() ?? undefined,
+  };
+}
+
+// Generic converter for simple entities
+function dbGenericToApp(row: any): any {
+  const result: any = { ...row, id: String(row.id) };
+  // Convert numeric foreign keys to strings
+  for (const key of Object.keys(result)) {
+    if (key.endsWith('Id') && typeof result[key] === 'number') {
+      result[key] = String(result[key]);
+    }
+    // Convert dates
+    if (result[key] instanceof Date) {
+      result[key] = result[key].toISOString();
+    }
+    // Convert decimals
+    if (typeof result[key] === 'string' && key.match(/amount|price|value|percentage|cost|sales|rate|revenue|expenses|commissions|profit/i)) {
+      result[key] = Number(result[key]);
+    }
+  }
+  return result;
+}
+
 type Action =
-  | { type: 'LOAD_DATA'; payload: AppState }
   | { type: 'ADD_USER'; payload: User }
   | { type: 'UPDATE_USER'; payload: User }
   | { type: 'DELETE_USER'; payload: string }
@@ -126,229 +268,8 @@ type Action =
   | { type: 'UPDATE_WAITLIST_ENTRY'; payload: WaitlistEntry }
   | { type: 'DELETE_WAITLIST_ENTRY'; payload: string }
   | { type: 'RESTORE_BACKUP'; payload: Partial<AppState> }
-  | { type: 'CLEAR_ALL_DATA' };
-
-function reducer(state: AppState, action: Action): AppState {
-  switch (action.type) {
-    case 'LOAD_DATA':
-      return action.payload;
-    case 'ADD_USER':
-      return { ...state, users: [...state.users, action.payload] };
-    case 'UPDATE_USER':
-      return {
-        ...state,
-        users: state.users.map((u) => (u.id === action.payload.id ? action.payload : u)),
-      };
-    case 'DELETE_USER':
-      return { ...state, users: state.users.filter((u) => u.id !== action.payload) };
-    case 'SET_CURRENT_USER':
-      return { ...state, currentUser: action.payload };
-    case 'ADD_BARBER':
-      return { ...state, barbers: [...state.barbers, action.payload] };
-    case 'UPDATE_BARBER':
-      return {
-        ...state,
-        barbers: state.barbers.map((b) => (b.id === action.payload.id ? action.payload : b)),
-      };
-    case 'DELETE_BARBER':
-      return { ...state, barbers: state.barbers.filter((b) => b.id !== action.payload) };
-    case 'ADD_SERVICE':
-      return { ...state, services: [...state.services, action.payload] };
-    case 'UPDATE_SERVICE':
-      return {
-        ...state,
-        services: state.services.map((s) => (s.id === action.payload.id ? action.payload : s)),
-      };
-    case 'DELETE_SERVICE':
-      return { ...state, services: state.services.filter((s) => s.id !== action.payload) };
-    case 'ADD_CLIENT':
-      return { ...state, clients: [...state.clients, action.payload] };
-    case 'UPDATE_CLIENT':
-      return {
-        ...state,
-        clients: state.clients.map((c) => (c.id === action.payload.id ? action.payload : c)),
-      };
-    case 'DELETE_CLIENT':
-      return { ...state, clients: state.clients.filter((c) => c.id !== action.payload) };
-    case 'ADD_APPOINTMENT':
-      return { ...state, appointments: [...state.appointments, action.payload] };
-    case 'UPDATE_APPOINTMENT':
-      return {
-        ...state,
-        appointments: state.appointments.map((a) =>
-          a.id === action.payload.id ? action.payload : a
-        ),
-      };
-    case 'DELETE_APPOINTMENT':
-      return { ...state, appointments: state.appointments.filter((a) => a.id !== action.payload) };
-    case 'ADD_FINANCIAL_RECORD':
-      return { ...state, financialRecords: [...state.financialRecords, action.payload] };
-    case 'UPDATE_FINANCIAL_RECORD':
-      return {
-        ...state,
-        financialRecords: state.financialRecords.map((f) =>
-          f.id === action.payload.id ? action.payload : f
-        ),
-      };
-    case 'DELETE_FINANCIAL_RECORD':
-      return {
-        ...state,
-        financialRecords: state.financialRecords.filter((f) => f.id !== action.payload),
-      };
-    case 'ADD_COMMISSION':
-      return { ...state, commissions: [...state.commissions, action.payload] };
-    case 'UPDATE_COMMISSION':
-      return {
-        ...state,
-        commissions: state.commissions.map((c) =>
-          c.id === action.payload.id ? action.payload : c
-        ),
-      };
-    case 'ADD_PARTNER':
-      return { ...state, partners: [...state.partners, action.payload] };
-    case 'UPDATE_PARTNER':
-      return {
-        ...state,
-        partners: state.partners.map((p) => (p.id === action.payload.id ? action.payload : p)),
-      };
-    case 'DELETE_PARTNER':
-      return { ...state, partners: state.partners.filter((p) => p.id !== action.payload) };
-    case 'ADD_PROFIT_DISTRIBUTION':
-      return { ...state, profitDistributions: [...state.profitDistributions, action.payload] };
-    case 'UPDATE_PROFIT_DISTRIBUTION':
-      return {
-        ...state,
-        profitDistributions: state.profitDistributions.map((p) =>
-          p.id === action.payload.id ? action.payload : p
-        ),
-      };
-    case 'UPDATE_SETTINGS':
-      return { ...state, settings: { ...state.settings, ...action.payload } };
-    case 'ADD_LOYALTY_REWARD':
-      return { ...state, loyaltyRewards: [...state.loyaltyRewards, action.payload] };
-    case 'UPDATE_LOYALTY_REWARD':
-      return {
-        ...state,
-        loyaltyRewards: state.loyaltyRewards.map((r) =>
-          r.id === action.payload.id ? action.payload : r
-        ),
-      };
-    case 'DELETE_LOYALTY_REWARD':
-      return {
-        ...state,
-        loyaltyRewards: state.loyaltyRewards.filter((r) => r.id !== action.payload),
-      };
-    case 'ADD_POINTS_TRANSACTION':
-      return {
-        ...state,
-        pointsTransactions: [...state.pointsTransactions, action.payload],
-      };
-    case 'ADD_REWARD_REDEMPTION':
-      return {
-        ...state,
-        rewardRedemptions: [...state.rewardRedemptions, action.payload],
-      };
-    case 'UPDATE_REWARD_REDEMPTION':
-      return {
-        ...state,
-        rewardRedemptions: state.rewardRedemptions.map((r) =>
-          r.id === action.payload.id ? action.payload : r
-        ),
-      };
-    case 'ADD_REFERRAL':
-      return {
-        ...state,
-        referrals: [...state.referrals, action.payload],
-      };
-    case 'UPDATE_REFERRAL':
-      return {
-        ...state,
-        referrals: state.referrals.map((r) =>
-          r.id === action.payload.id ? action.payload : r
-        ),
-      };
-    case 'ADD_HAIRCUT_PHOTO':
-      return {
-        ...state,
-        haircutPhotos: [...state.haircutPhotos, action.payload],
-      };
-    case 'UPDATE_HAIRCUT_PHOTO':
-      return {
-        ...state,
-        haircutPhotos: state.haircutPhotos.map((p) =>
-          p.id === action.payload.id ? action.payload : p
-        ),
-      };
-    case 'DELETE_HAIRCUT_PHOTO':
-      return {
-        ...state,
-        haircutPhotos: state.haircutPhotos.filter((p) => p.id !== action.payload),
-      };
-    case 'ADD_SERVICE_REVIEW':
-      return {
-        ...state,
-        serviceReviews: [...state.serviceReviews, action.payload],
-      };
-    case 'UPDATE_SERVICE_REVIEW':
-      return {
-        ...state,
-        serviceReviews: state.serviceReviews.map((r) =>
-          r.id === action.payload.id ? action.payload : r
-        ),
-      };
-    case 'DELETE_SERVICE_REVIEW':
-      return {
-        ...state,
-        serviceReviews: state.serviceReviews.filter((r) => r.id !== action.payload),
-      };
-    case 'ADD_RECURRING_APPOINTMENT':
-      return {
-        ...state,
-        recurringAppointments: [...state.recurringAppointments, action.payload],
-      };
-    case 'UPDATE_RECURRING_APPOINTMENT':
-      return {
-        ...state,
-        recurringAppointments: state.recurringAppointments.map((r) =>
-          r.id === action.payload.id ? action.payload : r
-        ),
-      };
-    case 'DELETE_RECURRING_APPOINTMENT':
-      return {
-        ...state,
-        recurringAppointments: state.recurringAppointments.filter((r) => r.id !== action.payload),
-      };
-    case 'ADD_WAITLIST_ENTRY':
-      return {
-        ...state,
-        waitlist: [...state.waitlist, action.payload],
-      };
-    case 'UPDATE_WAITLIST_ENTRY':
-      return {
-        ...state,
-        waitlist: state.waitlist.map((w) =>
-          w.id === action.payload.id ? action.payload : w
-        ),
-      };
-    case 'DELETE_WAITLIST_ENTRY':
-      return {
-        ...state,
-        waitlist: state.waitlist.filter((w) => w.id !== action.payload),
-      };
-    case 'RESTORE_BACKUP':
-      return {
-        ...initialState,
-        ...action.payload,
-        // Mapeia rewards para loyaltyRewards se necessário (compatibilidade de backup)
-        loyaltyRewards: action.payload.loyaltyRewards || (action.payload as any).rewards || [],
-        haircutPhotos: action.payload.haircutPhotos || [],
-      };
-    case 'CLEAR_ALL_DATA':
-      return initialState;
-    default:
-      return state;
-  }
-}
+  | { type: 'CLEAR_ALL_DATA' }
+  | { type: 'LOAD_DATA'; payload: AppState };
 
 interface DataContextType {
   state: AppState;
@@ -359,86 +280,339 @@ interface DataContextType {
 const DataContext = createContext<DataContextType | undefined>(undefined);
 
 export function DataProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, initialState);
-  const [isLoading, setIsLoading] = React.useState(true);
+  const utils = trpc.useUtils();
 
-  // Load data from AsyncStorage on mount
-  useEffect(() => {
-    loadData();
-  }, []);
+  // Fetch all data from server with polling
+  const barbersQuery = trpc.barbers.list.useQuery(undefined, { refetchInterval: POLL_INTERVAL });
+  const servicesQuery = trpc.services.list.useQuery(undefined, { refetchInterval: POLL_INTERVAL });
+  const clientsQuery = trpc.clients.list.useQuery(undefined, { refetchInterval: POLL_INTERVAL });
+  const appointmentsQuery = trpc.appointments.list.useQuery(undefined, { refetchInterval: POLL_INTERVAL });
+  const recurringQuery = trpc.recurringAppointments.list.useQuery(undefined, { refetchInterval: POLL_INTERVAL });
+  const financialQuery = trpc.financial.list.useQuery(undefined, { refetchInterval: POLL_INTERVAL });
+  const commissionsQuery = trpc.commissions.list.useQuery(undefined, { refetchInterval: POLL_INTERVAL });
+  const partnersQuery = trpc.partners.list.useQuery(undefined, { refetchInterval: POLL_INTERVAL });
+  const profitDistQuery = trpc.profitDistributions.list.useQuery(undefined, { refetchInterval: POLL_INTERVAL });
+  const loyaltyQuery = trpc.loyalty.rewards.list.useQuery(undefined, { refetchInterval: POLL_INTERVAL });
+  const transactionsQuery = trpc.loyalty.transactions.list.useQuery(undefined, { refetchInterval: POLL_INTERVAL });
+  const redemptionsQuery = trpc.loyalty.redemptions.list.useQuery(undefined, { refetchInterval: POLL_INTERVAL });
+  const referralsQuery = trpc.referrals.list.useQuery(undefined, { refetchInterval: POLL_INTERVAL });
+  const photosQuery = trpc.photos.list.useQuery(undefined, { refetchInterval: POLL_INTERVAL });
+  const reviewsQuery = trpc.reviews.list.useQuery(undefined, { refetchInterval: POLL_INTERVAL });
+  const waitlistQuery = trpc.waitlist.list.useQuery(undefined, { refetchInterval: POLL_INTERVAL });
+  const settingsQuery = trpc.settings.get.useQuery(undefined, { refetchInterval: POLL_INTERVAL });
+  const appUsersQuery = trpc.appUsers.list.useQuery(undefined, { refetchInterval: POLL_INTERVAL });
 
-  // Check for automatic backup on mount
-  useEffect(() => {
-    if (!isLoading) {
-      checkAutoBackup();
-    }
-  }, [isLoading]);
+  // Mutations
+  const createBarber = trpc.barbers.create.useMutation({ onSuccess: () => utils.barbers.list.invalidate() });
+  const updateBarber = trpc.barbers.update.useMutation({ onSuccess: () => utils.barbers.list.invalidate() });
+  const deleteBarber = trpc.barbers.delete.useMutation({ onSuccess: () => utils.barbers.list.invalidate() });
 
-  const checkAutoBackup = async () => {
+  const createService = trpc.services.create.useMutation({ onSuccess: () => utils.services.list.invalidate() });
+  const updateService = trpc.services.update.useMutation({ onSuccess: () => utils.services.list.invalidate() });
+  const deleteService = trpc.services.delete.useMutation({ onSuccess: () => utils.services.list.invalidate() });
+
+  const createClient = trpc.clients.create.useMutation({ onSuccess: () => utils.clients.list.invalidate() });
+  const updateClient = trpc.clients.update.useMutation({ onSuccess: () => utils.clients.list.invalidate() });
+  const deleteClient = trpc.clients.delete.useMutation({ onSuccess: () => utils.clients.list.invalidate() });
+
+  const createAppointment = trpc.appointments.create.useMutation({ onSuccess: () => utils.appointments.list.invalidate() });
+  const updateAppointment = trpc.appointments.update.useMutation({ onSuccess: () => utils.appointments.list.invalidate() });
+  const deleteAppointment = trpc.appointments.delete.useMutation({ onSuccess: () => utils.appointments.list.invalidate() });
+
+  const createRecurring = trpc.recurringAppointments.create.useMutation({ onSuccess: () => utils.recurringAppointments.list.invalidate() });
+  const updateRecurring = trpc.recurringAppointments.update.useMutation({ onSuccess: () => utils.recurringAppointments.list.invalidate() });
+  const deleteRecurring = trpc.recurringAppointments.delete.useMutation({ onSuccess: () => utils.recurringAppointments.list.invalidate() });
+
+  const createFinancial = trpc.financial.create.useMutation({ onSuccess: () => utils.financial.list.invalidate() });
+  const updateFinancial = trpc.financial.update.useMutation({ onSuccess: () => utils.financial.list.invalidate() });
+  const deleteFinancial = trpc.financial.delete.useMutation({ onSuccess: () => utils.financial.list.invalidate() });
+
+  const createCommission = trpc.commissions.create.useMutation({ onSuccess: () => utils.commissions.list.invalidate() });
+  const updateCommission = trpc.commissions.update.useMutation({ onSuccess: () => utils.commissions.list.invalidate() });
+
+  const createPartner = trpc.partners.create.useMutation({ onSuccess: () => utils.partners.list.invalidate() });
+  const updatePartner = trpc.partners.update.useMutation({ onSuccess: () => utils.partners.list.invalidate() });
+  const deletePartner = trpc.partners.delete.useMutation({ onSuccess: () => utils.partners.list.invalidate() });
+
+  const createProfitDist = trpc.profitDistributions.create.useMutation({ onSuccess: () => utils.profitDistributions.list.invalidate() });
+  const updateProfitDist = trpc.profitDistributions.update.useMutation({ onSuccess: () => utils.profitDistributions.list.invalidate() });
+
+  const createReward = trpc.loyalty.rewards.create.useMutation({ onSuccess: () => utils.loyalty.rewards.list.invalidate() });
+  const updateReward = trpc.loyalty.rewards.update.useMutation({ onSuccess: () => utils.loyalty.rewards.list.invalidate() });
+  const deleteReward = trpc.loyalty.rewards.delete.useMutation({ onSuccess: () => utils.loyalty.rewards.list.invalidate() });
+
+  const createTransaction = trpc.loyalty.transactions.create.useMutation({ onSuccess: () => { utils.loyalty.transactions.list.invalidate(); utils.clients.list.invalidate(); } });
+
+  const createRedemption = trpc.loyalty.redemptions.create.useMutation({ onSuccess: () => utils.loyalty.redemptions.list.invalidate() });
+  const updateRedemption = trpc.loyalty.redemptions.update.useMutation({ onSuccess: () => utils.loyalty.redemptions.list.invalidate() });
+
+  const createReferral = trpc.referrals.create.useMutation({ onSuccess: () => utils.referrals.list.invalidate() });
+  const updateReferral = trpc.referrals.update.useMutation({ onSuccess: () => utils.referrals.list.invalidate() });
+
+  const createPhoto = trpc.photos.create.useMutation({ onSuccess: () => utils.photos.list.invalidate() });
+  const deletePhoto = trpc.photos.delete.useMutation({ onSuccess: () => utils.photos.list.invalidate() });
+
+  const createReview = trpc.reviews.create.useMutation({ onSuccess: () => utils.reviews.list.invalidate() });
+
+  const createWaitlist = trpc.waitlist.create.useMutation({ onSuccess: () => utils.waitlist.list.invalidate() });
+  const updateWaitlist = trpc.waitlist.update.useMutation({ onSuccess: () => utils.waitlist.list.invalidate() });
+  const deleteWaitlist = trpc.waitlist.delete.useMutation({ onSuccess: () => utils.waitlist.list.invalidate() });
+
+  const updateSettings = trpc.settings.update.useMutation({ onSuccess: () => utils.settings.get.invalidate() });
+
+  const createAppUser = trpc.appUsers.create.useMutation({ onSuccess: () => utils.appUsers.list.invalidate() });
+  const updateAppUser = trpc.appUsers.update.useMutation({ onSuccess: () => utils.appUsers.list.invalidate() });
+  const deleteAppUser = trpc.appUsers.delete.useMutation({ onSuccess: () => utils.appUsers.list.invalidate() });
+
+  // Build state from server data
+  const state: AppState = useMemo(() => {
+    return {
+      users: (appUsersQuery.data ?? []).map((u: any) => ({
+        id: String(u.id),
+        name: u.name,
+        role: u.role ?? u.appRole,
+        pin: u.pin,
+        barberId: u.barberId ? String(u.barberId) : undefined,
+        isActive: u.isActive ?? true,
+        createdAt: u.createdAt?.toISOString?.() ?? new Date().toISOString(),
+      })),
+      currentUser: undefined,
+      barbers: (barbersQuery.data ?? []).map(dbBarberToApp),
+      services: (servicesQuery.data ?? []).map(dbServiceToApp),
+      clients: (clientsQuery.data ?? []).map(dbClientToApp),
+      appointments: (appointmentsQuery.data ?? []).map(dbAppointmentToApp),
+      recurringAppointments: (recurringQuery.data ?? []).map(dbGenericToApp),
+      financialRecords: (financialQuery.data ?? []).map(dbFinancialToApp),
+      commissions: (commissionsQuery.data ?? []).map(dbCommissionToApp),
+      partners: (partnersQuery.data ?? []).map(dbGenericToApp),
+      profitDistributions: (profitDistQuery.data ?? []).map(dbGenericToApp),
+      loyaltyRewards: (loyaltyQuery.data ?? []).map(dbGenericToApp),
+      pointsTransactions: (transactionsQuery.data ?? []).map(dbGenericToApp),
+      rewardRedemptions: (redemptionsQuery.data ?? []).map(dbGenericToApp),
+      referrals: (referralsQuery.data ?? []).map(dbGenericToApp),
+      haircutPhotos: (photosQuery.data ?? []).map(dbGenericToApp),
+      serviceReviews: (reviewsQuery.data ?? []).map(dbGenericToApp),
+      waitlist: (waitlistQuery.data ?? []).map(dbGenericToApp),
+      settings: dbSettingsToApp(settingsQuery.data),
+    };
+  }, [
+    appUsersQuery.data, barbersQuery.data, servicesQuery.data, clientsQuery.data,
+    appointmentsQuery.data, recurringQuery.data, financialQuery.data, commissionsQuery.data,
+    partnersQuery.data, profitDistQuery.data, loyaltyQuery.data, transactionsQuery.data,
+    redemptionsQuery.data, referralsQuery.data, photosQuery.data, reviewsQuery.data,
+    waitlistQuery.data, settingsQuery.data,
+  ]);
+
+  const isLoading = barbersQuery.isLoading || servicesQuery.isLoading || clientsQuery.isLoading || settingsQuery.isLoading;
+
+  // Dispatch function that calls server mutations
+  const dispatch = useCallback((action: Action) => {
+    const p = (action as any).payload as any;
+    const numId = (id: string | number) => Number(id);
+
     try {
-      const shouldBackup = await shouldRunAutoBackup();
-      if (shouldBackup) {
-        console.log('[AutoBackup] Iniciando backup automático...');
-        const backupData = createBackupData(state);
-        await saveBackupToHistory(backupData, 'Backup Automático', true);
-        
-        // Atualizar data do último backup
-        const settings = await getAutoBackupSettings();
-        await saveAutoBackupSettings({
-          ...settings,
-          lastBackupAt: new Date().toISOString(),
-        });
-        
-        // Limpar backups antigos
-        await cleanupOldAutoBackups(settings.keepBackups);
-        
-        // Sincronizar com Google Drive se habilitado
-        const driveSettings = await getDriveSettings();
-        const isConnected = await isConnectedToGoogleDrive();
-        
-        if (driveSettings.autoSync && isConnected) {
-          console.log('[AutoBackup] Enviando para Google Drive...');
-          const backupContent = serializeBackup(backupData);
-          const fileName = `barberpro_auto_${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
-          await uploadBackupToDrive(backupContent, fileName);
-          console.log('[AutoBackup] Backup enviado para o Drive!');
-        }
-        
-        console.log('[AutoBackup] Backup automático concluído!');
+      switch (action.type) {
+        // Users
+        case 'ADD_USER':
+          createAppUser.mutate({ name: p.name, role: p.role ?? 'barber', pin: p.pin ?? '0000', barberId: p.barberId ? numId(p.barberId) : undefined });
+          break;
+        case 'UPDATE_USER':
+          updateAppUser.mutate({ id: numId(p.id), data: { name: p.name, role: p.role, pin: p.pin, barberId: p.barberId ? numId(p.barberId) : undefined, isActive: p.isActive } });
+          break;
+        case 'DELETE_USER':
+          deleteAppUser.mutate({ id: numId(p) });
+          break;
+        case 'SET_CURRENT_USER':
+          // Handled locally, no server call needed
+          break;
+
+        // Barbers
+        case 'ADD_BARBER':
+          createBarber.mutate({ name: p.name, phone: p.phone, email: p.email, photoUrl: p.photoUrl, bio: p.bio, specialties: p.specialties, yearsExperience: p.yearsExperience, instagram: p.instagram, commissionRate: String(p.commissionRate ?? 0), isActive: p.isActive ?? true });
+          break;
+        case 'UPDATE_BARBER':
+          updateBarber.mutate({ id: numId(p.id), data: { name: p.name, phone: p.phone, email: p.email, photoUrl: p.photoUrl, bio: p.bio, specialties: p.specialties, yearsExperience: p.yearsExperience, instagram: p.instagram, commissionRate: p.commissionRate != null ? String(p.commissionRate) : undefined, isActive: p.isActive } });
+          break;
+        case 'DELETE_BARBER':
+          deleteBarber.mutate({ id: numId(p) });
+          break;
+
+        // Services
+        case 'ADD_SERVICE':
+          createService.mutate({ name: p.name, price: String(p.price), duration: p.duration, isActive: p.isActive ?? true });
+          break;
+        case 'UPDATE_SERVICE':
+          updateService.mutate({ id: numId(p.id), data: { name: p.name, price: p.price != null ? String(p.price) : undefined, duration: p.duration, isActive: p.isActive } });
+          break;
+        case 'DELETE_SERVICE':
+          deleteService.mutate({ id: numId(p) });
+          break;
+
+        // Clients
+        case 'ADD_CLIENT':
+          createClient.mutate({ name: p.name, phone: p.phone, email: p.email, birthDate: p.birthDate, photoUrl: p.photoUrl, instagramHandle: p.instagramHandle, instagramPhotoUrl: p.instagramPhotoUrl, instagramAnalysis: p.instagramAnalysis, otherSocialMedia: p.otherSocialMedia, notes: p.notes, loyaltyPoints: p.loyaltyPoints ?? 0, referralCode: p.referralCode, referredBy: p.referredBy ? numId(p.referredBy) : undefined });
+          break;
+        case 'UPDATE_CLIENT':
+          updateClient.mutate({ id: numId(p.id), data: { name: p.name, phone: p.phone, email: p.email, birthDate: p.birthDate, photoUrl: p.photoUrl, instagramHandle: p.instagramHandle, instagramPhotoUrl: p.instagramPhotoUrl, instagramAnalysis: p.instagramAnalysis, otherSocialMedia: p.otherSocialMedia, notes: p.notes, loyaltyPoints: p.loyaltyPoints, referralCode: p.referralCode, referredBy: p.referredBy ? numId(p.referredBy) : undefined, birthdayBonusYear: p.birthdayBonusYear } });
+          break;
+        case 'DELETE_CLIENT':
+          deleteClient.mutate({ id: numId(p) });
+          break;
+
+        // Appointments
+        case 'ADD_APPOINTMENT':
+          createAppointment.mutate({ clientId: numId(p.clientId), barberId: numId(p.barberId), serviceIds: (p.serviceIds ?? []).map(numId), date: p.date, time: p.time, status: p.status ?? 'scheduled', totalPrice: String(p.totalPrice), notes: p.notes, recurringId: p.recurringId ? numId(p.recurringId) : undefined });
+          break;
+        case 'UPDATE_APPOINTMENT':
+          updateAppointment.mutate({ id: numId(p.id), data: { clientId: p.clientId ? numId(p.clientId) : undefined, barberId: p.barberId ? numId(p.barberId) : undefined, serviceIds: p.serviceIds ? p.serviceIds.map(numId) : undefined, date: p.date, time: p.time, status: p.status, totalPrice: p.totalPrice != null ? String(p.totalPrice) : undefined, notes: p.notes } });
+          break;
+        case 'DELETE_APPOINTMENT':
+          deleteAppointment.mutate({ id: numId(p) });
+          break;
+
+        // Recurring Appointments
+        case 'ADD_RECURRING_APPOINTMENT':
+          createRecurring.mutate({ clientId: numId(p.clientId), barberId: numId(p.barberId), serviceIds: (p.serviceIds ?? []).map(numId), time: p.time, dayOfWeek: p.dayOfWeek, interval: p.interval, totalPrice: String(p.totalPrice), notes: p.notes, startDate: p.startDate, endDate: p.endDate, isActive: p.isActive ?? true });
+          break;
+        case 'UPDATE_RECURRING_APPOINTMENT':
+          updateRecurring.mutate({ id: numId(p.id), data: { isActive: p.isActive, endDate: p.endDate } });
+          break;
+        case 'DELETE_RECURRING_APPOINTMENT':
+          deleteRecurring.mutate({ id: numId(p) });
+          break;
+
+        // Financial Records
+        case 'ADD_FINANCIAL_RECORD':
+          createFinancial.mutate({ type: p.type, category: p.category, amount: String(p.amount), description: p.description, appointmentId: p.appointmentId ? numId(p.appointmentId) : undefined, barberId: p.barberId ? numId(p.barberId) : undefined, paymentMethod: p.paymentMethod, paymentLinkId: p.paymentLinkId, date: p.date, isRecurring: p.isRecurring ?? false, recurrenceType: p.recurrenceType, recurrenceEndDate: p.recurrenceEndDate, parentRecordId: p.parentRecordId ? numId(p.parentRecordId) : undefined });
+          break;
+        case 'UPDATE_FINANCIAL_RECORD':
+          updateFinancial.mutate({ id: numId(p.id), data: { type: p.type, category: p.category, amount: p.amount != null ? String(p.amount) : undefined, description: p.description, paymentMethod: p.paymentMethod, date: p.date, isRecurring: p.isRecurring, recurrenceType: p.recurrenceType, recurrenceEndDate: p.recurrenceEndDate } });
+          break;
+        case 'DELETE_FINANCIAL_RECORD':
+          deleteFinancial.mutate({ id: numId(p) });
+          break;
+
+        // Commissions
+        case 'ADD_COMMISSION':
+          createCommission.mutate({ barberId: numId(p.barberId), period: p.period, totalSales: String(p.totalSales), commissionRate: String(p.commissionRate), commissionAmount: String(p.commissionAmount), status: p.status ?? 'pending' });
+          break;
+        case 'UPDATE_COMMISSION':
+          updateCommission.mutate({ id: numId(p.id), data: { status: p.status, paidAt: p.paidAt ? new Date(p.paidAt) : undefined } });
+          break;
+
+        // Partners
+        case 'ADD_PARTNER':
+          createPartner.mutate({ name: p.name, sharePercentage: String(p.sharePercentage), isActive: p.isActive ?? true });
+          break;
+        case 'UPDATE_PARTNER':
+          updatePartner.mutate({ id: numId(p.id), data: { name: p.name, sharePercentage: p.sharePercentage != null ? String(p.sharePercentage) : undefined, isActive: p.isActive } });
+          break;
+        case 'DELETE_PARTNER':
+          deletePartner.mutate({ id: numId(p) });
+          break;
+
+        // Profit Distributions
+        case 'ADD_PROFIT_DISTRIBUTION':
+          createProfitDist.mutate({ period: p.period, totalRevenue: String(p.totalRevenue), totalExpenses: String(p.totalExpenses), totalCommissions: String(p.totalCommissions), netProfit: String(p.netProfit), distributions: (p.distributions ?? []).map((d: any) => ({ partnerId: numId(d.partnerId), amount: d.amount })), status: p.status ?? 'calculated' });
+          break;
+        case 'UPDATE_PROFIT_DISTRIBUTION':
+          updateProfitDist.mutate({ id: numId(p.id), data: { status: p.status, distributedAt: p.distributedAt ? new Date(p.distributedAt) : undefined } });
+          break;
+
+        // Settings
+        case 'UPDATE_SETTINGS':
+          updateSettings.mutate({ barbershopName: p.barbershopName, logoUrl: p.logoUrl, phone: p.phone, address: p.address, openTime: p.openTime, closeTime: p.closeTime, workDays: p.workDays, weekSchedule: p.weekSchedule, slotDuration: p.slotDuration, currency: p.currency, loyaltyEnabled: p.loyaltyEnabled, pointsPerReal: p.pointsPerReal, referralEnabled: p.referralEnabled, referralBonusPoints: p.referralBonusPoints, referredBonusPoints: p.referredBonusPoints, birthdayBonusEnabled: p.birthdayBonusEnabled, birthdayBonusPoints: p.birthdayBonusPoints, customColors: p.customColors });
+          break;
+
+        // Loyalty Rewards
+        case 'ADD_LOYALTY_REWARD':
+          createReward.mutate({ name: p.name, description: p.description, pointsCost: p.pointsCost, type: p.type, discountValue: p.discountValue != null ? String(p.discountValue) : undefined, discountType: p.discountType, serviceId: p.serviceId ? numId(p.serviceId) : undefined, isActive: p.isActive ?? true });
+          break;
+        case 'UPDATE_LOYALTY_REWARD':
+          updateReward.mutate({ id: numId(p.id), data: { name: p.name, description: p.description, pointsCost: p.pointsCost, isActive: p.isActive } });
+          break;
+        case 'DELETE_LOYALTY_REWARD':
+          deleteReward.mutate({ id: numId(p) });
+          break;
+
+        // Points Transactions
+        case 'ADD_POINTS_TRANSACTION':
+          createTransaction.mutate({ clientId: numId(p.clientId), type: p.type, points: p.points, description: p.description, appointmentId: p.appointmentId ? numId(p.appointmentId) : undefined, rewardId: p.rewardId ? numId(p.rewardId) : undefined, referralId: p.referralId ? numId(p.referralId) : undefined });
+          break;
+
+        // Reward Redemptions
+        case 'ADD_REWARD_REDEMPTION':
+          createRedemption.mutate({ clientId: numId(p.clientId), rewardId: numId(p.rewardId), pointsUsed: p.pointsUsed, expiresAt: new Date(p.expiresAt) });
+          break;
+        case 'UPDATE_REWARD_REDEMPTION':
+          updateRedemption.mutate({ id: numId(p.id), data: { status: p.status, usedAt: p.usedAt ? new Date(p.usedAt) : undefined } });
+          break;
+
+        // Referrals
+        case 'ADD_REFERRAL':
+          createReferral.mutate({ referrerId: numId(p.referrerId), referredId: numId(p.referredId) });
+          break;
+        case 'UPDATE_REFERRAL':
+          updateReferral.mutate({ id: numId(p.id), data: { status: p.status, referrerBonusAwarded: p.referrerBonusAwarded, referredBonusAwarded: p.referredBonusAwarded, completedAt: p.completedAt ? new Date(p.completedAt) : undefined } });
+          break;
+
+        // Haircut Photos
+        case 'ADD_HAIRCUT_PHOTO':
+          createPhoto.mutate({ photoUrl: p.photoUrl ?? p.uri, clientId: p.clientId ? numId(p.clientId) : undefined, barberId: numId(p.barberId), appointmentId: p.appointmentId ? numId(p.appointmentId) : undefined, category: p.category ?? 'general', tags: p.tags, description: p.description, isFeatured: p.isFeatured ?? false });
+          break;
+        case 'UPDATE_HAIRCUT_PHOTO':
+          // Photos are immutable, only delete and re-create
+          break;
+        case 'DELETE_HAIRCUT_PHOTO':
+          deletePhoto.mutate({ id: numId(p) });
+          break;
+
+        // Service Reviews
+        case 'ADD_SERVICE_REVIEW':
+          createReview.mutate({ appointmentId: numId(p.appointmentId), clientId: numId(p.clientId), barberId: numId(p.barberId), rating: p.rating, comment: p.comment, serviceQuality: p.serviceQuality, punctuality: p.punctuality, cleanliness: p.cleanliness, wouldRecommend: p.wouldRecommend ?? true });
+          break;
+        case 'UPDATE_SERVICE_REVIEW':
+        case 'DELETE_SERVICE_REVIEW':
+          // Reviews are immutable
+          break;
+
+        // Waitlist
+        case 'ADD_WAITLIST_ENTRY':
+          createWaitlist.mutate({ clientId: numId(p.clientId), barberId: p.barberId ? numId(p.barberId) : undefined, serviceIds: (p.serviceIds ?? []).map(numId), preferredDate: p.preferredDate, preferredTimeStart: p.preferredTimeStart, preferredTimeEnd: p.preferredTimeEnd, flexibleDate: p.flexibleDate, flexibleBarber: p.flexibleBarber, priority: p.priority ?? 'normal', notes: p.notes, expiresAt: new Date(p.expiresAt) });
+          break;
+        case 'UPDATE_WAITLIST_ENTRY':
+          updateWaitlist.mutate({ id: numId(p.id), data: { status: p.status, notifiedAt: p.notifiedAt ? new Date(p.notifiedAt) : undefined, convertedAppointmentId: p.convertedAppointmentId ? numId(p.convertedAppointmentId) : undefined } });
+          break;
+        case 'DELETE_WAITLIST_ENTRY':
+          deleteWaitlist.mutate({ id: numId(p) });
+          break;
+
+        // Backup/Clear - no-op in server mode
+        case 'RESTORE_BACKUP':
+        case 'CLEAR_ALL_DATA':
+        case 'LOAD_DATA':
+          break;
       }
     } catch (error) {
-      console.error('[AutoBackup] Erro ao executar backup automático:', error);
+      console.error('[DataContext] Error dispatching action:', action.type, error);
     }
-  };
-
-  // Save data to AsyncStorage whenever state changes
-  useEffect(() => {
-    if (!isLoading) {
-      saveData(state);
-    }
-  }, [state, isLoading]);
-
-  const loadData = async () => {
-    try {
-      const jsonData = await AsyncStorage.getItem(STORAGE_KEY);
-      if (jsonData) {
-        const data = JSON.parse(jsonData);
-        dispatch({ type: 'LOAD_DATA', payload: { ...initialState, ...data } });
-      }
-    } catch (error) {
-      console.error('Error loading data:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const saveData = async (data: AppState) => {
-    try {
-      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    } catch (error) {
-      console.error('Error saving data:', error);
-    }
-  };
+  }, [
+    createBarber, updateBarber, deleteBarber,
+    createService, updateService, deleteService,
+    createClient, updateClient, deleteClient,
+    createAppointment, updateAppointment, deleteAppointment,
+    createRecurring, updateRecurring, deleteRecurring,
+    createFinancial, updateFinancial, deleteFinancial,
+    createCommission, updateCommission,
+    createPartner, updatePartner, deletePartner,
+    createProfitDist, updateProfitDist,
+    createReward, updateReward, deleteReward,
+    createTransaction, createRedemption, updateRedemption,
+    createReferral, updateReferral,
+    createPhoto, deletePhoto, createReview,
+    createWaitlist, updateWaitlist, deleteWaitlist,
+    updateSettings, createAppUser, updateAppUser, deleteAppUser,
+  ]);
 
   return (
     <DataContext.Provider value={{ state, dispatch, isLoading }}>
@@ -455,7 +629,7 @@ export function useData() {
   return context;
 }
 
-// Helper function to generate unique IDs
+// Helper function to generate unique IDs (still needed for local operations)
 export function generateId(): string {
   return Date.now().toString(36) + Math.random().toString(36).substr(2);
 }

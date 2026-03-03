@@ -1,0 +1,73 @@
+{
+  "query": "SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() ORDER BY TABLE_NAME;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 85gGtXyH37SoQsg.3fbb0d5f5999 --database 5vgwXHGGxGMAkD8ReTvi8Z --execute SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() ORDER BY TABLE_NAME;",
+  "rows": [
+    {
+      "TABLE_NAME": "__drizzle_migrations"
+    },
+    {
+      "TABLE_NAME": "app_users"
+    },
+    {
+      "TABLE_NAME": "appointments"
+    },
+    {
+      "TABLE_NAME": "barbers"
+    },
+    {
+      "TABLE_NAME": "clients"
+    },
+    {
+      "TABLE_NAME": "commissions"
+    },
+    {
+      "TABLE_NAME": "financial_records"
+    },
+    {
+      "TABLE_NAME": "haircut_photos"
+    },
+    {
+      "TABLE_NAME": "loyalty_rewards"
+    },
+    {
+      "TABLE_NAME": "partners"
+    },
+    {
+      "TABLE_NAME": "points_transactions"
+    },
+    {
+      "TABLE_NAME": "products"
+    },
+    {
+      "TABLE_NAME": "profit_distributions"
+    },
+    {
+      "TABLE_NAME": "recurring_appointments"
+    },
+    {
+      "TABLE_NAME": "referrals"
+    },
+    {
+      "TABLE_NAME": "reward_redemptions"
+    },
+    {
+      "TABLE_NAME": "service_reviews"
+    },
+    {
+      "TABLE_NAME": "services"
+    },
+    {
+      "TABLE_NAME": "shop_settings"
+    },
+    {
+      "TABLE_NAME": "stock_movements"
+    },
+    {
+      "TABLE_NAME": "users"
+    }
+  ],
+  "messages": [],
+  "stdout": "TABLE_NAME\n__drizzle_migrations\napp_users\nappointments\nbarbers\nclients\ncommissions\nfinancial_records\nhaircut_photos\nloyalty_rewards\npartners\npoints_transactions\nproducts\nprofit_distributions\nrecurring_appointments\nreferrals\nreward_redemptions\nservice_reviews\nservices\nshop_settings\nstock_movements\nusers\n",
+  "stderr": "",
+  "execution_time_ms": 57
+}

@@ -206,11 +206,11 @@ describe('Waitlist System', () => {
         id: 'test',
         clientId: 'client1',
         serviceIds: ['s1'],
-        preferredDate: '2025-12-30',
+        preferredDate: '2027-12-30',
         status: 'waiting',
         priority: 'normal',
-        expiresAt: '2026-01-06T00:00:00.000Z',
-        createdAt: '2025-12-25T10:00:00.000Z',
+        expiresAt: '2028-01-06T00:00:00.000Z',
+        createdAt: '2027-12-25T10:00:00.000Z',
       };
       expect(isEntryExpired(futureEntry)).toBe(false);
     });

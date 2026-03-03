@@ -19,6 +19,10 @@ export interface Barber {
   phone: string;
   email?: string;
   photoUrl?: string; // URL da foto do barbeiro
+  bio?: string;
+  specialties?: string[];
+  yearsExperience?: number;
+  instagram?: string;
   commissionRate: number; // percentual 0-100
   isActive: boolean;
   createdAt: string;
