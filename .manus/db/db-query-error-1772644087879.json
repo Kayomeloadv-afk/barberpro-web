@@ -1,0 +1,8 @@
+{
+  "query": "INSERT INTO app_users (name, pin, role, is_active, created_at) VALUES ('Administrador', '1234', 'admin', 1, NOW());",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 85gGtXyH37SoQsg.3fbb0d5f5999 --database 5vgwXHGGxGMAkD8ReTvi8Z --execute INSERT INTO app_users (name, pin, role, is_active, created_at) VALUES ('Administrador', '1234', 'admin', 1, NOW());",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1054 (42S22) at line 1: Unknown column 'role' in 'field list'"
+  ]
+}
