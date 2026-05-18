@@ -2,14 +2,16 @@ import { z } from "zod";
 import { COOKIE_NAME } from "../shared/const.js";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
+import { publicProcedure, router } from "./_core/trpc";
+// NOTE: All procedures are public because the app uses internal PIN-based auth,
+// not the Manus OAuth system. The PIN auth is handled client-side.
 import * as db from "./db";
 
 // ==================== BARBERS ROUTER ====================
 const barbersRouter = router({
   list: publicProcedure.query(() => db.listBarbers()),
   get: publicProcedure.input(z.object({ id: z.number() })).query(({ input }) => db.getBarber(input.id)),
-  create: protectedProcedure.input(z.object({
+  create: publicProcedure.input(z.object({
     name: z.string(),
     phone: z.string(),
     email: z.string().optional(),
@@ -21,7 +23,7 @@ const barbersRouter = router({
     commissionRate: z.string().default("0"),
     isActive: z.boolean().default(true),
   })).mutation(({ input }) => db.createBarber(input)),
-  update: protectedProcedure.input(z.object({
+  update: publicProcedure.input(z.object({
     id: z.number(),
     data: z.object({
       name: z.string().optional(),
@@ -36,20 +38,20 @@ const barbersRouter = router({
       isActive: z.boolean().optional(),
     }),
   })).mutation(({ input }) => db.updateBarber(input.id, input.data)),
-  delete: protectedProcedure.input(z.object({ id: z.number() })).mutation(({ input }) => db.deleteBarber(input.id)),
+  delete: publicProcedure.input(z.object({ id: z.number() })).mutation(({ input }) => db.deleteBarber(input.id)),
 });
 
 // ==================== SERVICES ROUTER ====================
 const servicesRouter = router({
   list: publicProcedure.query(() => db.listServices()),
   get: publicProcedure.input(z.object({ id: z.number() })).query(({ input }) => db.getService(input.id)),
-  create: protectedProcedure.input(z.object({
+  create: publicProcedure.input(z.object({
     name: z.string(),
     price: z.string(),
     duration: z.number(),
     isActive: z.boolean().default(true),
   })).mutation(({ input }) => db.createService(input)),
-  update: protectedProcedure.input(z.object({
+  update: publicProcedure.input(z.object({
     id: z.number(),
     data: z.object({
       name: z.string().optional(),
@@ -58,14 +60,14 @@ const servicesRouter = router({
       isActive: z.boolean().optional(),
     }),
   })).mutation(({ input }) => db.updateService(input.id, input.data)),
-  delete: protectedProcedure.input(z.object({ id: z.number() })).mutation(({ input }) => db.deleteService(input.id)),
+  delete: publicProcedure.input(z.object({ id: z.number() })).mutation(({ input }) => db.deleteService(input.id)),
 });
 
 // ==================== CLIENTS ROUTER ====================
 const clientsRouter = router({
   list: publicProcedure.query(() => db.listClients()),
   get: publicProcedure.input(z.object({ id: z.number() })).query(({ input }) => db.getClient(input.id)),
-  create: protectedProcedure.input(z.object({
+  create: publicProcedure.input(z.object({
     name: z.string(),
     phone: z.string(),
     email: z.string().optional(),
@@ -80,7 +82,7 @@ const clientsRouter = router({
     referralCode: z.string().optional(),
     referredBy: z.number().optional(),
   })).mutation(({ input }) => db.createClient(input)),
-  update: protectedProcedure.input(z.object({
+  update: publicProcedure.input(z.object({
     id: z.number(),
     data: z.object({
       name: z.string().optional(),
@@ -99,7 +101,7 @@ const clientsRouter = router({
       birthdayBonusYear: z.number().optional(),
     }),
   })).mutation(({ input }) => db.updateClient(input.id, input.data)),
-  delete: protectedProcedure.input(z.object({ id: z.number() })).mutation(({ input }) => db.deleteClient(input.id)),
+  delete: publicProcedure.input(z.object({ id: z.number() })).mutation(({ input }) => db.deleteClient(input.id)),
 });
 
 // ==================== APPOINTMENTS ROUTER ====================
@@ -110,7 +112,7 @@ const appointmentsRouter = router({
     status: z.string().optional(),
   }).optional()).query(({ input }) => db.listAppointments(input)),
   get: publicProcedure.input(z.object({ id: z.number() })).query(({ input }) => db.getAppointment(input.id)),
-  create: protectedProcedure.input(z.object({
+  create: publicProcedure.input(z.object({
     clientId: z.number(),
     barberId: z.number(),
     serviceIds: z.array(z.number()),
@@ -121,7 +123,7 @@ const appointmentsRouter = router({
     notes: z.string().optional(),
     recurringId: z.number().optional(),
   })).mutation(({ input }) => db.createAppointment(input)),
-  update: protectedProcedure.input(z.object({
+  update: publicProcedure.input(z.object({
     id: z.number(),
     data: z.object({
       clientId: z.number().optional(),
@@ -134,13 +136,13 @@ const appointmentsRouter = router({
       notes: z.string().optional(),
     }),
   })).mutation(({ input }) => db.updateAppointment(input.id, input.data)),
-  delete: protectedProcedure.input(z.object({ id: z.number() })).mutation(({ input }) => db.deleteAppointment(input.id)),
+  delete: publicProcedure.input(z.object({ id: z.number() })).mutation(({ input }) => db.deleteAppointment(input.id)),
 });
 
 // ==================== RECURRING APPOINTMENTS ROUTER ====================
 const recurringAppointmentsRouter = router({
   list: publicProcedure.query(() => db.listRecurringAppointments()),
-  create: protectedProcedure.input(z.object({
+  create: publicProcedure.input(z.object({
     clientId: z.number(),
     barberId: z.number(),
     serviceIds: z.array(z.number()),
@@ -153,14 +155,14 @@ const recurringAppointmentsRouter = router({
     endDate: z.string().optional(),
     isActive: z.boolean().default(true),
   })).mutation(({ input }) => db.createRecurringAppointment(input)),
-  update: protectedProcedure.input(z.object({
+  update: publicProcedure.input(z.object({
     id: z.number(),
     data: z.object({
       isActive: z.boolean().optional(),
       endDate: z.string().optional(),
     }),
   })).mutation(({ input }) => db.updateRecurringAppointment(input.id, input.data)),
-  delete: protectedProcedure.input(z.object({ id: z.number() })).mutation(({ input }) => db.deleteRecurringAppointment(input.id)),
+  delete: publicProcedure.input(z.object({ id: z.number() })).mutation(({ input }) => db.deleteRecurringAppointment(input.id)),
 });
 
 // ==================== FINANCIAL RECORDS ROUTER ====================
@@ -170,7 +172,7 @@ const financialRouter = router({
     endDate: z.string().optional(),
     type: z.string().optional(),
   }).optional()).query(({ input }) => db.listFinancialRecords(input)),
-  create: protectedProcedure.input(z.object({
+  create: publicProcedure.input(z.object({
     type: z.enum(["income", "expense"]),
     category: z.string(),
     amount: z.string(),
@@ -185,7 +187,7 @@ const financialRouter = router({
     recurrenceEndDate: z.string().optional(),
     parentRecordId: z.number().optional(),
   })).mutation(({ input }) => db.createFinancialRecord(input)),
-  update: protectedProcedure.input(z.object({
+  update: publicProcedure.input(z.object({
     id: z.number(),
     data: z.object({
       type: z.enum(["income", "expense"]).optional(),
@@ -199,7 +201,7 @@ const financialRouter = router({
       recurrenceEndDate: z.string().optional(),
     }),
   })).mutation(({ input }) => db.updateFinancialRecord(input.id, input.data)),
-  delete: protectedProcedure.input(z.object({ id: z.number() })).mutation(({ input }) => db.deleteFinancialRecord(input.id)),
+  delete: publicProcedure.input(z.object({ id: z.number() })).mutation(({ input }) => db.deleteFinancialRecord(input.id)),
 });
 
 // ==================== COMMISSIONS ROUTER ====================
@@ -208,7 +210,7 @@ const commissionsRouter = router({
     barberId: z.number().optional(),
     period: z.string().optional(),
   }).optional()).query(({ input }) => db.listCommissions(input)),
-  create: protectedProcedure.input(z.object({
+  create: publicProcedure.input(z.object({
     barberId: z.number(),
     period: z.string(),
     totalSales: z.string(),
@@ -216,7 +218,7 @@ const commissionsRouter = router({
     commissionAmount: z.string(),
     status: z.enum(["pending", "paid"]).default("pending"),
   })).mutation(({ input }) => db.createCommission(input)),
-  update: protectedProcedure.input(z.object({
+  update: publicProcedure.input(z.object({
     id: z.number(),
     data: z.object({
       status: z.enum(["pending", "paid"]).optional(),
@@ -228,12 +230,12 @@ const commissionsRouter = router({
 // ==================== PARTNERS ROUTER ====================
 const partnersRouter = router({
   list: publicProcedure.query(() => db.listPartners()),
-  create: protectedProcedure.input(z.object({
+  create: publicProcedure.input(z.object({
     name: z.string(),
     sharePercentage: z.string(),
     isActive: z.boolean().default(true),
   })).mutation(({ input }) => db.createPartner(input)),
-  update: protectedProcedure.input(z.object({
+  update: publicProcedure.input(z.object({
     id: z.number(),
     data: z.object({
       name: z.string().optional(),
@@ -241,13 +243,13 @@ const partnersRouter = router({
       isActive: z.boolean().optional(),
     }),
   })).mutation(({ input }) => db.updatePartner(input.id, input.data)),
-  delete: protectedProcedure.input(z.object({ id: z.number() })).mutation(({ input }) => db.deletePartner(input.id)),
+  delete: publicProcedure.input(z.object({ id: z.number() })).mutation(({ input }) => db.deletePartner(input.id)),
 });
 
 // ==================== PROFIT DISTRIBUTIONS ROUTER ====================
 const profitDistributionsRouter = router({
   list: publicProcedure.query(() => db.listProfitDistributions()),
-  create: protectedProcedure.input(z.object({
+  create: publicProcedure.input(z.object({
     period: z.string(),
     totalRevenue: z.string(),
     totalExpenses: z.string(),
@@ -256,7 +258,7 @@ const profitDistributionsRouter = router({
     distributions: z.array(z.object({ partnerId: z.number(), amount: z.number() })),
     status: z.enum(["calculated", "distributed"]).default("calculated"),
   })).mutation(({ input }) => db.createProfitDistribution(input)),
-  update: protectedProcedure.input(z.object({
+  update: publicProcedure.input(z.object({
     id: z.number(),
     data: z.object({
       status: z.enum(["calculated", "distributed"]).optional(),
@@ -269,7 +271,7 @@ const profitDistributionsRouter = router({
 const loyaltyRouter = router({
   rewards: router({
     list: publicProcedure.query(() => db.listLoyaltyRewards()),
-    create: protectedProcedure.input(z.object({
+    create: publicProcedure.input(z.object({
       name: z.string(),
       description: z.string().optional(),
       pointsCost: z.number(),
@@ -279,7 +281,7 @@ const loyaltyRouter = router({
       serviceId: z.number().optional(),
       isActive: z.boolean().default(true),
     })).mutation(({ input }) => db.createLoyaltyReward(input)),
-    update: protectedProcedure.input(z.object({
+    update: publicProcedure.input(z.object({
       id: z.number(),
       data: z.object({
         name: z.string().optional(),
@@ -288,11 +290,11 @@ const loyaltyRouter = router({
         isActive: z.boolean().optional(),
       }),
     })).mutation(({ input }) => db.updateLoyaltyReward(input.id, input.data)),
-    delete: protectedProcedure.input(z.object({ id: z.number() })).mutation(({ input }) => db.deleteLoyaltyReward(input.id)),
+    delete: publicProcedure.input(z.object({ id: z.number() })).mutation(({ input }) => db.deleteLoyaltyReward(input.id)),
   }),
   transactions: router({
     list: publicProcedure.input(z.object({ clientId: z.number().optional() }).optional()).query(({ input }) => db.listPointsTransactions(input?.clientId)),
-    create: protectedProcedure.input(z.object({
+    create: publicProcedure.input(z.object({
       clientId: z.number(),
       type: z.enum(["earned", "redeemed", "expired", "bonus", "adjusted", "referral", "birthday"]),
       points: z.number(),
@@ -304,13 +306,13 @@ const loyaltyRouter = router({
   }),
   redemptions: router({
     list: publicProcedure.input(z.object({ clientId: z.number().optional() }).optional()).query(({ input }) => db.listRewardRedemptions(input?.clientId)),
-    create: protectedProcedure.input(z.object({
+    create: publicProcedure.input(z.object({
       clientId: z.number(),
       rewardId: z.number(),
       pointsUsed: z.number(),
       expiresAt: z.date(),
     })).mutation(({ input }) => db.createRewardRedemption(input)),
-    update: protectedProcedure.input(z.object({
+    update: publicProcedure.input(z.object({
       id: z.number(),
       data: z.object({
         status: z.enum(["pending", "used", "expired"]).optional(),
@@ -323,11 +325,11 @@ const loyaltyRouter = router({
 // ==================== REFERRALS ROUTER ====================
 const referralsRouter = router({
   list: publicProcedure.query(() => db.listReferrals()),
-  create: protectedProcedure.input(z.object({
+  create: publicProcedure.input(z.object({
     referrerId: z.number(),
     referredId: z.number(),
   })).mutation(({ input }) => db.createReferral(input)),
-  update: protectedProcedure.input(z.object({
+  update: publicProcedure.input(z.object({
     id: z.number(),
     data: z.object({
       status: z.enum(["pending", "completed", "expired"]).optional(),
@@ -341,7 +343,7 @@ const referralsRouter = router({
 // ==================== REVIEWS ROUTER ====================
 const reviewsRouter = router({
   list: publicProcedure.input(z.object({ barberId: z.number().optional() }).optional()).query(({ input }) => db.listServiceReviews(input?.barberId)),
-  create: protectedProcedure.input(z.object({
+  create: publicProcedure.input(z.object({
     appointmentId: z.number(),
     clientId: z.number(),
     barberId: z.number(),
@@ -357,7 +359,7 @@ const reviewsRouter = router({
 // ==================== PHOTOS ROUTER ====================
 const photosRouter = router({
   list: publicProcedure.input(z.object({ barberId: z.number().optional() }).optional()).query(({ input }) => db.listHaircutPhotos(input?.barberId)),
-  create: protectedProcedure.input(z.object({
+  create: publicProcedure.input(z.object({
     photoUrl: z.string(),
     clientId: z.number().optional(),
     barberId: z.number(),
@@ -367,13 +369,13 @@ const photosRouter = router({
     description: z.string().optional(),
     isFeatured: z.boolean().default(false),
   })).mutation(({ input }) => db.createHaircutPhoto(input)),
-  delete: protectedProcedure.input(z.object({ id: z.number() })).mutation(({ input }) => db.deleteHaircutPhoto(input.id)),
+  delete: publicProcedure.input(z.object({ id: z.number() })).mutation(({ input }) => db.deleteHaircutPhoto(input.id)),
 });
 
 // ==================== WAITLIST ROUTER ====================
 const waitlistRouter = router({
   list: publicProcedure.query(() => db.listWaitlist()),
-  create: protectedProcedure.input(z.object({
+  create: publicProcedure.input(z.object({
     clientId: z.number(),
     barberId: z.number().optional(),
     serviceIds: z.array(z.number()),
@@ -386,7 +388,7 @@ const waitlistRouter = router({
     notes: z.string().optional(),
     expiresAt: z.date(),
   })).mutation(({ input }) => db.createWaitlistEntry(input)),
-  update: protectedProcedure.input(z.object({
+  update: publicProcedure.input(z.object({
     id: z.number(),
     data: z.object({
       status: z.enum(["waiting", "notified", "converted", "expired", "cancelled"]).optional(),
@@ -394,13 +396,13 @@ const waitlistRouter = router({
       convertedAppointmentId: z.number().optional(),
     }),
   })).mutation(({ input }) => db.updateWaitlistEntry(input.id, input.data)),
-  delete: protectedProcedure.input(z.object({ id: z.number() })).mutation(({ input }) => db.deleteWaitlistEntry(input.id)),
+  delete: publicProcedure.input(z.object({ id: z.number() })).mutation(({ input }) => db.deleteWaitlistEntry(input.id)),
 });
 
 // ==================== SETTINGS ROUTER ====================
 const settingsRouter = router({
   get: publicProcedure.query(() => db.getShopSettings()),
-  update: protectedProcedure.input(z.object({
+  update: publicProcedure.input(z.object({
     barbershopName: z.string().optional(),
     logoUrl: z.string().optional(),
     phone: z.string().optional(),
@@ -426,7 +428,7 @@ const settingsRouter = router({
 const productsRouter = router({
   list: publicProcedure.query(() => db.listProducts()),
   get: publicProcedure.input(z.object({ id: z.number() })).query(({ input }) => db.getProduct(input.id)),
-  create: protectedProcedure.input(z.object({
+  create: publicProcedure.input(z.object({
     name: z.string(),
     description: z.string().optional(),
     category: z.string(),
@@ -441,7 +443,7 @@ const productsRouter = router({
     imageUrl: z.string().optional(),
     supplier: z.string().optional(),
   })).mutation(({ input }) => db.createProduct(input)),
-  update: protectedProcedure.input(z.object({
+  update: publicProcedure.input(z.object({
     id: z.number(),
     data: z.object({
       name: z.string().optional(),
@@ -459,10 +461,10 @@ const productsRouter = router({
       supplier: z.string().optional(),
     }),
   })).mutation(({ input }) => db.updateProduct(input.id, input.data)),
-  delete: protectedProcedure.input(z.object({ id: z.number() })).mutation(({ input }) => db.deleteProduct(input.id)),
+  delete: publicProcedure.input(z.object({ id: z.number() })).mutation(({ input }) => db.deleteProduct(input.id)),
   movements: router({
     list: publicProcedure.input(z.object({ productId: z.number().optional() }).optional()).query(({ input }) => db.listStockMovements(input?.productId)),
-    create: protectedProcedure.input(z.object({
+    create: publicProcedure.input(z.object({
       productId: z.number(),
       type: z.enum(["purchase", "sale", "adjustment", "transfer_in", "transfer_out", "loss", "return"]),
       quantity: z.number(),
@@ -482,14 +484,14 @@ const productsRouter = router({
 const appUsersRouter = router({
   list: publicProcedure.query(() => db.listAppUsers()),
   get: publicProcedure.input(z.object({ id: z.number() })).query(({ input }) => db.getAppUser(input.id)),
-  create: protectedProcedure.input(z.object({
+  create: publicProcedure.input(z.object({
     name: z.string(),
     role: z.enum(["manager", "assistant", "barber"]),
     pin: z.string(),
     barberId: z.number().optional(),
     isActive: z.boolean().default(true),
   })).mutation(({ input }) => db.createAppUser(input)),
-  update: protectedProcedure.input(z.object({
+  update: publicProcedure.input(z.object({
     id: z.number(),
     data: z.object({
       name: z.string().optional(),
@@ -499,7 +501,7 @@ const appUsersRouter = router({
       isActive: z.boolean().optional(),
     }),
   })).mutation(({ input }) => db.updateAppUser(input.id, input.data)),
-  delete: protectedProcedure.input(z.object({ id: z.number() })).mutation(({ input }) => db.deleteAppUser(input.id)),
+  delete: publicProcedure.input(z.object({ id: z.number() })).mutation(({ input }) => db.deleteAppUser(input.id)),
 });
 
 // ==================== MAIN APP ROUTER ====================

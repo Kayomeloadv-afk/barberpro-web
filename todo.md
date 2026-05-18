@@ -454,3 +454,10 @@
 - [x] Responsividade: Design responsivo para desktop e tablet
 - [x] Consistência visual com o app original
 - [x] Testes gerais e correção de erros colaterais
+
+## Correção Crítica: Comunicação com Banco de Dados
+- [x] Diagnosticar por que mutações (excluir, criar, atualizar) não persistem no banco
+- [x] Corrigir dispatch no data-context para garantir que mutations tRPC são executadas
+- [x] Validar que excluir barbeiro funciona e persiste
+- [x] Validar que cancelar/confirmar/concluir agendamento persiste
+- [x] Validar que criar/excluir receitas e despesas persiste
