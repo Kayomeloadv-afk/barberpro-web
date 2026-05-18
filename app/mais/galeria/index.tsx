@@ -139,35 +139,57 @@ export default function GaleriaScreen() {
     return 'Galeria de Cortes';
   };
 
-  const renderPhoto = ({ item }: { item: HaircutPhoto }) => (
-    <TouchableOpacity
-      onPress={() => setSelectedPhoto(item)}
-      className="active:opacity-80"
-      style={{
-        width: photoSize,
-        height: photoSize,
-        padding: 2,
-      }}
-    >
-      <Image
-        source={{ uri: item.photoUrl }}
+  const renderPhoto = ({ item }: { item: HaircutPhoto }) => {
+    const hasValidUrl = item.photoUrl && item.photoUrl.startsWith('http');
+    return (
+      <TouchableOpacity
+        onPress={() => setSelectedPhoto(item)}
+        onLongPress={() => handleDeletePhoto(item)}
+        className="active:opacity-80"
         style={{
-          width: '100%',
-          height: '100%',
-          borderRadius: 8,
+          width: photoSize,
+          height: photoSize,
+          padding: 2,
         }}
-        resizeMode="cover"
-      />
-      {item.isFeatured && (
-        <View
-          className="absolute top-2 right-2 rounded-full p-1"
-          style={{ backgroundColor: colors.warning }}
-        >
-          <IconSymbol name="star.fill" size={10} color="#FFF" />
-        </View>
-      )}
-    </TouchableOpacity>
-  );
+      >
+        {hasValidUrl ? (
+          <Image
+            source={{ uri: item.photoUrl }}
+            style={{
+              width: '100%',
+              height: '100%',
+              borderRadius: 8,
+            }}
+            resizeMode="cover"
+          />
+        ) : (
+          <View
+            style={{
+              width: '100%',
+              height: '100%',
+              borderRadius: 8,
+              backgroundColor: colors.surface,
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderWidth: 1,
+              borderColor: colors.border,
+            }}
+          >
+            <IconSymbol name="photo" size={24} color={colors.muted} />
+            <Text style={{ color: colors.muted, fontSize: 10, marginTop: 4 }}>Sem imagem</Text>
+          </View>
+        )}
+        {item.isFeatured && (
+          <View
+            className="absolute top-2 right-2 rounded-full p-1"
+            style={{ backgroundColor: colors.warning }}
+          >
+            <IconSymbol name="star.fill" size={10} color="#FFF" />
+          </View>
+        )}
+      </TouchableOpacity>
+    );
+  };
 
   return (
     <>

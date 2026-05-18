@@ -28,7 +28,13 @@ export default function NovoAgendamentoScreen() {
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [selectedBarber, setSelectedBarber] = useState<Barber | null>(null);
   const [selectedServices, setSelectedServices] = useState<Service[]>([]);
-  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+  const [selectedDate, setSelectedDate] = useState(() => {
+    const now = new Date();
+    const day = now.getDate().toString().padStart(2, '0');
+    const month = (now.getMonth() + 1).toString().padStart(2, '0');
+    const year = now.getFullYear();
+    return `${day}/${month}/${year}`;
+  });
   const [selectedTime, setSelectedTime] = useState('');
   const [notes, setNotes] = useState('');
   const [newClientName, setNewClientName] = useState('');
@@ -52,6 +58,19 @@ export default function NovoAgendamentoScreen() {
     return selectedServices.reduce((sum, s) => sum + s.duration, 0);
   }, [selectedServices]);
 
+  // Convert DD/MM/YYYY to YYYY-MM-DD
+  const parseDateBR = (dateStr: string): string => {
+    const parts = dateStr.split('/');
+    if (parts.length === 3 && parts[0].length === 2 && parts[1].length === 2 && parts[2].length === 4) {
+      return `${parts[2]}-${parts[1]}-${parts[0]}`;
+    }
+    // Fallback: if already ISO format
+    if (dateStr.includes('-') && dateStr.length === 10) return dateStr;
+    return new Date().toISOString().split('T')[0];
+  };
+
+  const selectedDateISO = useMemo(() => parseDateBR(selectedDate), [selectedDate]);
+
   const availableTimes = useMemo(() => {
     const times: string[] = [];
     const [openHour] = state.settings.openTime.split(':').map(Number);
@@ -63,12 +82,12 @@ export default function NovoAgendamentoScreen() {
     }
 
     // Filter out times that are already booked for the selected barber
-    if (selectedBarber && selectedDate) {
+    if (selectedBarber && selectedDateISO) {
       const bookedTimes = state.appointments
         .filter(
           (a) =>
             a.barberId === selectedBarber.id &&
-            a.date === selectedDate &&
+            a.date === selectedDateISO &&
             a.status !== 'cancelled'
         )
         .map((a) => a.time);
@@ -77,7 +96,7 @@ export default function NovoAgendamentoScreen() {
     }
 
     return times;
-  }, [state.settings, state.appointments, selectedBarber, selectedDate]);
+  }, [state.settings, state.appointments, selectedBarber, selectedDateISO]);
 
   const toggleService = (service: Service) => {
     if (selectedServices.find((s) => s.id === service.id)) {
@@ -130,7 +149,7 @@ export default function NovoAgendamentoScreen() {
     if (isRecurring) {
       // Create recurring appointment series
       const recurringId = generateId();
-      const selectedDateObj = new Date(selectedDate);
+      const selectedDateObj = new Date(selectedDateISO);
       
       const recurring: RecurringAppointment = {
         id: recurringId,
@@ -142,7 +161,7 @@ export default function NovoAgendamentoScreen() {
         interval: recurrenceInterval,
         totalPrice,
         notes: notes.trim() || undefined,
-        startDate: selectedDate,
+        startDate: selectedDateISO,
         isActive: true,
         createdAt: new Date().toISOString(),
       };
@@ -180,7 +199,7 @@ export default function NovoAgendamentoScreen() {
         clientId: selectedClient.id,
         barberId: selectedBarber.id,
         serviceIds: selectedServices.map((s) => s.id),
-        date: selectedDate,
+        date: selectedDateISO,
         time: selectedTime,
         status: 'scheduled',
         totalPrice,
@@ -423,9 +442,10 @@ export default function NovoAgendamentoScreen() {
               className="bg-surface rounded-xl px-4 py-3 text-foreground border border-border"
               value={selectedDate}
               onChangeText={setSelectedDate}
-              placeholder="AAAA-MM-DD"
+              placeholder="DD/MM/AAAA"
               placeholderTextColor={colors.muted}
             />
+            <Text className="text-muted text-xs mt-1">Formato: DD/MM/AAAA (ex: 15/06/2026)</Text>
           </View>
 
           {/* Horário Section */}
@@ -541,7 +561,7 @@ export default function NovoAgendamentoScreen() {
                     ))}
                   </View>
                   <Text className="text-muted text-xs mt-2">
-                    Serão criados {recurrenceCount} agendamentos a partir de {selectedDate.split('-').reverse().join('/')}
+                    Serão criados {recurrenceCount} agendamentos a partir de {selectedDate}
                   </Text>
                 </View>
               )}

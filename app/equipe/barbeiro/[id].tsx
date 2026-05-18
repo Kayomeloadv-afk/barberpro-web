@@ -238,12 +238,38 @@ export default function BarbeiroDetailScreen() {
                 router={router}
               />
 
+              {/* Toggle Active/Inactive */}
+              <View className="bg-surface rounded-2xl p-4 border border-border mb-4">
+                <View className="flex-row items-center justify-between">
+                  <View>
+                    <Text className="text-foreground font-semibold">Status do Barbeiro</Text>
+                    <Text className="text-muted text-sm">
+                      {barber.isActive ? 'Disponível para agendamentos' : 'Não disponível'}
+                    </Text>
+                  </View>
+                  <Switch
+                    value={barber.isActive}
+                    onValueChange={(value) => {
+                      dispatch({
+                        type: 'UPDATE_BARBER',
+                        payload: { ...barber, isActive: value },
+                      });
+                    }}
+                    trackColor={{ false: colors.muted, true: colors.success }}
+                    thumbColor={colors.background}
+                  />
+                </View>
+              </View>
+
               {/* Delete Button */}
               <TouchableOpacity
-                className="py-4 items-center mb-8 active:opacity-80"
+                className="bg-error/10 rounded-xl py-4 items-center border border-error/30 mb-8 active:opacity-80"
                 onPress={handleDelete}
               >
-                <Text className="text-error font-medium">Excluir Barbeiro</Text>
+                <View className="flex-row items-center">
+                  <IconSymbol name="trash.fill" size={20} color={colors.error} />
+                  <Text className="text-error font-semibold text-lg ml-2">Excluir Barbeiro</Text>
+                </View>
               </TouchableOpacity>
             </>
           ) : (

@@ -37,12 +37,28 @@ export default function NovaDespesaScreen() {
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState('');
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState(() => {
+    const now = new Date();
+    const day = now.getDate().toString().padStart(2, '0');
+    const month = (now.getMonth() + 1).toString().padStart(2, '0');
+    const year = now.getFullYear();
+    return `${day}/${month}/${year}`;
+  });
   const [isRecurring, setIsRecurring] = useState(false);
   const [recurrenceType, setRecurrenceType] = useState<RecurrenceType>('monthly');
   const [recurrenceEndDate, setRecurrenceEndDate] = useState('');
   const [generateFutureRecords, setGenerateFutureRecords] = useState(false);
   const [futureMonths, setFutureMonths] = useState('3');
+
+  // Convert DD/MM/YYYY to YYYY-MM-DD
+  const parseDateBR = (dateStr: string): string => {
+    const parts = dateStr.split('/');
+    if (parts.length === 3 && parts[0].length === 2 && parts[1].length === 2 && parts[2].length === 4) {
+      return `${parts[2]}-${parts[1]}-${parts[0]}`;
+    }
+    if (dateStr.includes('-') && dateStr.length === 10) return dateStr;
+    return new Date().toISOString().split('T')[0];
+  };
 
   // Gerar registros futuros para despesas recorrentes
   const generateFutureExpenses = (baseRecord: FinancialRecord, months: number): FinancialRecord[] => {
@@ -95,13 +111,15 @@ export default function NovaDespesaScreen() {
       return;
     }
 
+    const isoDate = parseDateBR(date);
+
     const newRecord: FinancialRecord = {
       id: generateId(),
       type: 'expense',
       category,
       amount: parseFloat(amount),
       description: description.trim(),
-      date,
+      date: isoDate,
       createdAt: new Date().toISOString(),
       isRecurring: isRecurring && recurrenceType !== 'none',
       recurrenceType: isRecurring ? recurrenceType : 'none',
@@ -220,9 +238,10 @@ export default function NovaDespesaScreen() {
               className="bg-surface rounded-xl px-4 py-3 text-foreground border border-border"
               value={date}
               onChangeText={setDate}
-              placeholder="AAAA-MM-DD"
+              placeholder="DD/MM/AAAA"
               placeholderTextColor={colors.muted}
             />
+            <Text className="text-muted text-xs mt-1">Formato: DD/MM/AAAA (ex: 15/06/2026)</Text>
           </View>
 
           {/* Despesa Recorrente */}

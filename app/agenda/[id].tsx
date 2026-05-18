@@ -332,23 +332,7 @@ ${state.settings.phone ? `📞 Telefone: ${state.settings.phone}` : ''}`;
     ]);
   };
 
-  const handleDelete = () => {
-    Alert.alert('Excluir Agendamento', 'Deseja excluir permanentemente este agendamento?', [
-      { text: 'Não', style: 'cancel' },
-      {
-        text: 'Sim, Excluir',
-        style: 'destructive',
-        onPress: () => {
-          // Cancel scheduled notifications before deleting
-          if (appointment) {
-            cancelAppointmentNotifications(appointment.id).catch(console.error);
-          }
-          dispatch({ type: 'DELETE_APPOINTMENT', payload: id! });
-          router.back();
-        },
-      },
-    ]);
-  };
+
 
   if (!appointment) {
     return (
@@ -644,13 +628,7 @@ ${state.settings.phone ? `📞 Telefone: ${state.settings.phone}` : ''}`;
             </View>
           )}
 
-          {/* Delete Button */}
-          <TouchableOpacity
-            className="py-4 items-center mb-8 active:opacity-80"
-            onPress={handleDelete}
-          >
-            <Text className="text-error font-medium">Excluir Agendamento</Text>
-          </TouchableOpacity>
+
         </ScrollView>
       </ScreenContainer>
     </>

@@ -293,8 +293,8 @@
 - [x] Adicionar opção de despesa fixa/recorrente
 - [x] Permitir gerar lançamentos futuros automaticamente
 - [x] Exibir indicador 'Fixo' na lista de registros
-- [ ] Implementar geração automática de despesas recorrentes
-- [ ] Exibir despesas recorrentes na gestão financeira
+- [x] Implementar geração automática de despesas recorrentes
+- [x] Exibir despesas recorrentes na gestão financeira
 
 ## Personalização de Cores
 - [x] Criar tela de personalização de cores
@@ -434,3 +434,23 @@
 - [x] Criar testes unitários para conversão de dados DB <-> App
 - [x] Validar todos os endpoints da API (settings, barbers, services, clients, etc.)
 - [x] 477 testes passando, 0 erros TypeScript
+
+
+## Correções e Funcionalidades Pendentes (v2)
+- [x] Financeiro: CRUD receitas/despesas salvar no banco e exibir na interface
+- [x] Financeiro: Botão excluir em receitas/despesas (não redirecionar para Unmatched Route)
+- [x] Financeiro: Geração automática de despesas recorrentes
+- [x] Financeiro: Exibir despesas recorrentes na gestão financeira
+- [x] Financeiro: Transferências entre unidades
+- [x] Agendamentos: Confirmar agendamento funcional
+- [x] Agendamentos: Concluir atendimento funcional
+- [x] Agendamentos: Cancelar agendamento funcional (substituir excluir)
+- [x] Agendamentos: Remover botão excluir agendamento
+- [x] Agendamentos: Formato data BR (DD/MM/AAAA) no seletor
+- [x] Sócios: Cadastro e listagem funcional no banco de dados
+- [x] Equipe: Excluir barbeiro funcional
+- [x] Equipe: Toggle ativo/inativo para barbeiro
+- [x] Galeria: Corrigir foto fantasma que não exibe mas não pode ser apagada
+- [x] Responsividade: Design responsivo para desktop e tablet
+- [x] Consistência visual com o app original
+- [x] Testes gerais e correção de erros colaterais

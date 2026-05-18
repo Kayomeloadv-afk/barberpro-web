@@ -22,7 +22,23 @@ export default function NovaReceitaScreen() {
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState('Atendimento');
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState(() => {
+    const now = new Date();
+    const day = now.getDate().toString().padStart(2, '0');
+    const month = (now.getMonth() + 1).toString().padStart(2, '0');
+    const year = now.getFullYear();
+    return `${day}/${month}/${year}`;
+  });
+
+  // Convert DD/MM/YYYY to YYYY-MM-DD
+  const parseDateBR = (dateStr: string): string => {
+    const parts = dateStr.split('/');
+    if (parts.length === 3 && parts[0].length === 2 && parts[1].length === 2 && parts[2].length === 4) {
+      return `${parts[2]}-${parts[1]}-${parts[0]}`;
+    }
+    if (dateStr.includes('-') && dateStr.length === 10) return dateStr;
+    return new Date().toISOString().split('T')[0];
+  };
 
   const handleSave = () => {
     if (!description.trim()) {
@@ -34,13 +50,15 @@ export default function NovaReceitaScreen() {
       return;
     }
 
+    const isoDate = parseDateBR(date);
+
     const newRecord: FinancialRecord = {
       id: generateId(),
       type: 'income',
       category,
       amount: parseFloat(amount),
       description: description.trim(),
-      date,
+      date: isoDate,
       createdAt: new Date().toISOString(),
     };
 
@@ -138,9 +156,10 @@ export default function NovaReceitaScreen() {
               className="bg-surface rounded-xl px-4 py-3 text-foreground border border-border"
               value={date}
               onChangeText={setDate}
-              placeholder="AAAA-MM-DD"
+              placeholder="DD/MM/AAAA"
               placeholderTextColor={colors.muted}
             />
+            <Text className="text-muted text-xs mt-1">Formato: DD/MM/AAAA (ex: 15/06/2026)</Text>
           </View>
 
           {/* Save Button */}

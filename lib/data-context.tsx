@@ -614,6 +614,47 @@ export function DataProvider({ children }: { children: ReactNode }) {
     updateSettings, createAppUser, updateAppUser, deleteAppUser,
   ]);
 
+  // Auto-generate recurring expenses for the current month
+  const recurringGenerated = React.useRef(false);
+  React.useEffect(() => {
+    if (recurringGenerated.current || isLoading || !state.financialRecords.length) return;
+    
+    const recurringRecords = state.financialRecords.filter(r => r.isRecurring && r.recurrenceType && r.recurrenceType !== 'none');
+    if (recurringRecords.length === 0) {
+      recurringGenerated.current = true;
+      return;
+    }
+
+    const now = new Date();
+    const currentMonth = `${now.getFullYear()}-${(now.getMonth() + 1).toString().padStart(2, '0')}`;
+    
+    recurringRecords.forEach(record => {
+      if (record.recurrenceEndDate && new Date(record.recurrenceEndDate) < now) return;
+      const existsThisMonth = state.financialRecords.some(r => 
+        r.parentRecordId === record.id && r.date.startsWith(currentMonth)
+      );
+      if (!existsThisMonth && !record.date.startsWith(currentMonth)) {
+        const dayPart = record.date.split('-')[2] || '01';
+        const newDate = `${currentMonth}-${dayPart}`;
+        dispatch({
+          type: 'ADD_FINANCIAL_RECORD',
+          payload: {
+            id: generateId(),
+            type: record.type,
+            category: record.category,
+            amount: record.amount,
+            description: `${record.description} (Recorrente)`,
+            date: newDate,
+            isRecurring: false,
+            parentRecordId: record.id,
+            createdAt: new Date().toISOString(),
+          },
+        });
+      }
+    });
+    recurringGenerated.current = true;
+  }, [state.financialRecords, isLoading, dispatch]);
+
   return (
     <DataContext.Provider value={{ state, dispatch, isLoading }}>
       {children}

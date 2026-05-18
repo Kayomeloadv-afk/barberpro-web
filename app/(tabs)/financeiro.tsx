@@ -191,6 +191,17 @@ export default function FinanceiroScreen() {
         </TouchableOpacity>
       </View>
 
+      {/* Transfer Button */}
+      <TouchableOpacity
+        className="bg-primary/10 rounded-xl py-3 items-center border border-primary/30 mb-4 active:opacity-80 flex-row justify-center"
+        onPress={() => router.push('/financeiro/transferencia' as any)}
+      >
+        <IconSymbol name="arrow.triangle.swap" size={20} color={colors.primary} />
+        <Text style={{ color: colors.primary }} className="font-medium ml-2">
+          Transferência entre Unidades
+        </Text>
+      </TouchableOpacity>
+
       {/* Transactions Header */}
       <View className="flex-row justify-between items-center mb-3">
         <Text className="text-lg font-semibold text-foreground">Transações</Text>
