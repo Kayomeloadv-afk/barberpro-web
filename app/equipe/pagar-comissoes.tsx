@@ -43,13 +43,20 @@ export default function PagarComissoesScreen() {
         (c) => c.barberId === barber.id && c.period === selectedPeriod
       );
 
+      // Check if there are new sales beyond what was already paid
+      const paidAmount = existingCommission?.status === 'paid' ? existingCommission.commissionAmount : 0;
+      const hasPendingDifference = commissionAmount > paidAmount;
+      const pendingAmount = commissionAmount - paidAmount;
+
       return {
         barber,
         totalSales,
         commissionAmount,
+        pendingAmount,
         appointmentsCount: barberAppointments.length,
         existingCommission,
-        isPaid: existingCommission?.status === 'paid',
+        isPaid: existingCommission?.status === 'paid' && !hasPendingDifference,
+        hasPendingDifference,
       };
     }).filter((bc) => bc.totalSales > 0 || bc.existingCommission);
   }, [state.barbers, state.appointments, state.commissions, selectedPeriod]);
@@ -57,7 +64,7 @@ export default function PagarComissoesScreen() {
   const totalPending = useMemo(() => {
     return barberCommissions
       .filter((bc) => !bc.isPaid)
-      .reduce((sum, bc) => sum + bc.commissionAmount, 0);
+      .reduce((sum, bc) => sum + bc.pendingAmount, 0);
   }, [barberCommissions]);
 
   const handlePayCommission = (barberId: string, barberName: string, amount: number, totalSales: number) => {
@@ -74,10 +81,13 @@ export default function PagarComissoesScreen() {
             );
 
             if (existingCommission) {
+              // Update existing commission with new total values and mark as paid
               dispatch({
                 type: 'UPDATE_COMMISSION',
                 payload: {
                   ...existingCommission,
+                  totalSales,
+                  commissionAmount: amount,
                   status: 'paid',
                   paidAt: new Date().toISOString(),
                 },
@@ -290,23 +300,38 @@ export default function PagarComissoesScreen() {
                     <View className="flex-row items-center justify-center mt-3 py-2 bg-success/10 rounded-xl">
                       <IconSymbol name="checkmark.circle.fill" size={20} color={colors.success} />
                       <Text className="text-success font-medium ml-2">
-                        Pago em {formatDateBR(bc.existingCommission!.paidAt!)}
+                        Pago em {formatDateBR(bc.existingCommission?.paidAt || '')}
                       </Text>
                     </View>
                   ) : (
-                    <TouchableOpacity
-                      className="mt-3 bg-primary rounded-xl py-3 items-center active:opacity-80"
-                      onPress={() =>
-                        handlePayCommission(
-                          bc.barber.id,
-                          bc.barber.name,
-                          bc.commissionAmount,
-                          bc.totalSales
-                        )
-                      }
-                    >
-                      <Text className="text-background font-semibold">Pagar Comissão</Text>
-                    </TouchableOpacity>
+                    <>
+                      {bc.hasPendingDifference && bc.existingCommission?.status === 'paid' && (
+                        <View className="flex-row items-center justify-center mt-2 py-1 bg-success/10 rounded-lg">
+                          <Text className="text-success text-xs">
+                            Já pago: {formatCurrency(bc.existingCommission.commissionAmount)} em {formatDateBR(bc.existingCommission.paidAt || '')}
+                          </Text>
+                        </View>
+                      )}
+                      <View className="flex-row justify-between items-center py-2 border-t border-border mt-1">
+                        <Text className="text-warning font-semibold">Pendente</Text>
+                        <Text className="text-warning font-bold text-lg">
+                          {formatCurrency(bc.pendingAmount)}
+                        </Text>
+                      </View>
+                      <TouchableOpacity
+                        className="mt-3 bg-primary rounded-xl py-3 items-center active:opacity-80"
+                        onPress={() =>
+                          handlePayCommission(
+                            bc.barber.id,
+                            bc.barber.name,
+                            bc.commissionAmount,
+                            bc.totalSales
+                          )
+                        }
+                      >
+                        <Text className="text-background font-semibold">Pagar Comissão</Text>
+                      </TouchableOpacity>
+                    </>
                   )}
                 </View>
               ))}

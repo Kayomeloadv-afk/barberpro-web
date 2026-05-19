@@ -471,3 +471,12 @@
 - [x] Agendamento online: corrigir ícone WhatsApp e funcionalidade de agendamento
 - [x] Backup Google Drive: resolver bloqueio de acesso (requer Google Client ID - mensagem informativa adicionada)
 - [x] Home: exibir comissões pendentes com valores corretos (baseado em agendamentos concluídos)
+
+## Correções v4 - Bugs identificados pelo usuário
+- [x] Lista de espera: não persiste no banco ao adicionar (tabela waitlist criada no MySQL)
+- [x] Agendamentos recorrentes: pausar deve inativar (parar próximos), cancelar deve apagar
+- [x] Comissões: clicar em comissão pendente vai para unmatched route (corrigido para pagar-comissoes)
+- [x] Comissões: não permite novo pagamento após novos cortes no mesmo mês (pendingAmount)
+- [x] Comissões: data de confirmação mostra "--/--/----" em vez do dia real (paidAt enviado no create)
+- [x] Distribuição de lucros: verificar se está realmente funcional (amount como number, distributedAt)
+- [x] Agendamento online: link atualizado para deep link do app (domínio barberpro.app não existe - explicado)

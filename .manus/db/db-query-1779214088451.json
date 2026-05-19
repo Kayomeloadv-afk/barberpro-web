@@ -1,0 +1,73 @@
+{
+  "query": "SHOW TABLES;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 85gGtXyH37SoQsg.3fbb0d5f5999 --database 5vgwXHGGxGMAkD8ReTvi8Z --execute SHOW TABLES;",
+  "rows": [
+    {
+      "Tables_in_5vgwXHGGxGMAkD8ReTvi8Z": "__drizzle_migrations"
+    },
+    {
+      "Tables_in_5vgwXHGGxGMAkD8ReTvi8Z": "app_users"
+    },
+    {
+      "Tables_in_5vgwXHGGxGMAkD8ReTvi8Z": "appointments"
+    },
+    {
+      "Tables_in_5vgwXHGGxGMAkD8ReTvi8Z": "barbers"
+    },
+    {
+      "Tables_in_5vgwXHGGxGMAkD8ReTvi8Z": "clients"
+    },
+    {
+      "Tables_in_5vgwXHGGxGMAkD8ReTvi8Z": "commissions"
+    },
+    {
+      "Tables_in_5vgwXHGGxGMAkD8ReTvi8Z": "financial_records"
+    },
+    {
+      "Tables_in_5vgwXHGGxGMAkD8ReTvi8Z": "haircut_photos"
+    },
+    {
+      "Tables_in_5vgwXHGGxGMAkD8ReTvi8Z": "loyalty_rewards"
+    },
+    {
+      "Tables_in_5vgwXHGGxGMAkD8ReTvi8Z": "partners"
+    },
+    {
+      "Tables_in_5vgwXHGGxGMAkD8ReTvi8Z": "points_transactions"
+    },
+    {
+      "Tables_in_5vgwXHGGxGMAkD8ReTvi8Z": "products"
+    },
+    {
+      "Tables_in_5vgwXHGGxGMAkD8ReTvi8Z": "profit_distributions"
+    },
+    {
+      "Tables_in_5vgwXHGGxGMAkD8ReTvi8Z": "recurring_appointments"
+    },
+    {
+      "Tables_in_5vgwXHGGxGMAkD8ReTvi8Z": "referrals"
+    },
+    {
+      "Tables_in_5vgwXHGGxGMAkD8ReTvi8Z": "reward_redemptions"
+    },
+    {
+      "Tables_in_5vgwXHGGxGMAkD8ReTvi8Z": "service_reviews"
+    },
+    {
+      "Tables_in_5vgwXHGGxGMAkD8ReTvi8Z": "services"
+    },
+    {
+      "Tables_in_5vgwXHGGxGMAkD8ReTvi8Z": "shop_settings"
+    },
+    {
+      "Tables_in_5vgwXHGGxGMAkD8ReTvi8Z": "stock_movements"
+    },
+    {
+      "Tables_in_5vgwXHGGxGMAkD8ReTvi8Z": "users"
+    }
+  ],
+  "messages": [],
+  "stdout": "Tables_in_5vgwXHGGxGMAkD8ReTvi8Z\n__drizzle_migrations\napp_users\nappointments\nbarbers\nclients\ncommissions\nfinancial_records\nhaircut_photos\nloyalty_rewards\npartners\npoints_transactions\nproducts\nprofit_distributions\nrecurring_appointments\nreferrals\nreward_redemptions\nservice_reviews\nservices\nshop_settings\nstock_movements\nusers\n",
+  "stderr": "",
+  "execution_time_ms": 263
+}

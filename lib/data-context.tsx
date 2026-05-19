@@ -494,7 +494,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
         // Commissions
         case 'ADD_COMMISSION':
-          createCommission.mutate({ barberId: numId(p.barberId), period: p.period, totalSales: String(p.totalSales), commissionRate: String(p.commissionRate), commissionAmount: String(p.commissionAmount), status: p.status ?? 'pending' });
+          createCommission.mutate({ barberId: numId(p.barberId), period: p.period, totalSales: String(p.totalSales), commissionRate: String(p.commissionRate), commissionAmount: String(p.commissionAmount), status: p.status ?? 'pending', paidAt: p.paidAt || undefined });
           break;
         case 'UPDATE_COMMISSION':
           updateCommission.mutate({ id: numId(p.id), data: { status: p.status, paidAt: p.paidAt || undefined } });
@@ -513,7 +513,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
         // Profit Distributions
         case 'ADD_PROFIT_DISTRIBUTION':
-          createProfitDist.mutate({ period: p.period, totalRevenue: String(p.totalRevenue), totalExpenses: String(p.totalExpenses), totalCommissions: String(p.totalCommissions), netProfit: String(p.netProfit), distributions: (p.distributions ?? []).map((d: any) => ({ partnerId: numId(d.partnerId), amount: d.amount })), status: p.status ?? 'distributed' });
+          createProfitDist.mutate({ period: p.period, totalRevenue: String(p.totalRevenue), totalExpenses: String(p.totalExpenses), totalCommissions: String(p.totalCommissions), netProfit: String(p.netProfit), distributions: (p.distributions ?? []).map((d: any) => ({ partnerId: numId(d.partnerId), amount: Number(d.amount) })), status: p.status ?? 'distributed', distributedAt: p.distributedAt || new Date().toISOString() });
           break;
         case 'UPDATE_PROFIT_DISTRIBUTION':
           updateProfitDist.mutate({ id: numId(p.id), data: { status: p.status, distributedAt: p.distributedAt || undefined } });

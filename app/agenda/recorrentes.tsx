@@ -68,7 +68,7 @@ export default function RecorrentesScreen() {
     
     Alert.alert(
       'Cancelar Série',
-      `Deseja cancelar esta série recorrente?\n\n${futureCount} agendamentos futuros serão cancelados.`,
+      `Deseja cancelar e apagar esta série recorrente?\n\n${futureCount} agendamentos futuros serão cancelados.`,
       [
         { text: 'Não', style: 'cancel' },
         {
@@ -91,13 +91,11 @@ export default function RecorrentesScreen() {
                 });
               });
 
-            // Deactivate the recurring appointment
-            dispatch({
-              type: 'UPDATE_RECURRING_APPOINTMENT',
-              payload: { ...recurring, isActive: false },
-            });
+            // Delete the recurring appointment from the database
+            dispatch({ type: 'DELETE_RECURRING_APPOINTMENT', payload: recurring.id });
+            setSelectedRecurring(null);
 
-            Alert.alert('Sucesso', 'Série cancelada com sucesso.');
+            Alert.alert('Sucesso', 'Série cancelada e removida com sucesso.');
           },
         },
       ]

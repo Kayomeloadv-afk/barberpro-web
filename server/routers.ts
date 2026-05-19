@@ -217,7 +217,12 @@ const commissionsRouter = router({
     commissionRate: z.string(),
     commissionAmount: z.string(),
     status: z.enum(["pending", "paid"]).default("pending"),
-  })).mutation(({ input }) => db.createCommission(input)),
+    paidAt: z.string().optional(),
+  })).mutation(({ input }) => {
+    const data: any = { ...input };
+    if (data.paidAt) data.paidAt = new Date(data.paidAt);
+    return db.createCommission(data);
+  }),
   update: publicProcedure.input(z.object({
     id: z.number(),
     data: z.object({
@@ -261,7 +266,12 @@ const profitDistributionsRouter = router({
     netProfit: z.string(),
     distributions: z.array(z.object({ partnerId: z.number(), amount: z.number() })),
     status: z.enum(["calculated", "distributed"]).default("calculated"),
-  })).mutation(({ input }) => db.createProfitDistribution(input)),
+    distributedAt: z.string().optional(),
+  })).mutation(({ input }) => {
+    const data: any = { ...input };
+    if (data.distributedAt) data.distributedAt = new Date(data.distributedAt);
+    return db.createProfitDistribution(data);
+  }),
   update: publicProcedure.input(z.object({
     id: z.number(),
     data: z.object({

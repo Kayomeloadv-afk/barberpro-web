@@ -109,10 +109,15 @@ export default function AgendamentoOnlineScreen() {
       .replace(/[^a-z0-9]+/g, '-') // Substitui caracteres especiais por hífen
       .replace(/^-+|-+$/g, ''); // Remove hífens do início e fim
     
-    // URL base para agendamento online
-    // Em produção, seria o domínio real do aplicativo publicado
-    const baseUrl = "https://barberpro.app";
-    return `${baseUrl}/agendar/${shopId}`;
+    // URL base: usa o deep link do app para abrir diretamente no dispositivo
+    // Quando o app estiver publicado, o link universal será configurado
+    // Por enquanto, usa o scheme do app para deep linking
+    const Constants = require('expo-constants').default;
+    const scheme = Constants.expoConfig?.scheme || 'barberpro';
+    
+    // Para compartilhamento, usamos o link do Expo Go ou o deep link
+    // Em produção com domínio próprio, substituir pela URL real
+    return `${scheme}://agendar-online?shop=${shopId}`;
   }, [state.settings.barbershopName]);
 
   // Copy link to clipboard

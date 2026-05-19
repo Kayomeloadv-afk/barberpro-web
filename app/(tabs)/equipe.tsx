@@ -139,7 +139,7 @@ export default function EquipeScreen() {
     return (
       <TouchableOpacity
         className="bg-surface rounded-2xl p-4 border border-border mb-3 active:opacity-80"
-        onPress={() => router.push(`/equipe/comissao/${item.id}` as any)}
+        onPress={() => router.push('/equipe/pagar-comissoes' as any)}
       >
         <View className="flex-row items-center justify-between">
           <View className="flex-row items-center flex-1">
