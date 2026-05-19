@@ -331,31 +331,7 @@ export default function PagamentoScreen() {
                   )}
                 </TouchableOpacity>
 
-                {/* Stripe */}
-                <TouchableOpacity
-                  className={`flex-row items-center p-4 rounded-xl border ${
-                    paymentMethod === 'stripe'
-                      ? 'border-primary bg-primary/10'
-                      : 'border-border'
-                  }`}
-                  onPress={() => setPaymentMethod('stripe')}
-                >
-                  <View
-                    className="w-10 h-10 rounded-full items-center justify-center mr-3"
-                    style={{ backgroundColor: '#635BFF20' }}
-                  >
-                    <Text className="text-lg">💳</Text>
-                  </View>
-                  <View className="flex-1">
-                    <Text className="text-foreground font-medium">Link de Pagamento</Text>
-                    <Text className="text-muted text-sm">
-                      Enviar link via WhatsApp ou mostrar QR Code
-                    </Text>
-                  </View>
-                  {paymentMethod === 'stripe' && (
-                    <IconSymbol name="checkmark.circle.fill" size={24} color={colors.primary} />
-                  )}
-                </TouchableOpacity>
+
 
                 {/* Cartão */}
                 <TouchableOpacity
@@ -410,7 +386,7 @@ export default function PagamentoScreen() {
             </View>
 
             {/* Ações de Pagamento */}
-            {(paymentMethod === 'pix' || paymentMethod === 'stripe') && (
+            {paymentMethod === 'pix' && (
               <View className="bg-surface rounded-2xl p-4 border border-border mb-4">
                 <Text className="text-foreground font-semibold text-lg mb-3">
                   Enviar Cobrança

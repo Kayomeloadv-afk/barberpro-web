@@ -56,12 +56,27 @@ export default function HomeScreen() {
       .filter((r) => r.type === 'expense')
       .reduce((sum, r) => sum + r.amount, 0);
 
-    const pendingCommissions = state.commissions
-      .filter((c) => c.status === 'pending')
-      .reduce((sum, c) => sum + c.commissionAmount, 0);
+    // Calcular comissões pendentes a partir de agendamentos concluídos do mês
+    let pendingCommissions = 0;
+    state.barbers.forEach((barber) => {
+      const barberAppointments = state.appointments.filter(
+        (a) =>
+          a.barberId === barber.id &&
+          a.status === 'completed' &&
+          a.date.startsWith(currentMonth)
+      );
+      const totalSales = barberAppointments.reduce((sum, a) => sum + a.totalPrice, 0);
+      if (totalSales <= 0) return;
+      // Verificar se já foi paga
+      const existingPaid = state.commissions.find(
+        (c) => c.barberId === barber.id && c.period === currentMonth && c.status === 'paid'
+      );
+      if (existingPaid) return;
+      pendingCommissions += totalSales * (barber.commissionRate / 100);
+    });
 
     return { income, expenses, profit: income - expenses, pendingCommissions };
-  }, [state.financialRecords, state.commissions]);
+  }, [state.financialRecords, state.commissions, state.barbers, state.appointments]);
 
   // Estatísticas do barbeiro (se for barbeiro)
   const barberStats = useMemo(() => {

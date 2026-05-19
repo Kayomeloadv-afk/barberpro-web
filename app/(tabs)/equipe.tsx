@@ -39,8 +39,48 @@ export default function EquipeScreen() {
   }, [state.barbers, state.appointments, currentMonth]);
 
   const pendingCommissions = useMemo(() => {
-    return state.commissions.filter((c) => c.status === 'pending');
-  }, [state.commissions]);
+    // Calcular comissões pendentes a partir de agendamentos concluídos do mês
+    const barberPendingCommissions: Array<{
+      id: string;
+      barberId: string;
+      period: string;
+      totalSales: number;
+      commissionRate: number;
+      commissionAmount: number;
+      status: string;
+    }> = [];
+
+    state.barbers.forEach((barber) => {
+      const barberAppointments = state.appointments.filter(
+        (a) =>
+          a.barberId === barber.id &&
+          a.status === 'completed' &&
+          a.date.startsWith(currentMonth)
+      );
+      const totalSales = barberAppointments.reduce((sum, a) => sum + a.totalPrice, 0);
+      if (totalSales <= 0) return;
+
+      const commissionAmount = totalSales * (barber.commissionRate / 100);
+
+      // Check if already paid
+      const existingPaid = state.commissions.find(
+        (c) => c.barberId === barber.id && c.period === currentMonth && c.status === 'paid'
+      );
+      if (existingPaid) return;
+
+      barberPendingCommissions.push({
+        id: `pending-${barber.id}-${currentMonth}`,
+        barberId: barber.id,
+        period: currentMonth,
+        totalSales,
+        commissionRate: barber.commissionRate,
+        commissionAmount,
+        status: 'pending',
+      });
+    });
+
+    return barberPendingCommissions;
+  }, [state.barbers, state.appointments, state.commissions, currentMonth]);
 
   const renderBarberItem = ({ item }: { item: Barber }) => {
     const stats = barberStats[item.id] || { sales: 0, commission: 0 };

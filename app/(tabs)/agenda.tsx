@@ -180,7 +180,7 @@ export default function AgendaScreen() {
           </TouchableOpacity>
           <TouchableOpacity
             className="bg-primary w-10 h-10 rounded-full items-center justify-center active:opacity-80"
-            onPress={() => router.push('/agenda/novo' as any)}
+            onPress={() => router.push(`/agenda/novo?date=${selectedDateStr}` as any)}
           >
             <IconSymbol name="plus" size={24} color={colors.background} />
           </TouchableOpacity>
@@ -283,7 +283,7 @@ export default function AgendaScreen() {
           </Text>
           <TouchableOpacity
             className="mt-4 bg-primary px-6 py-3 rounded-full active:opacity-80"
-            onPress={() => router.push('/agenda/novo' as any)}
+            onPress={() => router.push(`/agenda/novo?date=${selectedDateStr}` as any)}
           >
             <Text className="text-background font-medium">Novo Agendamento</Text>
           </TouchableOpacity>

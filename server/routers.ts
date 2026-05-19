@@ -222,9 +222,13 @@ const commissionsRouter = router({
     id: z.number(),
     data: z.object({
       status: z.enum(["pending", "paid"]).optional(),
-      paidAt: z.date().optional(),
+      paidAt: z.string().optional(),
     }),
-  })).mutation(({ input }) => db.updateCommission(input.id, input.data)),
+  })).mutation(({ input }) => {
+    const data: any = { ...input.data };
+    if (data.paidAt) data.paidAt = new Date(data.paidAt);
+    return db.updateCommission(input.id, data);
+  }),
 });
 
 // ==================== PARTNERS ROUTER ====================
@@ -262,9 +266,13 @@ const profitDistributionsRouter = router({
     id: z.number(),
     data: z.object({
       status: z.enum(["calculated", "distributed"]).optional(),
-      distributedAt: z.date().optional(),
+      distributedAt: z.string().optional(),
     }),
-  })).mutation(({ input }) => db.updateProfitDistribution(input.id, input.data)),
+  })).mutation(({ input }) => {
+    const data: any = { ...input.data };
+    if (data.distributedAt) data.distributedAt = new Date(data.distributedAt);
+    return db.updateProfitDistribution(input.id, data);
+  }),
 });
 
 // ==================== LOYALTY ROUTER ====================
@@ -310,15 +318,22 @@ const loyaltyRouter = router({
       clientId: z.number(),
       rewardId: z.number(),
       pointsUsed: z.number(),
-      expiresAt: z.date(),
-    })).mutation(({ input }) => db.createRewardRedemption(input)),
+      expiresAt: z.string(),
+    })).mutation(({ input }) => {
+      const data: any = { ...input, expiresAt: new Date(input.expiresAt) };
+      return db.createRewardRedemption(data);
+    }),
     update: publicProcedure.input(z.object({
       id: z.number(),
       data: z.object({
         status: z.enum(["pending", "used", "expired"]).optional(),
-        usedAt: z.date().optional(),
+        usedAt: z.string().optional(),
       }),
-    })).mutation(({ input }) => db.updateRewardRedemption(input.id, input.data)),
+    })).mutation(({ input }) => {
+      const data: any = { ...input.data };
+      if (data.usedAt) data.usedAt = new Date(data.usedAt);
+      return db.updateRewardRedemption(input.id, data);
+    }),
   }),
 });
 
@@ -335,9 +350,13 @@ const referralsRouter = router({
       status: z.enum(["pending", "completed", "expired"]).optional(),
       referrerBonusAwarded: z.boolean().optional(),
       referredBonusAwarded: z.boolean().optional(),
-      completedAt: z.date().optional(),
+      completedAt: z.string().optional(),
     }),
-  })).mutation(({ input }) => db.updateReferral(input.id, input.data)),
+  })).mutation(({ input }) => {
+    const data: any = { ...input.data };
+    if (data.completedAt) data.completedAt = new Date(data.completedAt);
+    return db.updateReferral(input.id, data);
+  }),
 });
 
 // ==================== REVIEWS ROUTER ====================
@@ -386,16 +405,23 @@ const waitlistRouter = router({
     flexibleBarber: z.boolean().default(false),
     priority: z.enum(["normal", "high", "vip"]).default("normal"),
     notes: z.string().optional(),
-    expiresAt: z.date(),
-  })).mutation(({ input }) => db.createWaitlistEntry(input)),
+    expiresAt: z.string(),
+  })).mutation(({ input }) => {
+    const data: any = { ...input, expiresAt: new Date(input.expiresAt) };
+    return db.createWaitlistEntry(data);
+  }),
   update: publicProcedure.input(z.object({
     id: z.number(),
     data: z.object({
       status: z.enum(["waiting", "notified", "converted", "expired", "cancelled"]).optional(),
-      notifiedAt: z.date().optional(),
+      notifiedAt: z.string().optional(),
       convertedAppointmentId: z.number().optional(),
     }),
-  })).mutation(({ input }) => db.updateWaitlistEntry(input.id, input.data)),
+  })).mutation(({ input }) => {
+    const data: any = { ...input.data };
+    if (data.notifiedAt) data.notifiedAt = new Date(data.notifiedAt);
+    return db.updateWaitlistEntry(input.id, data);
+  }),
   delete: publicProcedure.input(z.object({ id: z.number() })).mutation(({ input }) => db.deleteWaitlistEntry(input.id)),
 });
 

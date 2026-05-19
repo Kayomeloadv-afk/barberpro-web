@@ -497,7 +497,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
           createCommission.mutate({ barberId: numId(p.barberId), period: p.period, totalSales: String(p.totalSales), commissionRate: String(p.commissionRate), commissionAmount: String(p.commissionAmount), status: p.status ?? 'pending' });
           break;
         case 'UPDATE_COMMISSION':
-          updateCommission.mutate({ id: numId(p.id), data: { status: p.status, paidAt: p.paidAt ? new Date(p.paidAt) : undefined } });
+          updateCommission.mutate({ id: numId(p.id), data: { status: p.status, paidAt: p.paidAt || undefined } });
           break;
 
         // Partners
@@ -513,10 +513,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
         // Profit Distributions
         case 'ADD_PROFIT_DISTRIBUTION':
-          createProfitDist.mutate({ period: p.period, totalRevenue: String(p.totalRevenue), totalExpenses: String(p.totalExpenses), totalCommissions: String(p.totalCommissions), netProfit: String(p.netProfit), distributions: (p.distributions ?? []).map((d: any) => ({ partnerId: numId(d.partnerId), amount: d.amount })), status: p.status ?? 'calculated' });
+          createProfitDist.mutate({ period: p.period, totalRevenue: String(p.totalRevenue), totalExpenses: String(p.totalExpenses), totalCommissions: String(p.totalCommissions), netProfit: String(p.netProfit), distributions: (p.distributions ?? []).map((d: any) => ({ partnerId: numId(d.partnerId), amount: d.amount })), status: p.status ?? 'distributed' });
           break;
         case 'UPDATE_PROFIT_DISTRIBUTION':
-          updateProfitDist.mutate({ id: numId(p.id), data: { status: p.status, distributedAt: p.distributedAt ? new Date(p.distributedAt) : undefined } });
+          updateProfitDist.mutate({ id: numId(p.id), data: { status: p.status, distributedAt: p.distributedAt || undefined } });
           break;
 
         // Settings
@@ -542,10 +542,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
         // Reward Redemptions
         case 'ADD_REWARD_REDEMPTION':
-          createRedemption.mutate({ clientId: numId(p.clientId), rewardId: numId(p.rewardId), pointsUsed: p.pointsUsed, expiresAt: new Date(p.expiresAt) });
+          createRedemption.mutate({ clientId: numId(p.clientId), rewardId: numId(p.rewardId), pointsUsed: p.pointsUsed, expiresAt: p.expiresAt || new Date().toISOString() });
           break;
         case 'UPDATE_REWARD_REDEMPTION':
-          updateRedemption.mutate({ id: numId(p.id), data: { status: p.status, usedAt: p.usedAt ? new Date(p.usedAt) : undefined } });
+          updateRedemption.mutate({ id: numId(p.id), data: { status: p.status, usedAt: p.usedAt || undefined } });
           break;
 
         // Referrals
@@ -553,7 +553,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
           createReferral.mutate({ referrerId: numId(p.referrerId), referredId: numId(p.referredId) });
           break;
         case 'UPDATE_REFERRAL':
-          updateReferral.mutate({ id: numId(p.id), data: { status: p.status, referrerBonusAwarded: p.referrerBonusAwarded, referredBonusAwarded: p.referredBonusAwarded, completedAt: p.completedAt ? new Date(p.completedAt) : undefined } });
+          updateReferral.mutate({ id: numId(p.id), data: { status: p.status, referrerBonusAwarded: p.referrerBonusAwarded, referredBonusAwarded: p.referredBonusAwarded, completedAt: p.completedAt || undefined } });
           break;
 
         // Haircut Photos
@@ -578,10 +578,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
         // Waitlist
         case 'ADD_WAITLIST_ENTRY':
-          createWaitlist.mutate({ clientId: numId(p.clientId), barberId: p.barberId ? numId(p.barberId) : undefined, serviceIds: (p.serviceIds ?? []).map(numId), preferredDate: p.preferredDate, preferredTimeStart: p.preferredTimeStart, preferredTimeEnd: p.preferredTimeEnd, flexibleDate: p.flexibleDate, flexibleBarber: p.flexibleBarber, priority: p.priority ?? 'normal', notes: p.notes, expiresAt: new Date(p.expiresAt) });
+          createWaitlist.mutate({ clientId: numId(p.clientId), barberId: p.barberId ? numId(p.barberId) : undefined, serviceIds: (p.serviceIds ?? []).map(numId), preferredDate: p.preferredDate, preferredTimeStart: p.preferredTimeStart, preferredTimeEnd: p.preferredTimeEnd, flexibleDate: p.flexibleDate, flexibleBarber: p.flexibleBarber, priority: p.priority ?? 'normal', notes: p.notes, expiresAt: p.expiresAt || new Date().toISOString() });
           break;
         case 'UPDATE_WAITLIST_ENTRY':
-          updateWaitlist.mutate({ id: numId(p.id), data: { status: p.status, notifiedAt: p.notifiedAt ? new Date(p.notifiedAt) : undefined, convertedAppointmentId: p.convertedAppointmentId ? numId(p.convertedAppointmentId) : undefined } });
+          updateWaitlist.mutate({ id: numId(p.id), data: { status: p.status, notifiedAt: p.notifiedAt || undefined, convertedAppointmentId: p.convertedAppointmentId ? numId(p.convertedAppointmentId) : undefined } });
           break;
         case 'DELETE_WAITLIST_ENTRY':
           deleteWaitlist.mutate({ id: numId(p) });

@@ -211,13 +211,7 @@ export default function RecorrentesScreen() {
                 <Text className="text-error text-xs mt-1">Cancelar</Text>
               </TouchableOpacity>
 
-              <TouchableOpacity
-                className="flex-1 py-3 rounded-xl items-center bg-muted/20"
-                onPress={() => handleDeleteSeries(recurring)}
-              >
-                <IconSymbol name="trash.fill" size={20} color={colors.muted} />
-                <Text className="text-muted text-xs mt-1">Excluir</Text>
-              </TouchableOpacity>
+
             </View>
 
             {/* Upcoming appointments */}

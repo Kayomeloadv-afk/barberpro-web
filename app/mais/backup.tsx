@@ -309,10 +309,20 @@ export default function BackupScreen() {
           `Conta Google conectada: ${result.user.email}`,
           [{ text: 'OK' }]
         );
+      } else {
+        Alert.alert(
+          'Configuração Necessária',
+          'Para usar o Google Drive, é necessário configurar as credenciais OAuth do Google Cloud Console (Client ID). Entre em contato com o suporte para ativar esta funcionalidade.\n\nEnquanto isso, use o backup local para salvar seus dados.',
+          [{ text: 'Entendi' }]
+        );
       }
     } catch (error) {
       console.error('Erro ao conectar Google Drive:', error);
-      Alert.alert('Erro', 'Não foi possível conectar ao Google Drive.');
+      Alert.alert(
+        'Configuração Necessária',
+        'O backup no Google Drive requer configuração de credenciais OAuth (Google Client ID). Esta funcionalidade precisa ser configurada no Google Cloud Console.\n\nUse o backup local como alternativa segura.',
+        [{ text: 'Entendi' }]
+      );
     } finally {
       setIsLoadingDrive(false);
     }

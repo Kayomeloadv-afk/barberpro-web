@@ -461,3 +461,13 @@
 - [x] Validar que excluir barbeiro funciona e persiste
 - [x] Validar que cancelar/confirmar/concluir agendamento persiste
 - [x] Validar que criar/excluir receitas e despesas persiste
+
+## Correções v3 - Bugs identificados pelo usuário
+- [x] Agendamentos recorrentes: pausar/cancelar funcional, remover botão excluir
+- [x] Pagamentos: remover opção "link de pagamento" redundante, verificar QR code PIX
+- [x] Calendário: data selecionada deve preencher input do agendamento (mês/ano corretos)
+- [x] Comissões: exibir discriminado, corrigir data nan/nan/nan ao pagar, formato dd/mm/aaaa
+- [x] Distribuição de lucros: funcional com botão ativo e exibir distribuições registradas
+- [x] Agendamento online: corrigir ícone WhatsApp e funcionalidade de agendamento
+- [x] Backup Google Drive: resolver bloqueio de acesso (requer Google Client ID - mensagem informativa adicionada)
+- [x] Home: exibir comissões pendentes com valores corretos (baseado em agendamentos concluídos)

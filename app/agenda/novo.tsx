@@ -1,6 +1,6 @@
 import { ScrollView, Text, View, TouchableOpacity, TextInput, Alert, KeyboardAvoidingView, Platform } from "react-native";
 import { useState, useMemo } from "react";
-import { useRouter } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 import { Stack } from "expo-router";
 
 import { ScreenContainer } from "@/components/screen-container";
@@ -28,7 +28,13 @@ export default function NovoAgendamentoScreen() {
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [selectedBarber, setSelectedBarber] = useState<Barber | null>(null);
   const [selectedServices, setSelectedServices] = useState<Service[]>([]);
+  const params = useLocalSearchParams<{ date?: string }>();
   const [selectedDate, setSelectedDate] = useState(() => {
+    // Se uma data ISO foi passada via query param, usar ela
+    if (params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date)) {
+      const [year, month, day] = params.date.split('-');
+      return `${day}/${month}/${year}`;
+    }
     const now = new Date();
     const day = now.getDate().toString().padStart(2, '0');
     const month = (now.getMonth() + 1).toString().padStart(2, '0');

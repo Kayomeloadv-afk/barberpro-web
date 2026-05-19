@@ -126,6 +126,7 @@ const MAPPING = {
   "exclamationmark.circle.fill": "error",
   "magnifyingglass": "search",
   "line.3.horizontal.decrease": "filter-list",
+  "message.fill": "chat",
 } as IconMapping;
 
 /**
